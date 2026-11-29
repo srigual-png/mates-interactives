@@ -401,7 +401,7 @@ button:focus-visible,a:focus-visible,[onclick]:focus-visible{
 <button class="mode-btn" id="btnModeB" onclick="selectMode('open')">✍️ Resposta oberta</button>
 </div>
 <button class="btn-primary" onclick="startPractice()">Comença a practicar →</button>
-<button type="button" id="miTopicExamLaunch" class="theory-page-link mi-topic-exam-launch" onclick="miTopicExam.start(this.dataset.topic)" hidden>📝 Examen del tema</button>
+<button type="button" id="miTopicExamLaunch" class="theory-page-link mi-topic-exam-launch" onclick="miTopicExam.showOffers(this.dataset.topic)" hidden>📝 Examen del tema</button>
 </div>
 <div class="screen" id="screenExercise">
 <div class="ex-header">
@@ -2129,8 +2129,8 @@ function renderHome(){
 
   html+=head('⭐','Ampliació · prepara 2n d\'ESO','Material opcional. No compta per al progrés ni entra al Mode Examen de 1r ESO.','p6-extension');
   extensionTopicIndices().forEach(i=>{html+=extCard(i);});
-  html+=head('📝','Mode Examen','20 preguntes · tria els blocs curriculars de 1r que vols preparar.','p6-exam');
-  html+=`<div class="topic-card p6-special-card p6-exam-card" onclick="miOpenExamConfig()"><div class="topic-icon">📝</div><div class="topic-info"><h3>Mode Examen · 1r ESO</h3><p>Tria els blocs que vols repassar</p></div><span class="topic-badge badge-exam">Examen 1r</span></div>`;
+  html+=head('📝','Catàleg d’exàmens','Tria un examen individual o un paquet combinat dels nivells disponibles.','p6-exam');
+  html+=`<div class="topic-card p6-special-card p6-exam-card" onclick="location.href=\'../examens.html?curs=1eso\'"><div class="topic-icon">📝</div><div class="topic-info"><h3>Catàleg d’exàmens · 1r ESO</h3><p>Exàmens individuals i combinats disponibles</p></div><span class="topic-badge badge-exam">Examen 1r</span></div>`;
   const totalErr=Object.values(ST.errors||{}).reduce((sum,a)=>sum+(Array.isArray(a)?a.length:0),0);
   html+=head('❌','Errors guardats','Repassa els exercicis fallats i consulta de nou la resolució.','p6-errors');
   html+=`<div class="topic-card p6-special-card ${totalErr?'p6-error-card':''}" onclick="showErrorSummary()"><div class="topic-icon">❌</div><div class="topic-info"><h3>Errors guardats</h3><p>${totalErr?`${totalErr} error${totalErr===1?'':'s'} · Repassa les explicacions`:'Encara no tens errors guardats'}</p></div><span class="topic-badge ${totalErr?'badge-exam':'badge-active'}">${totalErr?'Repassar':'Veure'}</span></div>`;
@@ -2582,7 +2582,7 @@ function startExam(){
       const key=t.id+'|'+String(ex.question||'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();if(used.has(key))continue;used.add(key);if(t.id==='problemes'){ex.topicId='problemes';ex.topicName=t.name;}ST.examQs.push(ex);added=true;}
   }
   while(ST.examQs.length<20&&pidx<problems.length)ST.examQs.push(problems[pidx++]);
-  ST.examIdx=0;ST.examScore=0;document.getElementById('navBack').style.display='block';document.getElementById('navTitle').textContent='Mode Examen · 1r ESO';
+  ST.examIdx=0;ST.examScore=0;document.getElementById('navBack').style.display='block';document.getElementById('navTitle').textContent='Catàleg d’exàmens · 1r ESO';
   showExamQ();window.MIAnalytics?.examStart();showScreen('screenExam');
 }
 function showExamQ(){
@@ -2629,7 +2629,7 @@ function nextExamQ(){
   document.getElementById('examOptions').innerHTML='';document.getElementById('examFeedback').innerHTML='';document.getElementById('btnNextExam').style.display='none';document.getElementById('examResult').style.display='block';
   const wrongOnes=(ST.examAnswers||[]).filter(a=>!a.ok);let detailHTML='';
   if(wrongOnes.length){detailHTML=`<div class="error-panel"><h4>❌ Preguntes fallades</h4>`;wrongOnes.forEach(a=>{detailHTML+=`<div class="error-row" style="flex-direction:column;align-items:flex-start"><span style="color:var(--muted);font-size:.8rem">${a.problem?'✍️ Problema · ':''}${escHtml(a.topicName)}</span><span>${String(a.question).replace(/<[^>]*>/g,'')}</span><span style="color:var(--success)">R correcta: ${escHtml(a.correct)}</span></div>`;});detailHTML+='</div>';}
-  document.getElementById('examResult').innerHTML=`<div class="exam-score">${ST.examScore}/${ST.examQs.length}<span>${pct}% · Nota orientativa: ${nota}</span></div><p style="text-align:center;color:var(--muted);margin-bottom:18px">${pct>=90?'Impressionant! Estàs preparat/da per l\'examen.':pct>=70?'Bé! Repassa els exercicis que has fallat.':pct>=50?'Anem bé, però cal practicar més. Torna a repassar tema per tema.':'Continua practicant tema per tema i torna-ho a provar.'}</p>${detailHTML}<button class="btn-primary" onclick="showHome()">Tornar al menú</button><button class="btn-secondary" onclick="miOpenExamConfig()">Repetir examen</button>`;
+  document.getElementById('examResult').innerHTML=`<div class="exam-score">${ST.examScore}/${ST.examQs.length}<span>${pct}% · Nota orientativa: ${nota}</span></div><p style="text-align:center;color:var(--muted);margin-bottom:18px">${pct>=90?'Impressionant! Estàs preparat/da per l\'examen.':pct>=70?'Bé! Repassa els exercicis que has fallat.':pct>=50?'Anem bé, però cal practicar més. Torna a repassar tema per tema.':'Continua practicant tema per tema i torna-ho a provar.'}</p>${detailHTML}<button class="btn-primary" onclick="showHome()">Tornar al menú</button><button class="btn-secondary" onclick="location.href=\'../examens.html?curs=1eso\'">Repetir examen</button>`;
 }
 
 // ── APLICACIONS REALS ────────────────────────────────────────────────────
@@ -3413,6 +3413,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')miCloseExamC
 </footer>
 <link rel="stylesheet" href="../assets/css/examen-tema.css">
 <script>miTaskDifficulty.bindExam({state:()=>typeof ST!=='undefined'?ST:state});</script>
+<script src="../assets/js/examen-cataleg-data.js"></script>
 <script src="../assets/js/examen-tema.js"></script>
 <script src="../assets/js/dificultat-quotes.js"></script>
 <script src="../assets/js/dificultat-modes.js"></script>
