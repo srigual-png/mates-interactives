@@ -4304,10 +4304,10 @@ function nextEQ(){
   }
   document.getElementById('examR').style.display='block';
   document.getElementById('examR').innerHTML=
-    '<div class="exsc">'+state.examScore+'/'+state.examQs.length+'<span>'+pct+'% d\'encerts</span></div>'+ 
-    '<p style="text-align:center;color:var(--muted);margin-bottom:14px">'+(pct>=90?'Excel·lent! Domines tots els conceptes!':pct>=70?'Molt bé! Repassa alguns detalls.':pct>=50?'Continua practicant, vas millorant!':'Repassa els temes amb calma i torna-ho a provar.')+'</p>'+ 
+    '<div class="exsc">'+state.examScore+'/'+state.examQs.length+'<span>'+pct+'% d\'encerts</span></div>'+
+    '<p style="text-align:center;color:var(--muted);margin-bottom:14px">'+(pct>=90?'Excel·lent! Domines tots els conceptes!':pct>=70?'Molt bé! Repassa alguns detalls.':pct>=50?'Continua practicant, vas millorant!':'Repassa els temes amb calma i torna-ho a provar.')+'</p>'+
     detailHTML+
-    '<button class="bp" onclick="showHome()">Tornar al menú</button>'+ 
+    '<button class="bp" onclick="showHome()">Tornar al menú</button>'+
     '<button class="bs" style="margin-top:8px" onclick="location.href=\'../examens.html?curs=1eso\'">Tornar a examinar-me</button>';
 }
 
