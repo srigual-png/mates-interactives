@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Catàleg tancat d’exàmens individuals i combinats de Mates Interactives per a 1r i 2n d’ESO.">
+<title>Catàleg d’exàmens · Mates Interactives</title>
+<link rel="stylesheet" href="assets/css/base.css">
+<style>
+.exam-catalog{max-width:1120px;margin:0 auto;padding:34px 20px 60px}.exam-catalog h1{color:var(--primary,#6558d3);margin:0 0 8px}.exam-catalog p{line-height:1.55}.exam-catalog__intro{max-width:780px;color:var(--muted,#667085)}.exam-catalog__filters{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:12px;margin:24px 0}.exam-catalog__filters label{display:grid;gap:6px;font-weight:700;font-size:.86rem}.exam-catalog__filters select,.exam-catalog__filters input{min-width:0;border:1px solid var(--border,#d9deea);border-radius:10px;background:#fff;padding:10px;font:inherit}.exam-catalog__results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.exam-offer{display:flex;flex-direction:column;gap:8px;border:1px solid var(--border,#d9deea);border-radius:14px;background:var(--card,#fff);padding:17px;box-shadow:0 3px 12px rgba(30,50,80,.06)}.exam-offer h2{font-size:1.05rem;margin:0;color:var(--primary,#6558d3)}.exam-offer p{margin:0;color:var(--muted,#667085);font-size:.9rem}.exam-offer a{align-self:flex-start;margin-top:auto;text-decoration:none;font-weight:750;color:var(--primary,#6558d3);border:1px solid currentColor;border-radius:9px;padding:8px 12px}.exam-offer a:hover{background:#f1efff}.exam-offer__badge{font-size:.75rem;font-weight:800;letter-spacing:.02em;color:#6055cb;background:#f0eeff;border-radius:999px;padding:4px 8px;align-self:flex-start}.exam-catalog__empty{grid-column:1/-1;padding:20px;border-radius:12px;background:#fff8e8;color:#614c1b}.exam-catalog__back{display:inline-block;margin:8px 0 20px;color:var(--primary,#6558d3);font-weight:700;text-decoration:none}
+@media(max-width:700px){.exam-catalog__filters{grid-template-columns:1fr 1fr}.exam-catalog__results{grid-template-columns:1fr}}@media(max-width:420px){.exam-catalog__filters{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="site-header"><div class="container site-header__inner"><a class="site-header__brand" href="index.html" aria-label="Torna a la portada"><img class="site-header__logo" src="assets/images/logo-principal.webp" alt="Mates Interactives" width="64" height="64"><span class="site-header__title">Mates Interactives</span></a></div></header>
+<main class="exam-catalog">
+<a id="backLink" class="exam-catalog__back" href="index.html">← Tornar a Mates Interactives</a>
+<h1>Catàleg d’exàmens</h1>
+<p class="exam-catalog__intro">Tria un examen individual d’un tema i nivell disponible o un dels paquets combinats definits. Cada examen té 12 preguntes del nivell indicat. Els nivells sense oferta no apareixen.</p>
+<div class="exam-catalog__filters">
+<label for="examCourse">Curs<select id="examCourse"><option value="">Tots els cursos</option><option value="1eso">1r ESO</option><option value="2eso">2n ESO</option></select></label>
+<label for="examSense">Sentit<select id="examSense"><option value="">Tots els sentits</option></select></label>
+<label for="examLevel">Nivell<select id="examLevel"><option value="">Tots els nivells</option><option value="1">N1 · Bàsic</option><option value="2">N2 · Intermedi</option><option value="3">N3 · Avançat</option></select></label>
+<label for="examSearch">Tema o paquet<input id="examSearch" type="search" placeholder="Cerca un tema…"></label>
+</div>
+<div id="examCatalogResults" class="exam-catalog__results" aria-live="polite"></div>
+</main>
+<script src="assets/js/examen-cataleg-data.js"></script>
+<script src="assets/js/examen-cataleg-ui.js"></script>
+</body>
+</html>
