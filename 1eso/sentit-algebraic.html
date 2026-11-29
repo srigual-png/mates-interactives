@@ -427,7 +427,7 @@ button:focus-visible,a:focus-visible,[onclick]:focus-visible{
 <button class="mode-btn" id="btnModeB" onclick="selectMode('open')">✍️ Resposta oberta</button>
 </div>
 <button class="btn-primary" onclick="startPractice()">Comença a practicar →</button>
-<button type="button" id="miTopicExamLaunch" class="theory-page-link mi-topic-exam-launch" onclick="miTopicExam.start(this.dataset.topic)" hidden>📝 Examen del tema</button>
+<button type="button" id="miTopicExamLaunch" class="theory-page-link mi-topic-exam-launch" onclick="miTopicExam.showOffers(this.dataset.topic)" hidden>📝 Examen del tema</button>
 </div>
 <!-- EXERCICI -->
 <div class="screen" id="screenExercise">
@@ -2110,8 +2110,8 @@ function renderHome(){
   html+=head('⭐','Ampliació · prepara 2n d\'ESO','Material opcional. No compta per al progrés ni entra al Mode Examen de 1r ESO.','p6-extension');
   extensionIndexes.forEach(i=>{html+=topicCard(i,true);});
 
-  html+=head('📝','Mode Examen','20 preguntes · tria els blocs curriculars de 1r que vols preparar.','p6-exam');
-  html+='<div class="topic-card p6-special-card p6-exam-card" onclick="miOpenExamConfig()"><div class="topic-icon">📝</div><div class="topic-info"><h3>Mode Examen · 1r ESO</h3><p>Tria els blocs que vols repassar</p></div><span class="topic-badge badge-exam">Examen 1r</span></div>';
+  html+=head('📝','Catàleg d’exàmens','Tria un examen individual o un paquet combinat dels nivells disponibles.','p6-exam');
+  html+='<div class="topic-card p6-special-card p6-exam-card" onclick="location.href=\'../examens.html?curs=1eso\'"><div class="topic-icon">📝</div><div class="topic-info"><h3>Catàleg d’exàmens · 1r ESO</h3><p>Exàmens individuals i combinats disponibles</p></div><span class="topic-badge badge-exam">Examen 1r</span></div>';
 
   const errorCount=Array.isArray(state.errors)?state.errors.length:0;
   html+=head('❌','Errors guardats','Repassa els exercicis fallats i consulta de nou la resolució.','p6-errors');
@@ -2392,7 +2392,7 @@ function startExam(){
     const key=t.id+'|'+String(ex.question).replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();if(used.has(key))continue;used.add(key);
     state.examQs.push(Object.assign({},ex,{topicId:ex.topicId||t.id,topicName:t.name,isOpenProblem:false}));
   }
-  document.getElementById('navBack').style.display='block';document.getElementById('navTitle').textContent='Mode Examen · 1r ESO';
+  document.getElementById('navBack').style.display='block';document.getElementById('navTitle').textContent='Catàleg d’exàmens · 1r ESO';
   renderExamQ();window.MIAnalytics?.examStart();showScreen('screenExam');
 }
 
@@ -2438,7 +2438,7 @@ function nextExamQ(){
   let topicHtml='<div style="margin:14px 0 8px;font-weight:600">Resultats per tema:</div>';Object.entries(byTopic).forEach(([name,v])=>{const col=v.ok===v.tot?'var(--success)':v.ok/v.tot>=.5?'var(--warn)':'var(--error)';topicHtml+='<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border);font-size:.85rem"><span>'+name+'</span><span style="font-weight:700;color:'+col+'">'+v.ok+'/'+v.tot+'</span></div>';});
   const errs=state.examLog.filter(l=>!l.ok);let errsHtml='';if(errs.length){errsHtml='<div style="margin:16px 0 8px;font-weight:600">❌ Per repassar ('+errs.length+' errors):</div>';errs.forEach((e,i)=>{const rid='examReviewSol_'+i;errsHtml+='<div class="exam-review-item"><div class="rev-topic">'+e.topic+(e.isProblem?' · Problema':'')+'</div><div class="rev-q">'+String(e.q).replace(/<[^>]+>/g,'').slice(0,120)+'</div><div class="rev-ans"><span class="rev-wrong">La teva: '+e.given+'</span><span class="rev-correct">✓ '+e.correct+'</span></div>'+(e.solution&&e.solution.length?'<button class="sol-btn" onclick="toggleSavedSolution(\''+rid+'\',this)">📘 Veure explicació</button><div class="solution-box" id="'+rid+'">'+e.solution.map((s,j)=>'<div class="step"><b>Pas '+(j+1)+':</b> <span class="highlight">'+s+'</span></div>').join('')+'</div>':'')+'</div>';});}
   document.getElementById('examContent').innerHTML='<div class="congrats" style="padding-bottom:8px"><div class="trophy">'+emoji+'</div><h2>Resultat de l\'examen</h2></div>';document.getElementById('examOptions').innerHTML='';document.getElementById('examOpenWrap').style.display='none';document.getElementById('examFeedback').innerHTML='';document.getElementById('btnNextExam').style.display='none';document.getElementById('examResult').style.display='block';
-  document.getElementById('examResult').innerHTML='<div class="exam-score">'+nota+'/10<span>'+state.examScore+'/'+state.examQs.length+' correctes ('+pct+'%)</span></div><p style="text-align:center;color:var(--muted);margin-bottom:14px">'+(pct>=90?'Excel·lent! Estàs preparat/da per a l\'examen real!':pct>=70?'Molt bé! Repassa els errors i estaràs llest/a.':pct>=50?'Continua practicant, vas per bon camí.':'Repassa els temes i torna a intentar-ho.')+'</p>'+topicHtml+errsHtml+'<button class="btn-primary" onclick="showHome()" style="margin-top:16px">Tornar al menú</button><button class="btn-secondary" onclick="miOpenExamConfig()">Repetir examen</button>';
+  document.getElementById('examResult').innerHTML='<div class="exam-score">'+nota+'/10<span>'+state.examScore+'/'+state.examQs.length+' correctes ('+pct+'%)</span></div><p style="text-align:center;color:var(--muted);margin-bottom:14px">'+(pct>=90?'Excel·lent! Estàs preparat/da per a l\'examen real!':pct>=70?'Molt bé! Repassa els errors i estaràs llest/a.':pct>=50?'Continua practicant, vas per bon camí.':'Repassa els temes i torna a intentar-ho.')+'</p>'+topicHtml+errsHtml+'<button class="btn-primary" onclick="showHome()" style="margin-top:16px">Tornar al menú</button><button class="btn-secondary" onclick="location.href=\'../examens.html?curs=1eso\'">Repetir examen</button>';
 }
 
 /* ── APLICACIONS REALS ──────────────────────────────────────── */
@@ -2962,6 +2962,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')miCloseExamC
 </footer>
 <link rel="stylesheet" href="../assets/css/examen-tema.css">
 <script>miTaskDifficulty.bindExam({state:()=>typeof ST!=='undefined'?ST:state});</script>
+<script src="../assets/js/examen-cataleg-data.js"></script>
 <script src="../assets/js/examen-tema.js"></script>
 <script src="../assets/js/dificultat-quotes.js"></script>
 <script src="../assets/js/dificultat-modes.js"></script>
