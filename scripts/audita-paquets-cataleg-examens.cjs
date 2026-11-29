@@ -7,7 +7,7 @@ const assert = require('node:assert/strict');
 const {playwright, launchOptions} = require('./genera-examens-cerca.cjs');
 
 const ROOT = path.resolve(__dirname, '..');
-const REGISTRY = path.join(ROOT, 'docs/auditoria/families-validades.json');
+const REGISTRY = process.env.MI_FAMILY_REGISTRY ? path.resolve(process.env.MI_FAMILY_REGISTRY) : path.join(ROOT, 'docs/auditoria/families-validades.json');
 const OUTPUT = path.join(ROOT, 'docs/dificultats/resultats-cataleg-tancat-oferta-examens-1r-2n.json');
 const ATTEMPTS = Number(process.env.MI_CATALEG_ATTEMPTS || 3000);
 assert(Number.isInteger(ATTEMPTS) && ATTEMPTS >= 300, 'MI_CATALEG_ATTEMPTS ha de ser un enter igual o superior a 300');
