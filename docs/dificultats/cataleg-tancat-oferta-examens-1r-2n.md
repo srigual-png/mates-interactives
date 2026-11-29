@@ -1,6 +1,6 @@
 # Catàleg tancat d’oferta d’exàmens — inventari disponible de 1r i 2n ESO
 
-**Estat:** proposta d’oferta no implementada a la web. Els 26 paquets combinats han superat la mostra de volum i varietat; les cel·les individuals I encara no tenen aquesta comprovació de volum.  
+**Estat:** proposta d’oferta no implementada a la web. Els 26 paquets combinats han superat la mostra; l’auditoria individual ha validat 61 de les 63 cel·les I. «Problemes de context» no compleix el mínim de varietat a N1 ni N2 i no s’ofereix individualment en aquests nivells.  
 **Abast:** els 50 temes de 1r ESO i 2n ESO numèric que consten a la matriu revisada. No representa encara l’inventari complet de 2n ESO ni dels cursos següents.  
 **Criteri aplicat:** paquet apte en la mostra quan hi apareixen almenys 12 enunciats únics vàlids i 3 famílies diferents. El recompte d’enunciats és un límit inferior observat amb 3.000 intents deterministes per tema, no el total teòric del generador. En les combinacions es compten les famílies validades distintes, sense duplicar identificadors compartits.
 
@@ -10,16 +10,16 @@ Aquest catàleg fixa l’oferta que es pot fer amb els exercicis actuals. No s�
 
 - **I** — examen individual del tema i nivell.
 - **C-Bxx** — examen combinat; cal incloure el tema en un dels paquets B indicats.
-- **—** — sense exercicis d’aquest nivell; no s’ofereix.
+- **—** — sense oferta: no hi ha exercicis d’aquest nivell o no s’assoleix la varietat mínima per oferir-lo individualment.
 
 Els nivells són ordinaris: **N1 bàsic, N2 intermedi i N3 avançat**. No s’ofereix un examen individual d’un nivell només perquè hi hagi molts enunciats: també cal varietat de famílies.
 
 | Nivell | Individual | Combinat | Sense oferta |
 |---|---:|---:|---:|
-| N1 | 35 | 15 | 0 |
-| N2 | 25 | 23 | 2 |
+| N1 | 34 | 15 | 1 |
+| N2 | 24 | 23 | 3 |
 | N3 | 3 | 20 | 27 |
-| **Total** | **63** | **58** | **29** |
+| **Total** | **61** | **58** | **31** |
 
 ## Catàleg de disponibilitat per tema
 
@@ -51,7 +51,7 @@ Els nivells són ordinaris: **N1 bàsic, N2 intermedi i N3 avançat**. No s’of
 | Àrees | I | I | C-B18 |
 | Mesurament i precisió | I | I | C-B17 |
 | Estimació | C-B13 | C-B16 | C-B17 |
-| Problemes de context | I | I | C-B18 |
+| Problemes de context | — | — | C-B18 |
 
 ### 1r ESO — Espacial
 
@@ -136,7 +136,9 @@ Cada paquet s’ofereix només al nivell indicat. El nombre entre parèntesis é
 | B25 | N2 | Patrons numèrics i geomètrics + pensament computacional | 4 | 605 observades |
 | B26 | N1 | Jerarquia d’operacions + operacions bàsiques | 4 | 1887 observades |
 
-**Resultat de l’auditoria de paquets combinats (25/11/2026):** s’han fet 3.000 intents deterministes per tema per als 26 paquets. Tots han produït almenys 12 enunciats vàlids únics i han assolit exactament el recompte declarat de famílies; per tant, els 26 paquets superen provisionalment el criteri de volum i varietat en aquesta mostra. Les xifres de la taula són límits inferiors observats, no el total de preguntes possibles. Aquesta passada no valida el volum de les cel·les individuals I, que continua pendent.
+**Resultat de l’auditoria de paquets combinats (25/11/2026):** s’han fet 3.000 intents deterministes per tema per als 26 paquets. Tots han produït almenys 12 enunciats vàlids únics i han assolit exactament el recompte declarat de famílies; per tant, els 26 paquets superen provisionalment el criteri de volum i varietat en aquesta mostra. Les xifres de la taula són límits inferiors observats, no el total de preguntes possibles.
+
+**Resultat de l’auditoria individual (29/11/2026):** amb 3.000 intents deterministes, 61 de les 63 cel·les individuals han assolit almenys 12 enunciats únics i 3 famílies. El resultat és N1: 34/35; N2: 24/25; N3: 3/3. Les dues excepcions són «Problemes de context»: N1 ha produït 28 enunciats i 1 família; N2, 1.391 enunciats i 2 famílies. Per això es retiren de l’oferta individual en aquests nivells. Les xifres són límits inferiors de mostra, no el total possible del generador.
 
 ## Regles d’oferta
 
@@ -149,4 +151,4 @@ Cada paquet s’ofereix només al nivell indicat. El nombre entre parèntesis é
 
 ## Estat i límits de la decisió
 
-La matriu de famílies es basa en l’inventari validat i els recomptes dels paquets provenen d’una mostra determinista de 3.000 intents per tema, amb enunciats normalitzats i duplicats eliminats dins de cada paquet. Les 26 combinacions superen els llindars en aquesta passada; els recomptes són mínims observats. La cobertura de preguntes úniques de les cel·les individuals I encara no s’ha auditat. Aquest document descriu una proposta i no implementa l’oferta a la web. Els temes i nivells no inclosos queden fora fins que se’n recalculi la cobertura.
+La matriu de famílies es basa en l’inventari validat. Les auditories dels paquets combinats i de les cel·les individuals provenen de mostres deterministes de 3.000 intents; els recomptes són mínims observats. Els paquets i 61 cel·les individuals superen els llindars. «Problemes de context» N1 i N2 queden sense oferta individual per no arribar a 3 famílies. Aquest document descriu una proposta i no implementa l’oferta a la web. Els temes i nivells no inclosos queden fora fins que se’n recalculi la cobertura.
