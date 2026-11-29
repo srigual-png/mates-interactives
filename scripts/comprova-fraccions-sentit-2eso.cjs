@@ -64,7 +64,7 @@ const {chromium}=require('playwright');
     });
     assert.equal(practice.samples,360);assert.deepEqual(practice.errorProgress,{solved:9,answered:10,points:8});assert(practice.completed);assert.deepEqual(practice.reset,{solved:0,answered:0,points:0,correctStreak:0});assert(practice.voluntaryExit);assert.deepEqual(practice.autonomous,{answered:20,solved:10,completed:true});
     for(const f of practice.familyCoverage){const expected=({1:6,2:5,3:4})[f.level]-(f.mode==='open'&&f.level!==3?1:0);assert.equal(f.count,expected,`diversitat familiar ${f.support}/${f.mode}/N${f.level}`)}
-    await page.goto(url+'&examen=tema');await page.waitForSelector('#miTopicExam.active');
+    await page.goto(url);await page.evaluate(()=>miTopicExam.start('fraccionsSentit'));await page.waitForSelector('#miTopicExam.active');
     const exam=await page.evaluate(()=>{const qs=miTopicExam.getSession().questions;const fams=d=>qs.filter(q=>q.diff===d).map(q=>MIDifficulty.fractionsMeaningFamily(q.type));return {total:qs.length,levels:[1,2,3].map(d=>qs.filter(q=>q.diff===d).length),families:[1,2,3].map(d=>fams(d).length),uniqueFamilies:[1,2,3].map(d=>new Set(fams(d)).size)};});
     assert.equal(exam.total,12);assert.deepEqual(exam.levels,[4,4,4]);assert.deepEqual(exam.families,[4,4,4]);assert.deepEqual(exam.uniqueFamilies,[4,4,4]);
     await page.addScriptTag({path:path.resolve('assets/js/fitxes/numeric-2eso.js')});

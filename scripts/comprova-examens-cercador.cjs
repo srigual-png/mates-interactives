@@ -35,8 +35,14 @@ const file=p=>{const [name,query]=p.split('?');const url=require('url').pathToFi
        assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
        if(entry.exam.includes('tema=ops&')) await page.locator('.mi-search').screenshot({path:path.join(root,`scripts/examens-cercador-${width}.png`)});
        await exam.click();await page.waitForSelector('#miTopicExam.active');
-       assert.equal(await page.evaluate(()=>miTopicExam.getSession().questions.length),12);
-       assert.equal(await page.evaluate(()=>miTopicExam.getSession().topic.id),new URL(examUrl(entry)).searchParams.get('tema'));
+       if(await page.evaluate(()=>!!window.MI_EXAM_CATALOG)){
+         assert.equal(await page.evaluate(()=>miTopicExam.getSession()),undefined);
+         assert((await page.locator('#miTopicExamBody h2').innerText()).includes('Exàmens disponibles'));
+         assert(await page.locator('#miTopicExamBody a[href]').count()>0,'tema catalogat sense cap oferta visible');
+       }else{
+         assert.equal(await page.evaluate(()=>miTopicExam.getSession().questions.length),12);
+         assert.equal(await page.evaluate(()=>miTopicExam.getSession().topic.id),new URL(examUrl(entry)).searchParams.get('tema'));
+       }
      }
    }
    await page.goto(file('index.html'));await page.locator('#mi-search-input').fill('Nombres naturals');

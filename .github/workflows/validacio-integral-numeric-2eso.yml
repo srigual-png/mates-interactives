@@ -4,6 +4,10 @@ on:
   pull_request:
     paths:
       # Entrades del Sentit numèric de 2n i dependències reals de les suites.
+      - 'examens.html'
+      - '1eso/index.html'
+      - '1eso/sentit-*.html'
+      - '2eso/index.html'
       - '2eso/sentit-numeric.html'
       - '2eso/teoria/numeric/**'
       - 'assets/js/dificultat-mi.js'
@@ -12,6 +16,7 @@ on:
       - 'assets/js/dificultat-quotes.js'
       - 'assets/js/dificultat-modes.js'
       - 'assets/js/examen-tema.js'
+      - 'assets/js/examen-cataleg-*.js'
       - 'assets/js/fitxes/core.js'
       - 'assets/js/fitxes/ui.js'
       - 'assets/js/fitxes/numeric-2eso.js'
@@ -22,6 +27,7 @@ on:
       - 'assets/css/examen-tema.css'
       - 'assets/css/fitxes.css'
       - 'scripts/comprova-inline-js-html.cjs'
+      - 'scripts/comprova-examen-cataleg.cjs'
       - 'scripts/comprova-numeric-family-math-2eso.cjs'
       - 'scripts/comprova-numeric-topic-ui-2eso.cjs'
       - 'scripts/comprova-numeric-lot2-regressions-2eso.cjs'
@@ -87,6 +93,18 @@ jobs:
           node --check scripts/comprova-numeric-family-math-2eso.cjs
           node --check scripts/comprova-numeric-topic-ui-2eso.cjs
           node --check scripts/comprova-numeric-lot2-regressions-2eso.cjs
+
+      - name: Revisar visualment el catàleg i els exàmens
+        run: node scripts/comprova-examen-cataleg.cjs
+
+      - name: Desar captures de la revisió visual
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: previsualitzacio-cataleg-examens-${{ github.event.pull_request.number || github.run_id }}
+          path: tmp/examen-cataleg-preview/
+          if-no-files-found: warn
+          retention-days: 7
 
       - name: Comprovar l'inventari persistent i els canvis de la PR
         env:

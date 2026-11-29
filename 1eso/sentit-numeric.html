@@ -457,7 +457,7 @@ Els exercicis estan organitzats per nivells i ofereixen <strong>correcció immed
 
 
 <div class="screen" id="sIntro"><div id="introC"></div><div class="lvs"><button class="lvb active" id="bL1" onclick="selLv(1)">&#129513; Amb pistes<br><small>Guiat &middot; 10 encerts</small></button><button class="lvb" id="bL2" onclick="selLv(2)">&#9999;&#65039; Sense pistes<br><small>Sol/a &middot; 20 encerts</small></button></div><div class="mode-select"><button class="mode-btn active" id="bModeMulti" onclick="selMode('multi')">🔘 Opció múltiple</button><button class="mode-btn" id="bModeOpen" onclick="selMode('open')">✍️ Resposta oberta</button></div><button class="bp" onclick="startP()">Comença a practicar &rarr;</button>
-<button type="button" id="miTopicExamLaunch" class="theory-page-link mi-topic-exam-launch" onclick="miTopicExam.start(this.dataset.topic)" hidden>📝 Examen del tema</button></div>
+<button type="button" id="miTopicExamLaunch" class="theory-page-link mi-topic-exam-launch" onclick="miTopicExam.showOffers(this.dataset.topic)" hidden>📝 Examen del tema</button></div>
 <div class="screen" id="sEx">
   <div class="exn" id="exN"></div>
   <div class="slb" id="slb"></div>
@@ -3174,8 +3174,8 @@ function renderHome(){
   core.forEach(function(i){html+=card(i,false);});
   html+=head('⭐','Ampliació · prepara 2n d\'ESO','Material opcional. No compta per al progrés ni entra al Mode Examen de 1r ESO.','p6-extension');
   extension.forEach(function(i){html+=card(i,true);});
-  html+=head('📝','Mode Examen','20 preguntes · tria els blocs curriculars de 1r que vols preparar.','p6-exam');
-  html+='<div class="tc p6-special-card p6-exam-card" onclick="miOpenExamConfig()"><div class="ti">&#128221;</div><div class="tinfo"><h3>Mode Examen · 1r ESO</h3><p>Tria els blocs que vols repassar</p></div><span class="tbadge be">Examen 1r</span></div>';
+  html+=head('📝','Catàleg d’exàmens','Tria un examen individual o un paquet combinat dels nivells disponibles.','p6-exam');
+  html+='<div class="tc p6-special-card p6-exam-card" onclick="location.href=\'../examens.html?curs=1eso\'"><div class="ti">&#128221;</div><div class="tinfo"><h3>Catàleg d’exàmens · 1r ESO</h3><p>Exàmens individuals i combinats disponibles</p></div><span class="tbadge be">Examen 1r</span></div>';
   var totalErr=Object.values(state.errors).reduce(function(sum,a){return sum+(Array.isArray(a)?a.length:0);},0);
   html+=head('❌','Errors guardats','Repassa els exercicis fallats i consulta de nou la resolució.','p6-errors');
   html+='<div class="tc p6-special-card '+(totalErr?'p6-error-card':'')+'" onclick="showErrorSummary()"><div class="ti">&#128203;</div><div class="tinfo"><h3>Errors guardats</h3><p>'+(totalErr?(totalErr+' error'+(totalErr===1?'':'s')+' guardat'+(totalErr===1?'':'s')+' · Repassa on falles'):'Encara no tens errors guardats')+'</p></div><span class="tbadge '+(totalErr?'be':'ba')+'">'+(totalErr?'Repassar':'Veure')+'</span></div>';
@@ -4304,11 +4304,11 @@ function nextEQ(){
   }
   document.getElementById('examR').style.display='block';
   document.getElementById('examR').innerHTML=
-    '<div class="exsc">'+state.examScore+'/'+state.examQs.length+'<span>'+pct+'% d\'encerts</span></div>'+ 
-    '<p style="text-align:center;color:var(--muted);margin-bottom:14px">'+(pct>=90?'Excel·lent! Domines tots els conceptes!':pct>=70?'Molt bé! Repassa alguns detalls.':pct>=50?'Continua practicant, vas millorant!':'Repassa els temes amb calma i torna-ho a provar.')+'</p>'+ 
+    '<div class="exsc">'+state.examScore+'/'+state.examQs.length+'<span>'+pct+'% d\'encerts</span></div>'+
+    '<p style="text-align:center;color:var(--muted);margin-bottom:14px">'+(pct>=90?'Excel·lent! Domines tots els conceptes!':pct>=70?'Molt bé! Repassa alguns detalls.':pct>=50?'Continua practicant, vas millorant!':'Repassa els temes amb calma i torna-ho a provar.')+'</p>'+
     detailHTML+
-    '<button class="bp" onclick="showHome()">Tornar al menú</button>'+ 
-    '<button class="bs" style="margin-top:8px" onclick="miOpenExamConfig()">Tornar a examinar-me</button>';
+    '<button class="bp" onclick="showHome()">Tornar al menú</button>'+
+    '<button class="bs" style="margin-top:8px" onclick="location.href=\'../examens.html?curs=1eso\'">Tornar a examinar-me</button>';
 }
 
 // ── TEST AUTOMATIC ─────────────────────────────────────────────────────────
@@ -4708,6 +4708,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')miCloseExamC
 </footer>
 <link rel="stylesheet" href="../assets/css/examen-tema.css">
 <script>miTaskDifficulty.bindExam({state:()=>typeof ST!=='undefined'?ST:state});</script>
+<script src="../assets/js/examen-cataleg-data.js"></script>
 <script src="../assets/js/examen-tema.js"></script>
 <script src="../assets/js/dificultat-quotes.js"></script>
 <script src="../assets/js/dificultat-modes.js"></script>

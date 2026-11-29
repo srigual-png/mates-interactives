@@ -424,7 +424,7 @@ button:focus-visible,a:focus-visible,[onclick]:focus-visible{
 <button class="mode-btn" id="btnModeB" onclick="selectMode('open')">✍️ Resposta oberta</button>
 </div>
 <button class="btn-primary" onclick="startPractice()">Comença a practicar →</button>
-<button type="button" id="miTopicExamLaunch" class="theory-page-link mi-topic-exam-launch" onclick="miTopicExam.start(this.dataset.topic)" hidden>📝 Examen del tema</button>
+<button type="button" id="miTopicExamLaunch" class="theory-page-link mi-topic-exam-launch" onclick="miTopicExam.showOffers(this.dataset.topic)" hidden>📝 Examen del tema</button>
 </div>
 <div class="screen" id="screenExercise">
 <div class="ex-header"><div class="ex-num" id="exNum"></div></div>
@@ -2614,8 +2614,8 @@ function renderHome(){
     const i=TOPICS.findIndex(t=>t.id===id); if(i>=0)html+=topicCard(i,true);
     if(id==='coordenades')html+=`<div class="topic-card p6-special-card" onclick="showPlaCartesia()" style="border-color:#2980b9"><div class="topic-icon">📐</div><div class="topic-info"><h3>Pla Cartesià Interactiu</h3><p>Col·loca punts i practica eixos i quadrants</p></div><span class="topic-badge badge-coords">Interactiu</span></div>`;
   });
-  html+=head('📝','Mode Examen','20 preguntes · tria els blocs curriculars de 1r que vols preparar.','p6-exam');
-  html+=`<div class="topic-card p6-special-card p6-exam-card" onclick="miOpenExamConfig()"><div class="topic-icon">📝</div><div class="topic-info"><h3>Mode Examen · 1r ESO</h3><p>Tria els blocs que vols repassar</p></div><span class="topic-badge badge-exam">Examen 1r</span></div>`;
+  html+=head('📝','Mode Examen','Tria un examen individual o un paquet combinat dels nivells disponibles.','p6-exam');
+  html+=`<div class="topic-card p6-special-card p6-exam-card" onclick="location.href=\'../examens.html?curs=1eso\'"><div class="topic-icon">📝</div><div class="topic-info"><h3>Catàleg d’exàmens · 1r ESO</h3><p>Exàmens individuals i combinats disponibles</p></div><span class="topic-badge badge-exam">Examen 1r</span></div>`;
   const errorCount=Array.isArray(state.errors)?state.errors.length:0;
   html+=head('❌','Errors guardats','Repassa els exercicis fallats i consulta de nou la resolució.','p6-errors');
   html+=`<div class="topic-card p6-special-card ${errorCount?'p6-error-card':''}" onclick="showErrors()"><div class="topic-icon">❌</div><div class="topic-info"><h3>Errors guardats</h3><p>${errorCount?`Tens ${errorCount} error${errorCount===1?'':'s'} per repassar`:'Encara no tens errors guardats'}</p></div><span class="topic-badge ${errorCount?'badge-exam':'badge-active'}">${errorCount?'Repassar':'Veure'}</span></div>`;
@@ -4626,6 +4626,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')miCloseExamC
 </footer>
 <link rel="stylesheet" href="../assets/css/examen-tema.css">
 <script>miTaskDifficulty.bindExam({state:()=>typeof ST!=='undefined'?ST:state});</script>
+<script src="../assets/js/examen-cataleg-data.js"></script>
 <script src="../assets/js/examen-tema.js"></script>
 <script src="../assets/js/dificultat-quotes.js"></script>
 <script src="../assets/js/dificultat-modes.js"></script>
