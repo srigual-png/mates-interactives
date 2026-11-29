@@ -34,7 +34,7 @@ jobs:
         run: |
           mkdir _site
           cp -r assets 1eso 2eso 3eso 4eso _site/
-          cp index.html favicon.ico robots.txt sitemap.xml .nojekyll _site/
+          cp index.html examens.html favicon.ico robots.txt sitemap.xml .nojekyll _site/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
