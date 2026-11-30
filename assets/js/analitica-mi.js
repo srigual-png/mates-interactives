@@ -15,7 +15,7 @@
   }
   function track(path, title = path) {
     if (excluded()) return;
-    const event = {path, title, event: true, no_session: true, referrer: ''};
+    const event = {path, title, event: true, no_session: true, referrer: 'MI_esdeveniment'};
     try {
       if (typeof window.goatcounter?.count === 'function') window.goatcounter.count(event);
       else {
