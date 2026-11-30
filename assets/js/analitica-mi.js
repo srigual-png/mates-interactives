@@ -99,7 +99,7 @@
     try {
       const incoming = new URL(document.referrer);
       if (incoming.protocol === 'https:' || incoming.protocol === 'http:') {
-        referrer = incoming.origin === location.origin ? 'MI · navegació interna' : incoming.origin;
+        referrer = incoming.origin === location.origin ? 'MI interna' : incoming.origin;
       }
     } catch { /* Direct/private navigation has no usable referrer. */ }
     // Keep only documented campaign labels; never send other query parameters.
