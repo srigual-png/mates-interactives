@@ -93,16 +93,27 @@
     } catch {}
   });
   if (!excluded() && !document.querySelector('script[data-goatcounter]')) {
-    // Keep only the external HTTP(S) origin actually supplied by the browser.
-    // Never send referrer paths, credentials, query/hash or internal navigation.
+    // Keep only an external HTTP(S) origin or a fixed internal-navigation label.
+    // Never send referrer paths, credentials, query/hash or page-specific details.
     let referrer = '';
     try {
       const incoming = new URL(document.referrer);
-      if ((incoming.protocol === 'https:' || incoming.protocol === 'http:') && incoming.origin !== location.origin) {
-        referrer = incoming.origin;
+      if (incoming.protocol === 'https:' || incoming.protocol === 'http:') {
+        referrer = incoming.origin === location.origin ? 'MI · navegació interna' : incoming.origin;
       }
     } catch { /* Direct/private navigation has no usable referrer. */ }
-    // Strip unreviewed URL query/hash from automatic pageviews.
+    // Keep only documented campaign labels; never send other query parameters.
+    const campaignQuery = (() => {
+      const params = new URLSearchParams(location.search);
+      const valid = value => /^[a-zA-Z0-9_-]{1,40}$/.test(value || '');
+      const campaign = params.get('utm_campaign') || params.get('campaign') || '';
+      if (!valid(campaign)) return '';
+      const source = params.get('utm_source') || params.get('ref') || params.get('src') || params.get('source') || '';
+      const allowed = new URLSearchParams();
+      allowed.set('utm_campaign', campaign);
+      if (valid(source)) allowed.set('utm_source', source);
+      return '?' + allowed.toString();
+    })();
     window.goatcounter = window.goatcounter || {};
     window.goatcounter.path = location.pathname;
     window.goatcounter.referrer = referrer;
@@ -115,9 +126,10 @@
     script.onload = () => {
       try {
         const gc = window.goatcounter;
-        // The client also adds raw location.search in q independently of path.
+        // GoatCounter uses q for campaigns; replace raw location.search with
+        // the allowlisted campaign parameters assembled above.
         const getData = gc.get_data;
-        gc.get_data = vars => { const data = getData(vars); delete data.q; return data; };
+        gc.get_data = vars => { const data = getData(vars); data.q = campaignQuery; return data; };
         let counted = false;
         const visit = () => {
           if (counted || document.visibilityState === 'hidden' || document.visibilityState === 'prerender') return;
