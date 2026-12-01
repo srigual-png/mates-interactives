@@ -1016,3 +1016,66 @@ Bloc 2/2 — separació, responsive i final
 /* ==========================================================
    FI DE 1ESO.CSS
 ========================================================== */
+
+/* Course-level exam link centered under the course node. */
+.course-exams-link {
+    position: absolute;
+    top: calc(50% + 92px);
+    left: 50%;
+    z-index: 11;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: .12rem;
+    width: min(270px, calc(100% - 24px));
+    min-height: 48px;
+    box-sizing: border-box;
+    padding: .45rem .8rem;
+    border: 1px solid #6b5ce7;
+    border-radius: 10px;
+    background: #fff;
+    color: #5c4fd1;
+    text-align: center;
+    text-decoration: none;
+    box-shadow: 0 5px 14px rgba(15, 23, 42, .08);
+    transform: translateX(-50%);
+    transition: background-color .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+
+.course-exams-link__title {
+    font-size: .95rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.course-exams-link__detail {
+    font-size: .78rem;
+    font-weight: 500;
+    line-height: 1.2;
+}
+
+.course-exams-link:hover {
+    background: #f8f7ff;
+    box-shadow: 0 8px 18px rgba(92, 79, 209, .16);
+    transform: translateX(-50%) translateY(-2px);
+}
+
+.course-exams-link:focus-visible {
+    outline: 3px solid #f59e0b;
+    outline-offset: 3px;
+}
+
+@media (max-width: 680px) {
+    .course-exams-link {
+        position: static;
+        order: 0;
+        width: min(300px, 88vw);
+        margin-top: -.6rem;
+        transform: none;
+    }
+
+    .course-exams-link:hover {
+        transform: translateY(-2px);
+    }
+}
