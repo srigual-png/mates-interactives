@@ -1,10 +1,10 @@
-# Catàleg tancat d’oferta d’exàmens — inventari disponible de 1r i 2n ESO
+# Catàleg d’oferta d’exàmens — inventari disponible de 1r i 2n ESO
 
-**Estat:** proposta d’oferta no implementada a la web. Els 26 paquets combinats han superat la mostra; l’auditoria individual ha validat 61 de les 63 cel·les I. «Problemes de context» no compleix el mínim de varietat a N1 ni N2 i no s’ofereix individualment en aquests nivells.  
-**Abast:** els 50 temes de 1r ESO i 2n ESO numèric que consten a la matriu revisada. No representa encara l’inventari complet de 2n ESO ni dels cursos següents.  
-**Criteri aplicat:** paquet apte en la mostra quan hi apareixen almenys 12 enunciats únics vàlids i 3 famílies diferents. El recompte d’enunciats és un límit inferior observat amb 3.000 intents deterministes per tema, no el total teòric del generador. En les combinacions es compten les famílies validades distintes, sense duplicar identificadors compartits.
+**Estat:** implementat localment a la web: 68 exàmens individuals, 26 paquets combinats i un accés al mode mixt de Sentit Espacial de 2n. L’auditoria base va validar 61 de les 63 cel·les individuals de 1r i 2n numèric; s’hi han afegit set cel·les candidates de 2n espacial en una revisió focalitzada.
+**Abast:** inventari revisat de 1r ESO i 2n ESO numèric, més una ampliació focalitzada de 2n ESO espacial. No representa encara l’inventari complet de tots els sentits de 2n ESO ni dels cursos següents.
+**Criteri aplicat:** una oferta individual requereix almenys 12 enunciats únics vàlids i 3 famílies diferents. Les xifres de l’auditoria base són límits inferiors observats amb 3.000 intents deterministes per tema, no el total teòric del generador. Les famílies de 2n espacial es mantenen com a candidates provisionals fins que se’n completi la revisió formal.
 
-Aquest catàleg fixa l’oferta que es pot fer amb els exercicis actuals. No s’amplien exercicis ara. Quan s’abordi aquesta fase, es revisaran els nivells amb poca o cap cobertura; si no hi ha una ampliació matemàticament i curricularment adequada, el nivell continuarà sense oferta.
+La matriu descriu l’oferta incorporada localment. Els paquets combinats i les 61 cel·les de l’auditoria base conserven la revisió de mostra ja documentada; les set noves cel·les espacials s’han comprovat amb el constructor d’exàmens, mentre que la classificació de famílies encara requereix validació.
 
 ## Llegenda
 
@@ -16,10 +16,10 @@ Els nivells són ordinaris: **N1 bàsic, N2 intermedi i N3 avançat**. No s’of
 
 | Nivell | Individual | Combinat | Sense oferta |
 |---|---:|---:|---:|
-| N1 | 34 | 15 | 1 |
-| N2 | 24 | 23 | 3 |
-| N3 | 3 | 20 | 27 |
-| **Total** | **61** | **58** | **31** |
+| N1 | 38 | 15 | 4 |
+| N2 | 27 | 23 | 7 |
+| N3 | 3 | 20 | 34 |
+| **Total** | **68** | **58** | **45** |
 
 ## Catàleg de disponibilitat per tema
 
@@ -103,6 +103,24 @@ Els nivells són ordinaris: **N1 bàsic, N2 intermedi i N3 avançat**. No s’of
 | Percentatges | I | I | — |
 | Recomptes sistemàtics | I | I | — |
 
+### 2n ESO — Espacial (ampliació focalitzada)
+
+Aquesta passada incorpora set ofertes individuals provisionals després de revisar la varietat dels generadors i comprovar que el constructor produeix 12 preguntes per nivell. Les altres 14 cel·les d’aquests set temes continuen sense oferta.
+
+| Tema | N1 | N2 | N3 |
+|---|---|---|---|
+| Semblança i congruència | I | I | — |
+| Tales, escales i mesures indirectes | — | — | — |
+| Teorema de Pitàgores | I | I | — |
+| Poliedres i cossos rodons | I | — | — |
+| Desenvolupaments i visualització 3D | — | I | — |
+| Coordenades cartesianes | I | — | — |
+| Modelització i connexions geomètriques | — | — | — |
+
+Les famílies utilitzades en aquesta selecció són agrupacions candidates del document d’inventari espacial, encara no incorporades a families-validades.json. S’han evitat els temes on la varietat no està prou establerta i el nivell N3; també s’ha exclòs del generador de Semblança el tipus d’exercici marcat com a curricularment dubtós. L’examen mixt de Sentit Espacial continua sent un accés separat al selector de temes i no compta com una oferta individual.
+
+**Comprovació local:** els constructors de les set cel·les ofertes han retornat 12 preguntes cadascun. El selector del mode mixt obre amb set temes de 2n espacial i la passada de navegador no ha detectat errors de pàgina. Aquesta comprovació verifica la generació i el flux, però no substitueix la validació formal de famílies.
+
 ## Paquets combinats tancats
 
 Cada paquet s’ofereix només al nivell indicat. El nombre entre parèntesis és el recompte de famílies diferents identificades en la unió de temes, després de descomptar famílies compartides.
@@ -138,7 +156,7 @@ Cada paquet s’ofereix només al nivell indicat. El nombre entre parèntesis é
 
 **Resultat de l’auditoria de paquets combinats (25/11/2026):** s’han fet 3.000 intents deterministes per tema per als 26 paquets. Tots han produït almenys 12 enunciats vàlids únics i han assolit exactament el recompte declarat de famílies; per tant, els 26 paquets superen provisionalment el criteri de volum i varietat en aquesta mostra. Les xifres de la taula són límits inferiors observats, no el total de preguntes possibles.
 
-**Resultat de l’auditoria individual (29/11/2026):** amb 3.000 intents deterministes, 61 de les 63 cel·les individuals han assolit almenys 12 enunciats únics i 3 famílies. El resultat és N1: 34/35; N2: 24/25; N3: 3/3. Les dues excepcions són «Problemes de context»: N1 ha produït 28 enunciats i 1 família; N2, 1.391 enunciats i 2 famílies. Per això es retiren de l’oferta individual en aquests nivells. Les xifres són límits inferiors de mostra, no el total possible del generador.
+**Resultat de l’auditoria individual base (29/11/2026):** amb 3.000 intents deterministes, 61 de les 63 cel·les individuals han assolit almenys 12 enunciats únics i 3 famílies. El resultat és N1: 34/35; N2: 24/25; N3: 3/3. Les dues excepcions són «Problemes de context»: N1 ha produït 28 enunciats i 1 família; N2, 1.391 enunciats i 2 famílies. Per això es retiren de l’oferta individual en aquests nivells. Les xifres són límits inferiors de mostra, no el total possible del generador.
 
 ## Regles d’oferta
 
@@ -151,4 +169,4 @@ Cada paquet s’ofereix només al nivell indicat. El nombre entre parèntesis é
 
 ## Estat i límits de la decisió
 
-La matriu de famílies es basa en l’inventari validat. Les auditories dels paquets combinats i de les cel·les individuals provenen de mostres deterministes de 3.000 intents; els recomptes són mínims observats. Els paquets i 61 cel·les individuals superen els llindars. «Problemes de context» N1 i N2 queden sense oferta individual per no arribar a 3 famílies. Aquest document descriu una proposta i no implementa l’oferta a la web. Els temes i nivells no inclosos queden fora fins que se’n recalculi la cobertura.
+La matriu de famílies es basa en l’inventari validat. Les auditories dels paquets combinats i de les 61 cel·les individuals base provenen de mostres deterministes de 3.000 intents; els recomptes són mínims observats. Les set ofertes espacials s’han comprovat amb el constructor, però la seva classificació per famílies és provisional i pendent de revisió formal. «Problemes de context» N1 i N2 queden sense oferta individual per no arribar a 3 famílies. Els altres temes i nivells no inclosos queden fora fins que se’n revisi la cobertura.

@@ -15,7 +15,7 @@ const file=relative=>pathToFileURL(path.join(root,relative)).href;
     const page=await browser.newPage({viewport:{width:1280,height:900}}),errors=[];
     page.on('pageerror',error=>errors.push(error.message));
     await page.goto(file('examens.html'));
-    assert.equal(await page.locator('.exam-offer').count(),87,'catàleg complet: 61 individuals i 26 paquets');
+    assert.equal(await page.locator('.exam-offer').count(),94,'catàleg complet: 68 individuals i 26 paquets');
     await page.screenshot({path:path.join(output,'cataleg-escriptori.png'),fullPage:true});
 
     await page.locator('#examCourse').selectOption('1eso');

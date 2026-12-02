@@ -11,8 +11,10 @@
     const packages=catalog.packages.filter(p=>(!c||p.course===c)&&(!s||p.sense===s)&&(!n||p.level===Number(n))&&(!q||(p.code+' '+p.topics.map(t=>t.name).join(' ')).toLocaleLowerCase('ca').includes(q)));
     const cards=individuals.map(o=>'<article class="exam-offer"><span class="exam-offer__badge">Individual · N'+o.level+' · '+['','Bàsic','Intermedi','Avançat'][o.level]+'</span><h2>'+escape(o.name)+'</h2><p>'+(o.course==='1eso'?'1r ESO':'2n ESO')+' · '+escape(senseNames[o.sense])+'</p><a href="'+escape(linkFor(o,false))+'">Començar examen →</a></article>');
     cards.push(...packages.map(p=>'<article class="exam-offer"><span class="exam-offer__badge">Combinat · '+escape(p.code)+' · N'+p.level+' · '+['','Bàsic','Intermedi','Avançat'][p.level]+'</span><h2>'+p.topics.map(t=>escape(t.name)).join(' + ')+'</h2><p>'+(p.course==='1eso'?'1r ESO':'2n ESO')+' · '+escape(senseNames[p.sense])+' · '+p.declaredFamilies+' famílies</p><a href="'+escape(linkFor(p,true))+'">Començar examen →</a></article>'));
+    const modes=(catalog.modes||[]).filter(o=>(!c||o.course===c)&&(!s||o.sense===s)&&(!n)&&(!q||(o.name+' '+senseNames[o.sense]).toLocaleLowerCase('ca').includes(q)));
+    cards.push(...modes.map(m=>'<article class="exam-mode-offer"><span class="exam-offer__badge">Mode mixt · 20 preguntes</span><h2>'+escape(m.name)+'</h2><p>2n ESO · '+escape(senseNames[m.sense])+' · Tria els blocs abans de començar.</p><a href="'+escape(m.page+'?examen='+m.exam)+'">Configurar examen →</a></article>'));
     results.innerHTML=cards.length?cards.join(''):'<p class="exam-catalog__empty">No hi ha cap oferta que coincideixi amb aquests filtres.</p>';
-    const available=[...new Set([...catalog.individuals,...catalog.packages].filter(o=>!c||o.course===c).map(o=>o.sense))];
+    const available=[...new Set([...catalog.individuals,...catalog.packages,...(catalog.modes||[])].filter(o=>!c||o.course===c).map(o=>o.sense))];
     const prior=sense.value;sense.innerHTML='<option value="">Tots els sentits</option>'+available.map(id=>'<option value="'+id+'">'+escape(senseNames[id])+'</option>').join('');if(available.includes(prior))sense.value=prior;
   }
   course.addEventListener('change',()=>{sense.value='';render();});sense.addEventListener('change',render);level.addEventListener('change',render);search.addEventListener('input',render);

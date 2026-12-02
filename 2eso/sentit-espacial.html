@@ -889,14 +889,17 @@ function seqDistractors(vals){
   const plus=vals.map(v=>Math.min(4,v+1));if(!arraysEq(plus,vals))pool.push(seqStr(plus));
   return pool;
 }
-function svgCubeConstruction(g,caption='DAVANT'){ 
-  const dx=25,dy=12,h=19,ox=215,base=174;let floor='',body='';
+function svgCubeConstruction(g,caption=''){
+  const dx=25,dy=15,h=19,ox=215,base=163;let floor='',body='';
+  const frontFill=caption?'#dff3e4':'#e5e2ff',frontStroke=caption?'#32804e':'#655cc9';
+  const sideFill=caption?'#deebff':'#d8d4ff',sideStroke=caption?'#3474b5':'#655cc9';
   for(let r=0;r<g.length;r++)for(let c=0;c<g[r].length;c++){const x=ox+(c-r)*dx,y=base+(c+r)*dy;floor+=`<polygon points="${x},${y} ${x+dx},${y+dy} ${x},${y+2*dy} ${x-dx},${y+dy}" fill="#ffffff" stroke="#c8d3e0" stroke-width="1" stroke-dasharray="3 2"/>`}
   const cells=[];for(let r=0;r<g.length;r++)for(let c=0;c<g[r].length;c++)for(let z=0;z<g[r][c];z++)cells.push({r,c,z});
   cells.sort((a,b)=>(a.r+a.c)-(b.r+b.c)||a.z-b.z);
-  cells.forEach(({r,c,z})=>{const x=ox+(c-r)*dx,y=base+(c+r)*dy-z*h;const top=`${x},${y-h} ${x+dx},${y-h+dy} ${x},${y-h+2*dy} ${x-dx},${y-h+dy}`;const left=`${x-dx},${y-h+dy} ${x},${y-h+2*dy} ${x},${y+2*dy} ${x-dx},${y+dy}`;const right=`${x+dx},${y-h+dy} ${x},${y-h+2*dy} ${x},${y+2*dy} ${x+dx},${y+dy}`;body+=`<polygon points="${left}" fill="#e5e2ff" stroke="#655cc9" stroke-width="1"/><polygon points="${right}" fill="#d8d4ff" stroke="#655cc9" stroke-width="1"/><polygon points="${top}" fill="#f7f6ff" stroke="#655cc9" stroke-width="1"/>`});
-  const cap=caption?`<text x="215" y="270" text-anchor="middle" font-size="12" font-weight="700" fill="#7f8c9a">↑ mirada des del ${caption}</text>`:'';
-  return `<div class="geo-svg-wrap"><svg class="geo-svg" viewBox="0 0 430 280" role="img" aria-label="Construcció tridimensional formada per cubs">${floor}${body}${cap}</svg></div>`;
+  cells.forEach(({r,c,z})=>{const x=ox+(c-r)*dx,y=base+(c+r)*dy-z*h;const top=`${x},${y-h} ${x+dx},${y-h+dy} ${x},${y-h+2*dy} ${x-dx},${y-h+dy}`;const left=`${x-dx},${y-h+dy} ${x},${y-h+2*dy} ${x},${y+2*dy} ${x-dx},${y+dy}`;const right=`${x+dx},${y-h+dy} ${x},${y-h+2*dy} ${x},${y+2*dy} ${x+dx},${y+dy}`;body+=`<polygon points="${left}" fill="${frontFill}" stroke="${frontStroke}" stroke-width="1"/><polygon points="${right}" fill="${sideFill}" stroke="${sideStroke}" stroke-width="1"/><polygon points="${top}" fill="#f7f6ff" stroke="#655cc9" stroke-width="1"/>`});
+  const cap=caption&&caption!=='VISTES'?'<g aria-label="Llegenda de les vistes"><rect x="92" y="270" width="14" height="14" rx="3" fill="#dff3e4" stroke="#32804e"/><text x="114" y="282" font-size="11" font-weight="700" fill="#245d39">VISTA FRONTAL</text><rect x="267" y="270" width="14" height="14" rx="3" fill="#deebff" stroke="#3474b5"/><text x="289" y="282" font-size="11" font-weight="700" fill="#285987">VISTA LATERAL</text></g>':'';
+  const viewBox=caption==='VISTES'?'150 90 160 165':'0 0 460 300';
+  return '<div class="geo-svg-wrap"><svg class="geo-svg" viewBox="'+viewBox+'" role="img" aria-label="Construcció tridimensional formada per cubs'+(caption?'; cares verdes per a la vista frontal i blaves per a la vista lateral':'')+'">'+floor+body+cap+'</svg></div>';
 }
 function svgBarView(vals,label){
   const cell=27,max=Math.max(3,...vals),w=vals.length*cell+50,h=max*cell+52;let b='';
@@ -1306,10 +1309,10 @@ function genVisual3D2ESO(forceType){
     const columns=shuffle([0,1,2]),flip=rnd(0,1)===1;
     const transform=g=>(flip?g.slice().reverse():g).map(r=>columns.map(c=>r[c]));
     const base=transform([[1,3,2],[3,1,1]]),front=gridFront(base),side=gridSide(base),top=gridTop(base);
-    const altsG=[[[1,3,1],[3,1,1]],[[3,3,2],[2,1,1]],[[1,3,2],[3,0,1]]].map(transform);
+    const altsG=[[[1,3,0],[3,1,1]],[[3,3,2],[1,1,1]],[[1,3,2],[3,0,1]]].map(transform);
     const arr=shuffle([{ok:true,g:base},...altsG.map(g=>({ok:false,g}))]),letters=['A','B','C','D'];correct=letters[arr.findIndex(x=>x.ok)];allowOpen=false;difficulty='hard';
-    const targetViews='<div class="visual-choice-grid"><div class="mini-visual"><strong>Vista frontal</strong>'+svgBarView(front,'FRONTAL')+'</div><div class="mini-visual"><strong>Vista lateral</strong>'+svgBarView(side,'LATERAL')+'</div><div class="mini-visual"><strong>Vista superior</strong>'+svgTopView(base)+'</div><div class="mini-visual"><strong>Dades</strong><div style="font-size:.76rem;line-height:1.5;padding:8px">Les tres vistes corresponen a la mateixa construcció.</div></div></div>';
-    question='Quina construcció correspon a <b>totes tres vistes</b>?'+targetViews+visualChoiceGrid(arr.map((x,i)=>({label:letters[i],html:svgCubeConstruction(x.g,'').replace('class="geo-svg-wrap"','')})));
+    const targetViews='<div class="visual-choice-grid"><div class="mini-visual"><strong>Vista frontal</strong>'+svgBarView(front,'FRONTAL')+'</div><div class="mini-visual"><strong>Vista lateral</strong>'+svgBarView(side,'LATERAL')+'</div><div class="mini-visual"><strong>Vista superior</strong>'+svgTopView(base)+'</div><div class="mini-visual"><strong>Dades</strong><div style="font-size:.76rem;line-height:1.5;padding:8px">Les tres vistes corresponen a la mateixa construcció.<br><br><b style="color:#245d39">Verd:</b> frontal<br><b style="color:#285987">Blau:</b> lateral</div></div></div>';
+    question='Quina construcció correspon a <b>totes tres vistes</b>?'+targetViews+visualChoiceGrid(arr.map((x,i)=>({label:letters[i],html:svgCubeConstruction(x.g,'VISTES').replace('class="geo-svg-wrap"','')})));
     options=letters;guide=['Comença per la vista superior: descarta qualsevol construcció que ocupi posicions diferents.','Compara després les altures màximes de la vista frontal.','Finalment comprova la vista lateral.'];solution=[`Només la construcció ${correct} compleix simultàniament la vista superior, frontal i lateral.`,`✅ Opció ${correct}.`];
   }else{
     const cases=[
@@ -1837,7 +1840,7 @@ function resetVariationSession(){Object.values(variationMemory).forEach(m=>m.see
 
 /* ── TEMES ─────────────────────────────────────────────────── */
 const TOPICS=[
-  {id:'semblanca',course:'2n',exam2n:true,icon:'🔍',name:'Semblança i congruència',short:'Figures semblants · raó de semblança · costats i angles corresponents · congruència',theoryKey:'semblanca',gen:genSemblancaVariat},
+  {id:'semblanca',course:'2n',exam2n:true,icon:'🔍',name:'Semblança i congruència',short:'Figures semblants · raó de semblança · costats i angles corresponents · congruència',theoryKey:'semblanca',examTypes:[1,2,3,4,5,6,8,9,10,11],gen:genSemblancaVariat},
   {id:'tales',course:'2n',exam2n:true,icon:'📐',name:'Tales, escales i mesures indirectes',short:'Teorema de Tales · plànols i mapes · maquetes · ombres · longituds inaccessibles',theoryKey:'tales',gen:genTalesVariat},
   {id:'pitagores',course:'2n',exam2n:true,icon:'📏',name:'Teorema de Pitàgores',short:'Relació d’àrees · hipotenusa i catets · diagonals · comprovació · problemes',theoryKey:'pitagores',gen:genPitagoresVariat},
   {id:'cossos',course:'2n',exam2n:true,icon:'🧊',name:'Poliedres i cossos rodons',short:'Prismes · piràmides · cares, arestes i vèrtexs · cilindre · con · esfera',theoryKey:'cossos',gen:genCossosVariat},

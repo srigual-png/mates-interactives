@@ -1,5 +1,15 @@
-/* Oferta tancada validada: 61 examens individuals i 26 combinats. */
+/* Cataleg: 68 exàmens individuals, 26 combinats i el mode mixt espacial de 2n. */
 window.MI_EXAM_CATALOG = {
+  "modes": [
+    {
+      "id": "2eso-espacial-mixt",
+      "name": "Mode d’examen · Sentit espacial",
+      "course": "2eso",
+      "sense": "espacial",
+      "page": "2eso/sentit-espacial.html",
+      "exam": "selector"
+    }
+  ],
   "individuals": [
     {
       "id": "naturals",
@@ -488,6 +498,62 @@ window.MI_EXAM_CATALOG = {
       "sense": "numeric",
       "page": "2eso/sentit-numeric.html",
       "level": 3
+    },
+    {
+      "id": "semblanca",
+      "name": "Semblança i congruència",
+      "course": "2eso",
+      "sense": "espacial",
+      "page": "2eso/sentit-espacial.html",
+      "level": 1
+    },
+    {
+      "id": "semblanca",
+      "name": "Semblança i congruència",
+      "course": "2eso",
+      "sense": "espacial",
+      "page": "2eso/sentit-espacial.html",
+      "level": 2
+    },
+    {
+      "id": "pitagores",
+      "name": "Teorema de Pitàgores",
+      "course": "2eso",
+      "sense": "espacial",
+      "page": "2eso/sentit-espacial.html",
+      "level": 1
+    },
+    {
+      "id": "pitagores",
+      "name": "Teorema de Pitàgores",
+      "course": "2eso",
+      "sense": "espacial",
+      "page": "2eso/sentit-espacial.html",
+      "level": 2
+    },
+    {
+      "id": "cossos",
+      "name": "Poliedres i cossos rodons",
+      "course": "2eso",
+      "sense": "espacial",
+      "page": "2eso/sentit-espacial.html",
+      "level": 1
+    },
+    {
+      "id": "visual3d",
+      "name": "Desenvolupaments i visualització 3D",
+      "course": "2eso",
+      "sense": "espacial",
+      "page": "2eso/sentit-espacial.html",
+      "level": 2
+    },
+    {
+      "id": "coordenades",
+      "name": "Coordenades cartesianes",
+      "course": "2eso",
+      "sense": "espacial",
+      "page": "2eso/sentit-espacial.html",
+      "level": 1
     }
   ],
   "packages": [

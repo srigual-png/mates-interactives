@@ -276,5 +276,6 @@
   const params=new URLSearchParams(location.search);
   if(params.get('examen')==='tema'){const id=params.get(advanced?'topic':'tema')||params.get('tema');const levelValue=Number(params.get('nivell')||0);if(!window.MI_EXAM_CATALOG)start(id);else if(levelValue)startIndividual(id,levelValue);else showTopicOffers(id);}
   if(params.get('examen')==='paquet'&&window.MI_EXAM_CATALOG)startPackage(params.get('paquet')||'');
+  if(params.get('examen')==='selector'&&typeof window.miOpenExamConfig==='function')window.miOpenExamConfig();
 })();
 
