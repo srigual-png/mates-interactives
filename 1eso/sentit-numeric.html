@@ -2479,9 +2479,9 @@ function genProporcionalitatBase(){
     solution=[`k = ${y5}/${x5} = ${k5}`,`✅ k = ${k5}`];
   } else if(type===6){
     var k6=rnd(2,6),xs=[rnd(1,4),rnd(5,9),rnd(10,14)],ys=xs.map(function(x){return x*k6;}),bad=rnd(0,1)===0;if(bad)ys[2]+=rnd(1,3);
-    question=`La taula <span class="fc">x: ${xs.join(', ')} &nbsp; | &nbsp; y: ${ys.join(', ')}</span> representa una proporcionalitat directa?`;correct=bad?'No':'Sí';
-    question+=` Justifica la resposta comparant totes les columnes.`;correct=bad?'No: els quocients no són tots iguals':'Sí: tots els quocients són iguals';
-    opts=buildOpts(correct,[`No: els quocients no són tots iguals`,`Sí: tots els quocients són iguals`,`Sí: només cal que les dues files augmentin`,`No: no es pot calcular cap quocient`].filter(x=>x!==correct));
+    question=`Els valors <span class="fc">x: ${xs.join(', ')} &nbsp; | &nbsp; y: ${ys.join(', ')}</span> formen parelles en el mateix ordre. Representen una proporcionalitat directa?`;correct=bad?'No':'Sí';
+    question+=` Justifica la resposta comparant les parelles corresponents.`;correct=bad?'No: els quocients no són tots iguals':'Sí: tots els quocients són iguals';
+    opts=buildOpts(correct,[`No: els quocients no són tots iguals`,`Sí: tots els quocients són iguals`,`Sí: n’hi ha prou que totes dues magnituds augmentin`,`No: no es pot calcular cap quocient`].filter(x=>x!==correct));
     guide=[`Compara el quocient y/x en cada parella.`,`Perquè sigui proporcionalitat directa, aquest quocient ha de ser el mateix en totes les parelles.`];
     solution=[`Quocients: ${ys.map(function(y,i){return y+' ÷ '+xs[i]+' = '+String(y/xs[i]).replace('.',',');}).join('; ')}`,`✅ ${correct}`];
   } else if(type===7){

@@ -2299,7 +2299,7 @@ function genRecomptes2ESO(forceType){
     const shirts=3,pants=3,total=shirts*pants,forbidden=1,res=total-forbidden;correct=String(res);
     options=uniq4(correct,[String(total),String(shirts+pants),String(total+forbidden),String(res-1),String(total-2)]);
     question=`Hi ha <b>3 samarretes</b> i <b>3 pantalons</b>. En principi es poden combinar tots, però <b>una combinació concreta està prohibida</b>. Quants conjunts són possibles?`;
-    guide=['Compta primer totes les combinacions sense restriccions.','Després elimina exactament els casos prohibits.','No eliminis una fila o una columna sencera si només hi ha una combinació prohibida.'];
+    guide=['Compta primer totes les combinacions sense restriccions.','Després elimina exactament els casos prohibits.','No eliminis totes les samarretes ni tots els pantalons: descarta només la parella prohibida.'];
     solution=[`Sense restriccions hi ha ${total} combinacions.`,`N’eliminem ${forbidden}.`,`Queden ${res} conjunts.`];openHint='Escriu només el nombre de conjunts.';
   }
   else if(type===11){
@@ -2689,11 +2689,11 @@ function genInversa3r(forceType){
     guide=['Pregunta’t què passa amb una magnitud quan l’altra augmenta.','En una relació inversa, el producte de les dues magnituds es manté constant.'];
     solution=[`La relació és ${correct.toLowerCase()}.`];allowOpen=false;
   }else if(type===2){
-    correct='La taula B';
-    options=shuffle([correct,'La taula A','Les dues','Cap de les dues']);
-    question='Quina taula mostra una proporcionalitat inversa?<br><br><b>Taula A:</b> x = 2, 4, 6 · y = 3, 6, 9<br><b>Taula B:</b> x = 2, 4, 8 · y = 12, 6, 3';
-    guide=['Calcula mentalment el producte x · y en cada columna.','En una proporcionalitat inversa, aquest producte és constant.'];
-    solution=['A la taula B: 2·12 = 4·6 = 8·3 = 24.','Per tant, la taula B és inversament proporcional.'];allowOpen=false;
+    correct='La llista B';
+    options=shuffle([correct,'La llista A','Les dues','Cap de les dues']);
+    question='Quina llista de parelles mostra una proporcionalitat inversa?<br><br><b>A:</b> (2, 3), (4, 6), (6, 9)<br><b>B:</b> (2, 12), (4, 6), (8, 3)';
+    guide=['Calcula mentalment el producte x · y de cada parella.','En una proporcionalitat inversa, aquest producte és constant.'];
+    solution=['A la llista B: 2·12 = 4·6 = 8·3 = 24.','Per tant, la llista B és inversament proporcional.'];allowOpen=false;
   }else if(type===3){
     const x1=shuffle([2,3,4,5,6])[0],y1=shuffle([6,8,10,12,15])[0],k=x1*y1,x2=shuffle([2,3,4,5,6,8,10,12])[0];
     if(k%x2!==0)return genInversa3r(3);
