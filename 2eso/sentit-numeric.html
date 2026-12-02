@@ -2040,7 +2040,7 @@ function genProporcionalitat2ESO(forceType){
   else if(type===17){
     const k=shuffle([2,2.5,3,4])[0],xs=[2,4,6,8],ys=xs.map(x=>x*k),idx=rnd(0,3),wrong=ys[idx]+k;ys[idx]=wrong;
     correct=String(xs[idx]);options=shuffle(xs.map(String));
-    question=`En aquesta taula, quin valor de la primera fila correspon a la parella que <b>trenca la proporcionalitat</b>?<br><br>${xs.map((x,i)=>`<b>${x} → ${fmtNum(ys[i],2)}</b>`).join(' &nbsp; · &nbsp; ')}`;
+    question=`Quin és el primer valor de la parella que <b>trenca la proporcionalitat</b>?<br><br>${xs.map((x,i)=>`<b>${x} → ${fmtNum(ys[i],2)}</b>`).join(' &nbsp; · &nbsp; ')}`;
     guide=['Calcula o observa la relació entre cada parella de valors.','En una proporcionalitat directa, el quocient segon/primer ha de ser constant.','Busca la parella que no manté aquesta constant.'];
     solution=[`La constant esperada és ${fmtNum(k,2)}.`,`La parella que comença per ${xs[idx]} no manté aquesta relació.`,`Resposta: ${correct}.`];allowOpen=false;
   }

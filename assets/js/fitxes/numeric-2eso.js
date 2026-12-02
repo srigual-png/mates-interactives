@@ -76,7 +76,7 @@
       if(q.type===11)text=`Es reparteixen ${nums[0]} € entre l’Anna i en Biel de manera que, per cada ${nums[1]} parts que rep l’Anna, en Biel en rep ${nums[2]}. Quants euros rep cadascú? Tria l’opció que dona primer l’import de l’Anna i després el d’en Biel.`;
       if(q.type===12)text=`Es reparteixen ${nums[0]} € entre tres persones en la raó ${nums[1]}:${nums[2]}:${nums[3]}, respectivament. Tria els tres imports en aquest mateix ordre.`;
       if(q.type===13)text=`Un vehicle recorre ${nums[0]} km en ${nums[1]} h a velocitat constant. Quants quilòmetres recorre en una hora? Expressa la velocitat en km/h.`;
-      if(q.type===17)text=text.replace('En aquesta taula, quin valor de la primera fila correspon a la parella que trenca la proporcionalitat?','Les parelles de valors següents haurien de mantenir una mateixa constant de proporcionalitat, però una és incorrecta. Quin primer valor correspon a la parella que trenca la proporcionalitat?');
+      if(q.type===17)text=text.replace('Quin és el primer valor de la parella que trenca la proporcionalitat?','Les parelles de valors següents haurien de mantenir una mateixa constant de proporcionalitat, però una és incorrecta. Quin primer valor correspon a la parella que trenca la proporcionalitat?');
     }
     if(id==='percentatges'&&q.type===4)text=text.replace('compleixen una condició','han escollit una activitat de teatre');
     if(id==='recomptes'){
