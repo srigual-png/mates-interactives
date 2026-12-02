@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Catàleg tancat d’exàmens individuals i combinats de Mates Interactives per a 1r i 2n d’ESO.">
 <title>Catàleg d’exàmens · Mates Interactives</title>
+<link rel="stylesheet" href="assets/css/variables.css">
 <link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/layout.css">
+<link rel="stylesheet" href="assets/css/components.css">
 <script src="assets/js/analitica-mi.js"></script>
 <style>
 .exam-catalog{max-width:1120px;margin:0 auto;padding:34px 20px 60px}.exam-catalog h1{color:var(--primary,#6558d3);margin:0 0 8px}.exam-catalog p{line-height:1.55}.exam-catalog__intro{max-width:780px;color:var(--muted,#667085)}.exam-catalog__filters{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:12px;margin:24px 0}.exam-catalog__filters label{display:grid;gap:6px;font-weight:700;font-size:.86rem}.exam-catalog__filters select,.exam-catalog__filters input{min-width:0;border:1px solid var(--border,#d9deea);border-radius:10px;background:#fff;padding:10px;font:inherit}.exam-catalog__results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.exam-offer{display:flex;flex-direction:column;gap:8px;border:1px solid var(--border,#d9deea);border-radius:14px;background:var(--card,#fff);padding:17px;box-shadow:0 3px 12px rgba(30,50,80,.06)}.exam-offer h2{font-size:1.05rem;margin:0;color:var(--primary,#6558d3)}.exam-offer p{margin:0;color:var(--muted,#667085);font-size:.9rem}.exam-offer a{align-self:flex-start;margin-top:auto;text-decoration:none;font-weight:750;color:var(--primary,#6558d3);border:1px solid currentColor;border-radius:9px;padding:8px 12px}.exam-offer a:hover{background:#f1efff}.exam-offer__badge{font-size:.75rem;font-weight:800;letter-spacing:.02em;color:#6055cb;background:#f0eeff;border-radius:999px;padding:4px 8px;align-self:flex-start}.exam-catalog__empty{grid-column:1/-1;padding:20px;border-radius:12px;background:#fff8e8;color:#614c1b}.exam-catalog__back{display:inline-block;margin:8px 0 20px;color:var(--primary,#6558d3);font-weight:700;text-decoration:none}
@@ -13,7 +16,26 @@
 </style>
 </head>
 <body>
-<header class="site-header"><div class="container site-header__inner"><a class="site-header__brand" href="index.html" aria-label="Torna a la portada"><img class="site-header__logo" src="assets/images/logo-principal.webp" alt="Mates Interactives" width="64" height="64"><span class="site-header__title">Mates Interactives</span></a></div></header>
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a class="site-header__brand" href="index.html" aria-label="Mates Interactives, portada">
+      <img class="site-header__logo" src="assets/images/logo-principal.webp" alt="Logotip Mates Interactives" width="64" height="64">
+      <span class="site-header__identity">
+        <span class="site-header__title">Mates Interactives</span>
+        <span class="site-header__subtitle">Teoria i pràctica per aprendre matemàtiques</span>
+      </span>
+    </a>
+    <nav class="nav" aria-label="Navegació principal">
+      <ul class="nav__list">
+        <li class="nav__item"><a class="nav__link" href="1eso/index.html">1r ESO</a></li>
+        <li class="nav__item"><a class="nav__link" href="2eso/index.html">2n ESO</a></li>
+        <li class="nav__item"><a class="nav__link" href="3eso/index.html">3r ESO</a></li>
+        <li class="nav__item"><a class="nav__link" href="4eso/index.html">4t ESO</a></li>
+        <li class="nav__item"><a class="nav__link" href="examens.html" aria-current="page">Exàmens</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
 <main class="exam-catalog">
 <a id="backLink" class="exam-catalog__back" href="index.html">← Tornar a Mates Interactives</a>
 <h1>Catàleg d’exàmens</h1>
@@ -28,5 +50,12 @@
 </main>
 <script src="assets/js/examen-cataleg-data.js"></script>
 <script src="assets/js/examen-cataleg-ui.js"></script>
+<footer class="site-footer">
+  <div class="container">
+    <p>© 2026 Mates Interactives · Desenvolupat per Salvador Rigual</p>
+    <p><a href="https://www.instagram.com/mates_interactives/" target="_blank" rel="noopener noreferrer">Instagram: @mates_interactives</a> · <a href="mailto:matesinteractives.cat@gmail.com">matesinteractives.cat@gmail.com</a></p>
+    <p>100 % gratuït · Sense anuncis · Fet amb ❤️ a Catalunya</p>
+  </div>
+</footer>
 </body>
 </html>
