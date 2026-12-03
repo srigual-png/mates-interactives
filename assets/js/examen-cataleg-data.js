@@ -1,4 +1,4 @@
-/* Cataleg: 68 exàmens individuals, 26 combinats i el mode mixt espacial de 2n. */
+/* Catàleg: 75 exàmens individuals, 26 combinats i el mode mixt espacial de 2n. */
 window.MI_EXAM_CATALOG = {
   "modes": [
     {
@@ -498,6 +498,62 @@ window.MI_EXAM_CATALOG = {
       "sense": "numeric",
       "page": "2eso/sentit-numeric.html",
       "level": 3
+    },
+    {
+      "id": "unitats",
+      "name": "Unitats i conversions",
+      "course": "2eso",
+      "sense": "mesura",
+      "page": "2eso/sentit-mesura.html",
+      "level": 1
+    },
+    {
+      "id": "escales",
+      "name": "Escales i mesures indirectes",
+      "course": "2eso",
+      "sense": "mesura",
+      "page": "2eso/sentit-mesura.html",
+      "level": 2
+    },
+    {
+      "id": "pitagores",
+      "name": "Teorema de Pitàgores",
+      "course": "2eso",
+      "sense": "mesura",
+      "page": "2eso/sentit-mesura.html",
+      "level": 2
+    },
+    {
+      "id": "perimetres",
+      "name": "Perímetres i àrees",
+      "course": "2eso",
+      "sense": "mesura",
+      "page": "2eso/sentit-mesura.html",
+      "level": 1
+    },
+    {
+      "id": "perimetres",
+      "name": "Perímetres i àrees",
+      "course": "2eso",
+      "sense": "mesura",
+      "page": "2eso/sentit-mesura.html",
+      "level": 2
+    },
+    {
+      "id": "superficies",
+      "name": "Superfícies i volums",
+      "course": "2eso",
+      "sense": "mesura",
+      "page": "2eso/sentit-mesura.html",
+      "level": 2
+    },
+    {
+      "id": "estimacio",
+      "name": "Estimació, precisió i error",
+      "course": "2eso",
+      "sense": "mesura",
+      "page": "2eso/sentit-mesura.html",
+      "level": 1
     },
     {
       "id": "semblanca",
