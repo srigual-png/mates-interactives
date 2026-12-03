@@ -47,3 +47,35 @@ El recompte **no s'ha d'utilitzar com a distribució definitiva** de la pràctic
 ## Reconciliació de propostes · 21/11/2026
 
 S'han revisat sis registres abans oberts o discutits: `perimetres:18`→N1, `superficies:7`→N1, `superficies:8`→N2, `superficies:14`→N1, `superficies:18`→N1 i `superficies:20`→N2. La distribució candidata passa a 31 N1, 83 N2 i 17 N1/N2 (131 registres), sense canviar els recomptes candidats. Les discrepàncies de `superficies:8` (proposta N2) i `superficies:14` (proposta N1) s’han resolt i aplicat a `REVIEWED_LEVELS` el 21/11/2026; la resta de les sis propostes continua pendent de revisió. Cap nivell oficial ni família no s’ha aprovat. `problemes:4` té una proposta pròpia N1/N2 pendent; la semblança procedimental amb `superficies:14` no n’implica la mateixa classificació.
+
+## Decisions docents de la passada actual · 03/12/2026
+
+L’usuari ha acceptat les 21 recomanacions de diferenciació preparades amb exemples: **8 registres** passen a variants o prerequisits d’un nucli existent, **12** es mantenen com a candidates d’objectiu diferenciat i `problemes:1` queda com a extensió composta d’àrea amb compra i arrodoniment comercial. La traçabilitat membre per membre consta a `MI_2ESO_mesura_reconciliacio_21_decisions_2026-12-03.json`.
+
+Aquesta acceptació fixa els criteris per a la reconciliació, però **no** aprova oficialment les famílies ni els nivells globals. La PR funcional del catàleg individual de Mesura (#83) ja era fusionada a `main` com a `bfaa0842888c90a8a966d22e4fce89d971de023f`; la PR #49 també és fusionada. La branca actual conté únicament documentació provisional per revisar.
+
+### Resultat reconciliat provisional
+
+- **131 assignacions** de generador/variant, que cobreixen **128 tipus subjacents**. Les tres variants explícites són `unitats:6`, `pitagores:15` i `superficies:17`.
+- **45 identificadors candidats globals** després d’aplicar els acords docents i les fusions conservadores acceptades anteriorment. És un recompte de candidats per revisar, no un total oficial de famílies validades.
+- Nivells candidats calculats: **14 N1, 31 N2 i 0 N3**. L’absència de N3 és una observació provisional; no s’han inventat procediments per completar quotes.
+- En comparar el nivell candidat de família amb el màxim dels nivells efectius actuals dels membres, **36** coincideixen i **9** impliquen una reclassificació candidata. El fitxer JSON preserva el nivell vigent de cada membre per separat; aquests nou casos necessiten una revisió docent explícita.
+- S’han inclòs **90 exemples resolts**, dos per família candidata, generats de manera determinista a partir dels generadors reals i les seves solucions/passos. Són mostres, no una comprovació exhaustiva de rangs ni una captura visual de navegador.
+
+### Paquet per a la revisió
+
+- Proposta estructurada: `docs/auditoria/propostes/MI_2ESO_mesura_2026-12-03.json`.
+- Matriu completa per revisar assignació, procediment i nivell: `MI_2ESO_mesura_matriu_families_candidates_reconciliada_2026-12-03.csv`.
+- Decisions docents aplicades membre per membre: `MI_2ESO_mesura_reconciliacio_21_decisions_2026-12-03.json`.
+- Overlay amb els 21 acords: `MI_2ESO_mesura_matriu_overlay_docent_21_decisions_2026-12-03.csv`.
+
+El comprovador estructural obligatori de propostes ha donat: `OK … 45 provisional families, 131 generator types; human review pending`. Comprova cobertura i estructura, **no** correcció matemàtica o adequació pedagògica.
+
+### Què cal revisar abans d’autoritzar la fusió
+
+1. A la matriu, comprovar si els 128 tipus/variants estan assignats a la família candidata adequada; parar atenció a fusions entre temes i a les variants que comparteixen un tipus de generador.
+2. A la proposta JSON, revisar les **45 definicions**, sobretot els procediments combinats i la distinció respecte de famílies semblants.
+3. Revisar els **9 canvis candidats de nivell** i valorar si 14 N1 / 31 N2 / 0 N3 reflecteix la demanda matemàtica de 2n ESO.
+4. Revisar si els dos exemples de cada família són prou clars, correctes i representatius del procediment agrupat.
+
+La cobertura comparativa de famílies és parcial; cap revisió visual de les 45 famílies al navegador s’ha considerat completa. Cal corregir qualsevol agrupació o nivell que no comparteixis abans de fer una PR funcional o tocar el registre oficial. No s’ha modificat `families-validades.json`, cap generador ni la classificació efectiva; no s’ha fusionat, publicat ni desplegat aquesta proposta.

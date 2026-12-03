@@ -1,0 +1,223 @@
+{
+  "schema_version": 1,
+  "status": "user_accepted_provisional_reconciliation",
+  "topic_id": "2eso/mesura",
+  "review_date": "2026-12-03",
+  "base_commit": "bfaa0842888c90a8a966d22e4fce89d971de023f",
+  "scope": "Revisió docent de les 21 recomanacions de diferenciació preparades a l'auditoria; overlay provisional sobre la partició candidata de 74 grups.",
+  "source_artifacts": [
+    "docs/auditoria/MI_2ESO_mesura_cataleg_74_families_candidates.json",
+    "docs/auditoria/MI_2ESO_mesura_dictamen_pedagogic_21_vincles_i_modes.md"
+  ],
+  "decision_summary": {
+    "reviewed_recommendations": 21,
+    "accepted_as_variants_or_prerequisites": 8,
+    "accepted_as_differentiated_candidates": 12,
+    "accepted_as_composite_variant_pending_final_level": 1,
+    "official_families_approved": 0,
+    "official_registry_updated": false,
+    "global_family_count_reconciled": false,
+    "provisional_family_candidate_ids": 47,
+    "mapping_assignments": 131
+  },
+  "decisions": [
+    {
+      "member": "unitats:3",
+      "source_group": "MI2-FC-C068",
+      "classification": "differentiated_candidate",
+      "procedure": "Conversió de volum amb factor cúbic, diferenciada de la conversió de superfície amb factor quadràtic.",
+      "accepted_recommendation": "Mantenir separat de superfície: conversió cúbica vs quadràtica.",
+      "family_count_effect": "candidate_distinct_procedure",
+      "target_candidate_id": "MI2-FC-C068"
+    },
+    {
+      "member": "unitats:7",
+      "source_group": "MI2-FC-C070",
+      "classification": "differentiated_candidate",
+      "procedure": "Selecció contextual d'una unitat plausible, sense conversió numèrica.",
+      "accepted_recommendation": "Mantenir separat: triar unitat és judici contextual, no conversió.",
+      "family_count_effect": "candidate_distinct_procedure",
+      "target_candidate_id": "MI2-FC-C070"
+    },
+    {
+      "member": "escales:13",
+      "source_group": "MI2-FC-C002",
+      "classification": "variant_or_prerequisite",
+      "procedure": "Reconeixement de raons entre costats homòlegs com a pas previ a una proporcionalitat d'escala.",
+      "accepted_recommendation": "Variant de proporcionalitat; reconeixement vs càlcul, no crear família nova.",
+      "family_count_effect": "no_new_family",
+      "target_candidate_id": "E-SOMBRA-PROP"
+    },
+    {
+      "member": "escales:14",
+      "source_group": "MI2-FC-C003",
+      "classification": "variant_or_prerequisite",
+      "procedure": "Diagnòstic d'un factor d'escala invertit dins del procediment d'escales.",
+      "accepted_recommendation": "Variant diagnòstica d'escales; no crear nucli nou només pel format.",
+      "family_count_effect": "no_new_family",
+      "target_candidate_id": "E-ESCALA-LINEAL"
+    },
+    {
+      "member": "pitagores:1",
+      "source_group": "MI2-FC-C031",
+      "classification": "variant_or_prerequisite",
+      "procedure": "Identificació de la hipotenusa com a prerequisit per aplicar el teorema de Pitàgores.",
+      "accepted_recommendation": "Prerequisit: identificar hipotenusa; no comptar com a família independent.",
+      "family_count_effect": "no_new_family",
+      "target_candidate_id": "P-HIP-RELACIO"
+    },
+    {
+      "member": "pitagores:9",
+      "source_group": "MI2-FC-C040",
+      "classification": "differentiated_candidate",
+      "procedure": "Verificació de si tres longituds formen un triangle rectangle mitjançant la igualtat pitagòrica.",
+      "accepted_recommendation": "Mantenir nucli de verificació de triangle rectangle, coherent amb N2 acceptat.",
+      "family_count_effect": "candidate_distinct_procedure",
+      "target_candidate_id": "P-VERIF"
+    },
+    {
+      "member": "pitagores:16",
+      "source_group": "MI2-FC-C037",
+      "classification": "differentiated_candidate",
+      "procedure": "Diagnòstic de l'error de sumar els catets en lloc d'aplicar la relació pitagòrica.",
+      "accepted_recommendation": "Mantenir objectiu diagnòstic: suma incorrecta dels catets.",
+      "family_count_effect": "candidate_distinct_procedure",
+      "target_candidate_id": "P-ERROR"
+    },
+    {
+      "member": "perimetres:5",
+      "source_group": "MI2-FC-C027",
+      "classification": "differentiated_candidate",
+      "procedure": "Càlcul de longitud de circumferència, diferenciat de l'àrea del cercle per magnitud i objectiu.",
+      "accepted_recommendation": "Mantenir separat de l'àrea del cercle per magnitud diferent.",
+      "family_count_effect": "candidate_distinct_procedure",
+      "target_candidate_id": "PA-CIRC-LONG"
+    },
+    {
+      "member": "perimetres:8",
+      "source_group": "MI2-FC-C029",
+      "classification": "variant_or_prerequisite",
+      "procedure": "Perímetre de semicercle: sumar la semicircumferència i el diàmetre; variant del perímetre circular.",
+      "accepted_recommendation": "Variant de perímetre circular: semicircumferència més diàmetre.",
+      "family_count_effect": "no_new_family",
+      "target_candidate_id": "PA-CIRC-LONG"
+    },
+    {
+      "member": "perimetres:10",
+      "source_group": "MI2-FC-C020",
+      "classification": "variant_or_prerequisite",
+      "procedure": "Àrea composta que reutilitza l'àrea del semicercle com a subpas.",
+      "accepted_recommendation": "Assignar al nucli compost d'àrees; semicercle és subpas, no nucli nou.",
+      "family_count_effect": "no_new_family",
+      "target_candidate_id": "PA-AREA-COMPOSTA"
+    },
+    {
+      "member": "perimetres:18",
+      "source_group": "MI2-FC-C025",
+      "classification": "differentiated_candidate",
+      "procedure": "Diagnòstic de la confusió entre àrea del cercle i longitud de circumferència.",
+      "accepted_recommendation": "Mantenir objectiu diagnòstic: confusió entre àrea i circumferència.",
+      "family_count_effect": "candidate_distinct_procedure",
+      "target_candidate_id": "PA-CIRC-DIAG"
+    },
+    {
+      "member": "superficies:20",
+      "source_group": "MI2-FC-C058-2",
+      "classification": "differentiated_candidate",
+      "procedure": "Reconeixement de les parelles de cares d'un desplegament pla, sense sumar-ne les àrees.",
+      "accepted_recommendation": "Mantenir nucli de reconeixement de cares, coherent amb N2 acceptat.",
+      "family_count_effect": "candidate_distinct_procedure",
+      "target_candidate_id": "SV-NET"
+    },
+    {
+      "member": "superficies:18",
+      "source_group": "MI2-FC-C057",
+      "classification": "differentiated_candidate",
+      "procedure": "Diagnòstic de la confusió entre superfície exterior i volum interior.",
+      "accepted_recommendation": "Mantenir objectiu diagnòstic: superfície exterior vs volum interior.",
+      "family_count_effect": "candidate_distinct_procedure",
+      "target_candidate_id": "SV-DIAG"
+    },
+    {
+      "member": "estimacio:4",
+      "source_group": "MI2-FC-C014",
+      "classification": "variant_or_prerequisite",
+      "procedure": "Tria d'instrument de mesura segons adequació contextual; família compartida amb estimacio:11.",
+      "accepted_recommendation": "Fusionar candidata amb estimacio:11; variant de tria contextual.",
+      "family_count_effect": "merge_into_shared_candidate",
+      "target_candidate_id": "EST-INST"
+    },
+    {
+      "member": "estimacio:11",
+      "source_group": "MI2-FC-C011-1",
+      "classification": "variant_or_prerequisite",
+      "procedure": "Tria d'instrument segons una tolerància quantitativa; família compartida amb estimacio:4.",
+      "accepted_recommendation": "Fusionar candidata amb estimacio:4; variant amb tolerància quantitativa.",
+      "family_count_effect": "merge_into_shared_candidate",
+      "target_candidate_id": "EST-INST"
+    },
+    {
+      "member": "estimacio:14",
+      "source_group": "MI2-FC-C011-2",
+      "classification": "differentiated_candidate",
+      "procedure": "Validació de lectura amb unitats explícites, diferenciada d'estimar una magnitud plausible.",
+      "accepted_recommendation": "Mantenir diferenciat: validar lectura vs estimar magnitud plausible.",
+      "family_count_effect": "candidate_distinct_procedure",
+      "target_candidate_id": "EST-LECTURA-COHERENCIA"
+    },
+    {
+      "member": "estimacio:15",
+      "source_group": "MI2-FC-C012",
+      "classification": "differentiated_candidate",
+      "procedure": "Mitjana aritmètica de lectures repetides.",
+      "accepted_recommendation": "Nucli diferenciat de mitjana de lectures repetides.",
+      "family_count_effect": "candidate_distinct_procedure",
+      "target_candidate_id": "EST-MITJANA"
+    },
+    {
+      "member": "problemes:1",
+      "source_group": "MI2-FC-C041",
+      "classification": "composite_variant_pending_final_level",
+      "procedure": "Càlcul d'àrea útil amb obertures, ampliat a compra de pots i arrodoniment comercial.",
+      "accepted_recommendation": "Variant d'àrea útil amb compra i arrodoniment; no fusionar resultat final sense revisar nivell.",
+      "family_count_effect": "shared_area_core_composite_extension",
+      "target_candidate_id": "PA-AREA-COMPOSTA"
+    },
+    {
+      "member": "problemes:2",
+      "source_group": "MI2-FC-C048",
+      "classification": "differentiated_candidate",
+      "procedure": "Conversió de longitud dels costats i recompte bidimensional de rajoles.",
+      "accepted_recommendation": "Mantenir separat: convertir costats i comptar rajoles en dues dimensions.",
+      "family_count_effect": "candidate_distinct_procedure",
+      "target_candidate_id": "PR-RAJOLES"
+    },
+    {
+      "member": "problemes:13",
+      "source_group": "MI2-FC-C043",
+      "classification": "variant_or_prerequisite",
+      "procedure": "Superfície total d'una capsa oberta sense tapa, variant de la superfície total de capses tancades.",
+      "accepted_recommendation": "Fusionar candidata amb superfície total de capses; variant sense tapa.",
+      "family_count_effect": "merge_into_shared_candidate",
+      "target_candidate_id": "SV-SUPERF"
+    },
+    {
+      "member": "problemes:19",
+      "source_group": "MI2-FC-C047",
+      "classification": "differentiated_candidate",
+      "procedure": "Modelització de precipitació, superfície horitzontal i equivalència a litres.",
+      "accepted_recommendation": "Mantenir separat: model precipitació, superfície horitzontal i litres.",
+      "family_count_effect": "candidate_distinct_procedure",
+      "target_candidate_id": "PR-PLUJA"
+    }
+  ],
+  "limitations": [
+    "Les decisions accepten les recomanacions de classificació, però no assignen encara identificadors canònics a totes les famílies resultants.",
+    "El catàleg de 74 grups font no s'ha reconciliat completament; no es calcula cap total global ni distribució N1/N2/N3 definitiva.",
+    "Els exemples il·lustratius i la cobertura tècnica no substitueixen una revisió de nivells i cobertura d'examen de cada família.",
+    "No s'ha modificat cap generador, classificador, nivell oficial ni docs/auditoria/families-validades.json.",
+    "L assignacio de escales:14 a MI2-FC-C006-1 es provisional i pendent de validar en la consolidacio global d Escales."
+  ],
+  "next_step": "Reconciliar el mapa complet de tipus/variants amb els acords docents anteriors i aquestes 21 decisions; assignar identificadors i nivells candidats consistents i preparar el paquet de revisió abans de qualsevol merge o publicació.",
+  "review_matrix": "docs/auditoria/MI_2ESO_mesura_matriu_families_candidates_reconciliada_2026-12-03.csv"
+}
