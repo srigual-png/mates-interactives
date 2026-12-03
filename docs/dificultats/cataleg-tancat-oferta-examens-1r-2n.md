@@ -1,10 +1,10 @@
 # Catàleg d’oferta d’exàmens — inventari disponible de 1r i 2n ESO
 
-**Estat:** implementat localment a la web: 68 exàmens individuals, 26 paquets combinats i un accés al mode mixt de Sentit Espacial de 2n. L’auditoria base va validar 61 de les 63 cel·les individuals de 1r i 2n numèric; s’hi han afegit set cel·les candidates de 2n espacial en una revisió focalitzada.
-**Abast:** inventari revisat de 1r ESO i 2n ESO numèric, més una ampliació focalitzada de 2n ESO espacial. No representa encara l’inventari complet de tots els sentits de 2n ESO ni dels cursos següents.
-**Criteri aplicat:** una oferta individual requereix almenys 12 enunciats únics vàlids i 3 famílies diferents. Les xifres de l’auditoria base són límits inferiors observats amb 3.000 intents deterministes per tema, no el total teòric del generador. Les famílies de 2n espacial es mantenen com a candidates provisionals fins que se’n completi la revisió formal.
+**Estat:** implementat localment a la web: 75 exàmens individuals, 26 paquets combinats i el mode mixt d’Espacial de 2n. L’auditoria base va validar 61 de les 63 cel·les individuals de 1r i 2n numèric; després s’hi han afegit set cel·les espacials i set de Mesura, totes dues ampliacions amb estatus provisional.
+**Abast:** inventari revisat de 1r ESO i 2n ESO numèric, més ampliacions focalitzades de 2n ESO espacial i de mesura. No representa encara l’inventari complet de tots els sentits de 2n ESO ni dels cursos següents.
+**Criteri aplicat:** una oferta individual requereix almenys 12 enunciats únics vàlids i 3 famílies diferents. Les xifres de l’auditoria base són límits inferiors observats amb 3.000 intents deterministes per tema, no el total teòric del generador. Les famílies de 2n espacial i de mesura es mantenen com a candidates provisionals fins que se’n completi la revisió formal.
 
-La matriu descriu l’oferta incorporada localment. Els paquets combinats i les 61 cel·les de l’auditoria base conserven la revisió de mostra ja documentada; les set noves cel·les espacials s’han comprovat amb el constructor d’exàmens, mentre que la classificació de famílies encara requereix validació.
+La matriu descriu l’oferta incorporada localment. Els paquets combinats, les 61 cel·les base i les set cel·les espacials conserven les comprovacions prèvies. De Mesura s’hi incorporen set cel·les candidates; les set rutes s’han observat al navegador amb 12 preguntes i el nivell previst. La classificació de famílies de les ampliacions continua sent provisional.
 
 ## Llegenda
 
@@ -16,10 +16,10 @@ Els nivells són ordinaris: **N1 bàsic, N2 intermedi i N3 avançat**. No s’of
 
 | Nivell | Individual | Combinat | Sense oferta |
 |---|---:|---:|---:|
-| N1 | 38 | 15 | 4 |
-| N2 | 27 | 23 | 7 |
-| N3 | 3 | 20 | 34 |
-| **Total** | **68** | **58** | **45** |
+| N1 | 41 | 15 | 8 |
+| N2 | 31 | 23 | 10 |
+| N3 | 3 | 20 | 41 |
+| **Total** | **75** | **58** | **59** |
 
 ## Catàleg de disponibilitat per tema
 
@@ -120,6 +120,44 @@ Aquesta passada incorpora set ofertes individuals provisionals després de revis
 Les famílies utilitzades en aquesta selecció són agrupacions candidates del document d’inventari espacial, encara no incorporades a families-validades.json. S’han evitat els temes on la varietat no està prou establerta i el nivell N3; també s’ha exclòs del generador de Semblança el tipus d’exercici marcat com a curricularment dubtós. L’examen mixt de Sentit Espacial continua sent un accés separat al selector de temes i no compta com una oferta individual.
 
 **Comprovació local:** els constructors de les set cel·les ofertes han retornat 12 preguntes cadascun. El selector del mode mixt obre amb set temes de 2n espacial i la passada de navegador no ha detectat errors de pàgina. Aquesta comprovació verifica la generació i el flux, però no substitueix la validació formal de famílies.
+
+### 2n ESO — Mesura (ampliació focalitzada)
+
+S’hi incorporen set cel·les candidates. Per cadascuna, el constructor individual ha de retornar 12 preguntes úniques, del nivell seleccionat i amb almenys tres tipus de generador. La identificació de famílies parteix dels grups candidats del document de revisió; **no equival a validació docent oficial** i queda provisional fins a una revisió formal. No s’ha modificat `families-validades.json`.
+
+| Tema | N1 | N2 | N3 |
+|---|---|---|---|
+| Unitats i conversions | I | — | — |
+| Escales i mesures indirectes | — | I | — |
+| Teorema de Pitàgores | — | I | — |
+| Perímetres i àrees | I | I | — |
+| Superfícies i volums | — | I | — |
+| Estimació, precisió i error | I | — | — |
+| Problemes de mesura | — | — | — |
+
+S’han triat nivells amb procediments diferenciables: conversions d’unitats, relació volum-capacitat i selecció d’unitats (Unitats N1); aplicacions de l’escala, àrees a escala i semblança/ombres (Escales N2); aplicacions directes i inverses del teorema, comprovació de triangles i problemes geomètrics de diversos passos (Pitàgores N2); àrees/perímetres bàsics i figures compostes o inversions de fórmules (Perímetres N1/N2); volum, capacitat, àrees laterals i dimensions desconegudes (Superfícies N2); estimació, precisió d’arrodoniment i errors de mesura (Estimació N1).
+
+Queden fora Unitats N2, Escales N1, Pitàgores N1, Superfícies N1 i Estimació N2 perquè la seva partició de famílies o nivells és massa ambigua o queda per sota de tres grups candidats clars. «Problemes de mesura» es manté fora perquè els tipus integrats reutilitzen procediments dels altres temes i la seva varietat pròpia encara no està demostrada. No hi ha oferta N3. L’auditoria global cobreix 20 de 128 tipus amb oracle independent i registra zero famílies aprovades; les set ofertes són, per tant, una ampliació provisional.
+
+### Revisió interna dels nuclis candidats · 03/12/2026
+
+He contrastat els tipus i els exemples de les fitxes de nivell amb la partició de 74 grups. He agrupat les variants de context o de direcció del càlcul abans de comptar procediments; els resultats següents són **nuclis pedagògics candidats**, no famílies aprovades.
+
+| Oferta | Nuclis que poden comptar després d’agrupar variants | Recomanació i punt que cal vigilar |
+|---|---|---|
+| Unitats N1 | **3**: conversió decimal `U-D1`; equivalència volum-capacitat `U-VC`; tria d’unitat adequada `U-CTX` | Llindar candidat assolit just. No comptar longitud, massa i capacitat com tres famílies diferents dins `U-D1`. |
+| Escales N2 | **5 o més**: escala lineal `E-L/E-INV`; factor quadràtic d’àrea `E-AREA`; semblança i mesures indirectes `E-SOMBRA/E-TALES`; diagnòstic d’error `E-ERROR`; perímetre a escala `E-PER` | Llindar candidat amb marge. `E-LIN` (itinerari) no es compta a part de l’aplicació de l’escala sense una decisió específica. |
+| Pitàgores N2 | **4**: hipotenusa directa, inclosos els contextos `P-HIP`; catet invers `P-CAT`; comprovació de triangle rectangle `P-VERIF`; aplicació composta `P-COMPOST` | Llindar candidat assolit. Diagonals, rampes, cables i escales recolzades no es compten com famílies separades només pel context. |
+| Perímetres N1 | **3 o 4**: àrea directa de figures `PA-FORM`; perímetre de polígon regular `PA-PER`; mesures del cercle `PA-CIRC`; diagnòstic de confusió entre longitud i àrea `PA-CIRC-DIAG` | Llindar candidat fràgil: cal confirmar que el diagnòstic és una decisió diferenciada i aclarir si circumferència i àrea del cercle s’han de separar. |
+| Perímetres N2 | **4 o més**: figures compostes `PA-COMP`; sostracció d’àrees excloses `PA-REST`; càlcul invers del radi `PA-CIRC-INV`; apotema/polígon `PA-POL`; corona circular `PA-CORONA` | Llindar candidat amb marge. Les variants de retalls i marcs es compten juntes dins `PA-REST`. |
+| Superfícies N2 | **4 o més**: volum/capacitat directa `SV-PRISMA/SV-VOL-CAP`; dimensions inverses `SV-CIL-INV/SV-VOL-INV`; àrees laterals i totals `SV-CIL-LATERAL/SV-CIL-TOTAL`; superfície i xarxa de cares `SV-SUPERF/SV-NET` | Llindar candidat amb marge. La identificació de cares i el càlcul d’àrea no se sumen automàticament si comparteixen només el mateix sòlid. |
+| Estimació N1 | **3**: estimació plausible `EST-ORDRE`; arrodoniment `EST-ARROD`; error absolut i diagnòstic `EST-ERRABS` | Llindar candidat assolit just. Cal revisar que el tipus d’error conserva el context de mesura i no és només una operació aritmètica genèrica. |
+
+**Dictamen d’aquesta passada:** les set cel·les tenen almenys tres nuclis diferenciables com a proposta, amb menys marge a Unitats N1, Estimació N1 i Perímetres N1. Recomano conservar les set com a **oferta local provisional** i no retirar-ne cap per manca de varietat de generadors. En canvi, cap no es pot registrar com a validada encara: les agrupacions estructurades marquen revisió docent pendent i el registre oficial continua sense famílies de Mesura de 2n.
+
+**Revisió docent registrada (03/12/2026):** l’usuari confirma que els nuclis proposats per a Unitats N1 (`U-D1`, `U-VC`, `U-CTX`), Estimació N1 (`EST-ORDRE`, `EST-ARROD`, `EST-ERRABS`) i Perímetres N1 (`PA-FORM`, `PA-PER`, `PA-CIRC` i el diagnòstic `PA-CIRC-DIAG`) són prou diferents per comptar com a famílies candidates. Aquesta decisió resol el dubte de diferenciació d’aquestes tres cel·les; no converteix encara cap agrupació en registre oficial ni valida la resta de nivells. Segons el protocol, `families-validades.json` només s’actualitzarà després de fusionar i validar la PR funcional.
+
+**Verificació local:** el verificador s’ha executat amb Playwright ja disponible al runtime local i Edge instal·lat. Ha confirmat per les set ofertes 12 enunciats únics, almenys tres tipus de generador i el nivell seleccionat; també ha comprovat els filtres i el recompte del catàleg, l’examen combinat, la vista de 390 px i l’absència d’errors JavaScript. La ruta amb query s’ha corregit perquè el verificador obri el fitxer local correctament. Això comprova el flux i la varietat tècnica, però no substitueix la validació formal de famílies: les ofertes continuen provisionals i no s’han publicat.
 
 ## Paquets combinats tancats
 
