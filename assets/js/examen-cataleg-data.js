@@ -1,4 +1,4 @@
-/* Catàleg: 86 exàmens individuals, 26 combinats i el mode mixt espacial de 2n. */
+/* Catàleg: 90 exàmens individuals, 26 combinats i el mode mixt espacial de 2n. */
 window.MI_EXAM_CATALOG = {
   "modes": [
     {
@@ -11,6 +11,22 @@ window.MI_EXAM_CATALOG = {
     }
   ],
   "individuals": [
+    {
+      "id": "patrons",
+      "name": "Patrons numèrics i geomètrics",
+      "course": "2eso",
+      "sense": "algebraic",
+      "page": "2eso/sentit-algebraic.html",
+      "level": 1
+    },
+    {
+      "id": "patrons",
+      "name": "Patrons numèrics i geomètrics",
+      "course": "2eso",
+      "sense": "algebraic",
+      "page": "2eso/sentit-algebraic.html",
+      "level": 2
+    },
     {
       "id": "naturals",
       "name": "Nombres naturals",
@@ -649,6 +665,14 @@ window.MI_EXAM_CATALOG = {
       "course": "2eso",
       "sense": "algebraic",
       "page": "2eso/sentit-algebraic.html",
+      "level": 1
+    },
+    {
+      "id": "equacions",
+      "name": "Equacions de primer grau",
+      "course": "2eso",
+      "sense": "algebraic",
+      "page": "2eso/sentit-algebraic.html",
       "level": 2
     },
     {
@@ -666,6 +690,14 @@ window.MI_EXAM_CATALOG = {
       "sense": "algebraic",
       "page": "2eso/sentit-algebraic.html",
       "level": 1
+    },
+    {
+      "id": "relacions",
+      "name": "Relacions i funcions",
+      "course": "2eso",
+      "sense": "algebraic",
+      "page": "2eso/sentit-algebraic.html",
+      "level": 2
     },
     {
       "id": "funcionslineals",
