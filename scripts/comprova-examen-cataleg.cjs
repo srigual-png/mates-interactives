@@ -15,7 +15,7 @@ const file=relative=>pathToFileURL(path.join(root,relative)).href;
     const page=await browser.newPage({viewport:{width:1280,height:900}}),errors=[];
     page.on('pageerror',error=>errors.push(error.message));
     await page.goto(file('examens.html'));
-    assert.equal(await page.locator('.exam-offer').count(),116,'catàleg complet: 90 individuals i 26 paquets');
+    assert.equal(await page.locator('.exam-offer').count(),117,'catàleg complet: 91 individuals i 26 paquets');
     await page.screenshot({path:path.join(output,'cataleg-escriptori.png'),fullPage:true});
 
     await page.locator('#examCourse').selectOption('1eso');
@@ -73,11 +73,11 @@ const file=relative=>pathToFileURL(path.join(root,relative)).href;
       assert.deepEqual(sample.levels,[level],`${topic} N${level}: nivell respectat`);
     }
 
-    const algebraicOffers=[['patrons',1],['patrons',2],['expressions',1],['equacions',1],['equacions',2],['problemes',2],['relacions',1],['relacions',2],['funcionslineals',1],['funcionslineals',2],['computacional',1],['computacional',2]];
+    const algebraicOffers=[['patrons',1],['patrons',2],['expressions',1],['equacions',1],['equacions',2],['problemes',1],['problemes',2],['relacions',1],['relacions',2],['funcionslineals',1],['funcionslineals',2],['computacional',1],['computacional',2]];
     await page.goto(file('examens.html'));
     await page.locator('#examCourse').selectOption('2eso');
     await page.locator('#examSense').selectOption('algebraic');
-    assert.equal(await page.locator('.exam-offer').count(),algebraicOffers.length,'dotze ofertes individuals d’Algebraic 2n ESO');
+    assert.equal(await page.locator('.exam-offer').count(),algebraicOffers.length,'tretze ofertes individuals d’Algebraic 2n ESO');
     for(const [topic,level] of algebraicOffers){
       const examUrl=new URL(file('2eso/sentit-algebraic.html'));
       examUrl.searchParams.set('examen','tema');
@@ -92,7 +92,7 @@ const file=relative=>pathToFileURL(path.join(root,relative)).href;
       assert.equal(sample.topic,topic,`${topic} N${level}: tema correcte`);
       assert.equal(sample.count,12,`${topic} N${level}: 12 preguntes`);
       assert.equal(sample.unique,12,`${topic} N${level}: enunciats únics`);
-      assert(sample.types>=((topic==='equacions'&&level===1)||(topic==='relacions'&&level===2)?2:3),`${topic} N${level}: varietat de tipus generadors`);
+      assert(sample.types>=((topic==='equacions'&&level===1)||(topic==='relacions'&&level===2)||(topic==='problemes'&&level===1)?2:3),`${topic} N${level}: varietat de tipus generadors`);
       assert.deepEqual(sample.levels,[level],`${topic} N${level}: nivell respectat`);
       assert(sample.solutions&&sample.catalogOffer,`${topic} N${level}: oferta de catàleg amb solucions`);
       if(topic==='expressions'&&level===1)await page.screenshot({path:path.join(output,'examen-individual-algebraic-2eso.png'),fullPage:true});
@@ -103,6 +103,6 @@ const file=relative=>pathToFileURL(path.join(root,relative)).href;
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'catàleg sense desbordament a mòbil');
     await page.screenshot({path:path.join(output,'cataleg-mobil.png'),fullPage:true});
     assert.deepEqual(errors,[],'sense errors JavaScript');
-    console.log('OK: catàleg 90 individuals + 26 paquets, filtres, 10 exàmens de Mesura i 12 d’Algebraic amb 12 enunciats únics i 3+ tipus (excepte Equacions N1 i Relacions N2: 2 famílies cadascun), examen individual 1r/2n, paquet combinat, 390 px i cap error JS.');
+    console.log('OK: catàleg 91 individuals + 26 paquets, filtres, 10 exàmens de Mesura i 13 d’Algebraic amb 12 enunciats únics i 3+ tipus (excepte Equacions N1, Relacions N2 i Problemes N1: 2 famílies cadascun), examen individual 1r/2n, paquet combinat, 390 px i cap error JS.');
   }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});
