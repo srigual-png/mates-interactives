@@ -1,4 +1,4 @@
-/* Catàleg: 78 exàmens individuals, 26 combinats i el mode mixt espacial de 2n. */
+/* Catàleg: 86 exàmens individuals, 26 combinats i el mode mixt espacial de 2n. */
 window.MI_EXAM_CATALOG = {
   "modes": [
     {
@@ -634,6 +634,70 @@ window.MI_EXAM_CATALOG = {
       "sense": "espacial",
       "page": "2eso/sentit-espacial.html",
       "level": 1
+    },
+    {
+      "id": "expressions",
+      "name": "Expressions algebraiques",
+      "course": "2eso",
+      "sense": "algebraic",
+      "page": "2eso/sentit-algebraic.html",
+      "level": 1
+    },
+    {
+      "id": "equacions",
+      "name": "Equacions de primer grau",
+      "course": "2eso",
+      "sense": "algebraic",
+      "page": "2eso/sentit-algebraic.html",
+      "level": 2
+    },
+    {
+      "id": "problemes",
+      "name": "Problemes amb equacions",
+      "course": "2eso",
+      "sense": "algebraic",
+      "page": "2eso/sentit-algebraic.html",
+      "level": 2
+    },
+    {
+      "id": "relacions",
+      "name": "Relacions i funcions",
+      "course": "2eso",
+      "sense": "algebraic",
+      "page": "2eso/sentit-algebraic.html",
+      "level": 1
+    },
+    {
+      "id": "funcionslineals",
+      "name": "Funcions lineals i afins",
+      "course": "2eso",
+      "sense": "algebraic",
+      "page": "2eso/sentit-algebraic.html",
+      "level": 1
+    },
+    {
+      "id": "funcionslineals",
+      "name": "Funcions lineals i afins",
+      "course": "2eso",
+      "sense": "algebraic",
+      "page": "2eso/sentit-algebraic.html",
+      "level": 2
+    },
+    {
+      "id": "computacional",
+      "name": "Pensament computacional",
+      "course": "2eso",
+      "sense": "algebraic",
+      "page": "2eso/sentit-algebraic.html",
+      "level": 1
+    },
+    {
+      "id": "computacional",
+      "name": "Pensament computacional",
+      "course": "2eso",
+      "sense": "algebraic",
+      "page": "2eso/sentit-algebraic.html",
+      "level": 2
     }
   ],
   "packages": [
