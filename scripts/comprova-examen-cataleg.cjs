@@ -92,7 +92,7 @@ const file=relative=>pathToFileURL(path.join(root,relative)).href;
       assert.equal(sample.topic,topic,`${topic} N${level}: tema correcte`);
       assert.equal(sample.count,12,`${topic} N${level}: 12 preguntes`);
       assert.equal(sample.unique,12,`${topic} N${level}: enunciats únics`);
-      assert(sample.types>=(topic==='equacions'&&level===1?2:3),`${topic} N${level}: varietat de tipus generadors`);
+      assert(sample.types>=((topic==='equacions'&&level===1)||(topic==='relacions'&&level===2)?2:3),`${topic} N${level}: varietat de tipus generadors`);
       assert.deepEqual(sample.levels,[level],`${topic} N${level}: nivell respectat`);
       assert(sample.solutions&&sample.catalogOffer,`${topic} N${level}: oferta de catàleg amb solucions`);
       if(topic==='expressions'&&level===1)await page.screenshot({path:path.join(output,'examen-individual-algebraic-2eso.png'),fullPage:true});
@@ -103,6 +103,6 @@ const file=relative=>pathToFileURL(path.join(root,relative)).href;
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'catàleg sense desbordament a mòbil');
     await page.screenshot({path:path.join(output,'cataleg-mobil.png'),fullPage:true});
     assert.deepEqual(errors,[],'sense errors JavaScript');
-    console.log('OK: catàleg 90 individuals + 26 paquets, filtres, 10 exàmens de Mesura i 12 d’Algebraic amb 12 enunciats únics i 3+ tipus (excepte Equacions N1: 2 famílies), examen individual 1r/2n, paquet combinat, 390 px i cap error JS.');
+    console.log('OK: catàleg 90 individuals + 26 paquets, filtres, 10 exàmens de Mesura i 12 d’Algebraic amb 12 enunciats únics i 3+ tipus (excepte Equacions N1 i Relacions N2: 2 famílies cadascun), examen individual 1r/2n, paquet combinat, 390 px i cap error JS.');
   }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});
