@@ -15,7 +15,7 @@ const file=relative=>pathToFileURL(path.join(root,relative)).href;
     const page=await browser.newPage({viewport:{width:1280,height:900}}),errors=[];
     page.on('pageerror',error=>errors.push(error.message));
     await page.goto(file('examens.html'));
-    assert.equal(await page.locator('.exam-offer').count(),101,'catàleg complet: 75 individuals i 26 paquets');
+    assert.equal(await page.locator('.exam-offer').count(),104,'catàleg complet: 78 individuals i 26 paquets');
     await page.screenshot({path:path.join(output,'cataleg-escriptori.png'),fullPage:true});
 
     await page.locator('#examCourse').selectOption('1eso');
@@ -48,14 +48,14 @@ const file=relative=>pathToFileURL(path.join(root,relative)).href;
     assert.equal(await page.evaluate(()=>miTopicExam.getSession().questions.length),12,'examen individual de 2n ESO');
     await page.screenshot({path:path.join(output,'examen-individual-2eso.png'),fullPage:true});
 
-    const measureOffers=[['unitats',1],['escales',2],['pitagores',2],['perimetres',1],['perimetres',2],['superficies',2],['estimacio',1]];
+    const measureOffers=[['unitats',1],['unitats',2],['escales',2],['pitagores',2],['perimetres',1],['perimetres',2],['superficies',2],['estimacio',1],['estimacio',2],['problemes',2]];
     await page.goto(file('examens.html'));
     await page.locator('#examCourse').selectOption('2eso');
     await page.locator('#examSense').selectOption('mesura');
     await page.locator('#examLevel').selectOption('1');
     assert.equal(await page.locator('.exam-offer').count(),3,'ofertes candidates de Mesura N1');
     await page.locator('#examLevel').selectOption('2');
-    assert.equal(await page.locator('.exam-offer').count(),4,'ofertes candidates de Mesura N2');
+    assert.equal(await page.locator('.exam-offer').count(),7,'ofertes candidates de Mesura N2');
     for(const [topic,level] of measureOffers){
       const examUrl=new URL(file('2eso/sentit-mesura.html'));
       examUrl.searchParams.set('examen','tema');
@@ -78,6 +78,6 @@ const file=relative=>pathToFileURL(path.join(root,relative)).href;
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'catàleg sense desbordament a mòbil');
     await page.screenshot({path:path.join(output,'cataleg-mobil.png'),fullPage:true});
     assert.deepEqual(errors,[],'sense errors JavaScript');
-    console.log('OK: catàleg 75 individuals + 26 paquets, filtres, 7 exàmens de Mesura amb 12 enunciats únics i 3+ tipus, examen individual 1r/2n, paquet combinat, 390 px i cap error JS.');
+    console.log('OK: catàleg 78 individuals + 26 paquets, filtres, 10 exàmens de Mesura amb 12 enunciats únics i 3+ tipus, examen individual 1r/2n, paquet combinat, 390 px i cap error JS.');
   }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

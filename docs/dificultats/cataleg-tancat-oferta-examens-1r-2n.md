@@ -1,10 +1,10 @@
 # Catàleg d’oferta d’exàmens — inventari disponible de 1r i 2n ESO
 
-**Estat:** implementat localment a la web: 75 exàmens individuals, 26 paquets combinats i el mode mixt d’Espacial de 2n. L’auditoria base va validar 61 de les 63 cel·les individuals de 1r i 2n numèric; després s’hi han afegit set cel·les espacials i set de Mesura, totes dues ampliacions amb estatus provisional.
+**Estat:** implementat localment a la web: 78 exàmens individuals, 26 paquets combinats i el mode mixt d’Espacial de 2n. L’auditoria base va validar 61 de les 63 cel·les individuals de 1r i 2n numèric; després s’hi han afegit set cel·les espacials i deu de Mesura, totes dues ampliacions amb estatus provisional.
 **Abast:** inventari revisat de 1r ESO i 2n ESO numèric, més ampliacions focalitzades de 2n ESO espacial i de mesura. No representa encara l’inventari complet de tots els sentits de 2n ESO ni dels cursos següents.
 **Criteri aplicat:** una oferta individual requereix almenys 12 enunciats únics vàlids i 3 famílies diferents. Les xifres de l’auditoria base són límits inferiors observats amb 3.000 intents deterministes per tema, no el total teòric del generador. Les famílies de 2n espacial i de mesura es mantenen com a candidates provisionals fins que se’n completi la revisió formal.
 
-La matriu descriu l’oferta incorporada localment. Els paquets combinats, les 61 cel·les base i les set cel·les espacials conserven les comprovacions prèvies. De Mesura s’hi incorporen set cel·les candidates; les set rutes s’han observat al navegador amb 12 preguntes i el nivell previst. La classificació de famílies de les ampliacions continua sent provisional.
+La matriu descriu l’oferta incorporada localment. Els paquets combinats, les 61 cel·les base i les set cel·les espacials conserven les comprovacions prèvies. De Mesura s’hi incorporen deu cel·les candidates: les set inicials i tres nivells N2 afegits després de reavaluar varietat. El mostreig del constructor de les tres noves rutes ha retornat 12 enunciats únics i el nivell previst. La classificació de famílies de les ampliacions continua sent provisional.
 
 ## Llegenda
 
@@ -17,9 +17,9 @@ Els nivells són ordinaris: **N1 bàsic, N2 intermedi i N3 avançat**. No s’of
 | Nivell | Individual | Combinat | Sense oferta |
 |---|---:|---:|---:|
 | N1 | 41 | 15 | 8 |
-| N2 | 31 | 23 | 10 |
+| N2 | 34 | 23 | 7 |
 | N3 | 3 | 20 | 41 |
-| **Total** | **75** | **58** | **59** |
+| **Total** | **78** | **58** | **56** |
 
 ## Catàleg de disponibilitat per tema
 
@@ -123,21 +123,21 @@ Les famílies utilitzades en aquesta selecció són agrupacions candidates del d
 
 ### 2n ESO — Mesura (ampliació focalitzada)
 
-S’hi incorporen set cel·les candidates. Per cadascuna, el constructor individual ha de retornar 12 preguntes úniques, del nivell seleccionat i amb almenys tres tipus de generador. La identificació de famílies parteix dels grups candidats del document de revisió; **no equival a validació docent oficial** i queda provisional fins a una revisió formal. No s’ha modificat `families-validades.json`.
+S’hi incorporen deu cel·les candidates: les set de la primera ampliació i tres noves de N2 (Unitats, Estimació i Problemes de mesura). El mostreig del constructor de cadascuna d’aquestes tres rutes ha retornat 12 enunciats únics i el nivell previst. La identificació de famílies parteix dels grups candidats del document de revisió; **no equival a validació docent oficial** i queda provisional fins a una revisió formal. No s’ha modificat `families-validades.json`.
 
 | Tema | N1 | N2 | N3 |
 |---|---|---|---|
-| Unitats i conversions | I | — | — |
+| Unitats i conversions | I | I | — |
 | Escales i mesures indirectes | — | I | — |
 | Teorema de Pitàgores | — | I | — |
 | Perímetres i àrees | I | I | — |
 | Superfícies i volums | — | I | — |
-| Estimació, precisió i error | I | — | — |
-| Problemes de mesura | — | — | — |
+| Estimació, precisió i error | I | I | — |
+| Problemes de mesura | — | I | — |
 
-S’han triat nivells amb procediments diferenciables: conversions d’unitats, relació volum-capacitat i selecció d’unitats (Unitats N1); aplicacions de l’escala, àrees a escala i semblança/ombres (Escales N2); aplicacions directes i inverses del teorema, comprovació de triangles i problemes geomètrics de diversos passos (Pitàgores N2); àrees/perímetres bàsics i figures compostes o inversions de fórmules (Perímetres N1/N2); volum, capacitat, àrees laterals i dimensions desconegudes (Superfícies N2); estimació, precisió d’arrodoniment i errors de mesura (Estimació N1).
+S’han triat nivells amb procediments diferenciables: conversions d’unitats, relació volum-capacitat i selecció d’unitats (Unitats N1); conversió composta, càlcul de volums i problemes de canvi d’unitats (Unitats N2); aplicacions de l’escala, àrees a escala i semblança/ombres (Escales N2); aplicacions directes i inverses del teorema, comprovació de triangles i problemes geomètrics de diversos passos (Pitàgores N2); àrees/perímetres bàsics i figures compostes o inversions de fórmules (Perímetres N1/N2); volum, capacitat, àrees laterals i dimensions desconegudes (Superfícies N2); estimació, precisió d’arrodoniment i errors de mesura (Estimació N1); precisió i error relatiu, comparació d’errors i compatibilitat d’intervals (Estimació N2); problemes de relació pitagòrica, àrees compostes i volum/superfície en context (Problemes N2).
 
-Queden fora Unitats N2, Escales N1, Pitàgores N1, Superfícies N1 i Estimació N2 perquè la seva partició de famílies o nivells és massa ambigua o queda per sota de tres grups candidats clars. «Problemes de mesura» es manté fora perquè els tipus integrats reutilitzen procediments dels altres temes i la seva varietat pròpia encara no està demostrada. No hi ha oferta N3. L’auditoria global cobreix 20 de 128 tipus amb oracle independent i registra zero famílies aprovades; les set ofertes són, per tant, una ampliació provisional.
+Queden fora Escales N1, Pitàgores N1 i Superfícies N1 perquè la seva partició de famílies o nivells és massa ambigua o queda per sota de tres grups candidats clars. S’incorporen Unitats N2, Estimació N2 i Problemes de mesura N2: la reavaluació identifica, respectivament, tres, tres i vuit nuclis candidats diferenciables. En Problemes, les variants de context o de procediment compartit no es compten com famílies separades. No hi ha oferta N3. L’auditoria global cobreix 20 de 128 tipus amb oracle independent i registra zero famílies aprovades; les deu ofertes són, per tant, una ampliació provisional.
 
 ### Revisió interna dels nuclis candidats · 03/12/2026
 

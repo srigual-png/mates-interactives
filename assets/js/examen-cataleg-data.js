@@ -1,4 +1,4 @@
-/* Catàleg: 75 exàmens individuals, 26 combinats i el mode mixt espacial de 2n. */
+/* Catàleg: 78 exàmens individuals, 26 combinats i el mode mixt espacial de 2n. */
 window.MI_EXAM_CATALOG = {
   "modes": [
     {
@@ -554,6 +554,30 @@ window.MI_EXAM_CATALOG = {
       "sense": "mesura",
       "page": "2eso/sentit-mesura.html",
       "level": 1
+    },
+    {
+      "id": "unitats",
+      "name": "Unitats i conversions",
+      "course": "2eso",
+      "sense": "mesura",
+      "page": "2eso/sentit-mesura.html",
+      "level": 2
+    },
+    {
+      "id": "estimacio",
+      "name": "Estimació, precisió i error",
+      "course": "2eso",
+      "sense": "mesura",
+      "page": "2eso/sentit-mesura.html",
+      "level": 2
+    },
+    {
+      "id": "problemes",
+      "name": "Problemes de mesura",
+      "course": "2eso",
+      "sense": "mesura",
+      "page": "2eso/sentit-mesura.html",
+      "level": 2
     },
     {
       "id": "semblanca",
