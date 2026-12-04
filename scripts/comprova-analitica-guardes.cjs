@@ -17,7 +17,7 @@ assert.equal(calls.length,2);
 assert(calls[0].path.endsWith('/guiat'));assert(calls[1].path.endsWith('/autonom'));
 analytics.shown();analytics.answer(false);analytics.answer(false);analytics.complete();analytics.complete();
 assert.equal(calls.length,4);
-assert(calls.every(event=>event.event===true&&event.no_session===true&&event.referrer===''));
+assert(calls.every(event=>event.event===true&&event.no_session===true&&event.referrer==='MI_esdeveniment'));
 console.log('Inicialització repetida, doble inici, modes diferents, doble correcció i compleció: OK');
 for(let course=1;course<=4;course++)for(const sense of ['numeric','mesura','algebraic','espacial','estocastic']) {
   const events=[];
@@ -35,7 +35,7 @@ for(let course=1;course<=4;course++)for(const sense of ['numeric','mesura','alge
   assert.equal(events[4].path,`mi/exam/submitted/${course}eso/stable-id${option}`);
   assert.equal(events[5].path,`mi/sense-exam/started/${course}eso/${sense}/all${option}`);
   assert.equal(events[6].path,`mi/sense-exam/submitted/${course}eso/${sense}/all${option}`);
-  assert(events.every(event=>event.event&&event.no_session&&event.referrer===''));
+  assert(events.every(event=>event.event===true&&event.no_session===true&&event.referrer==='MI_esdeveniment'));
   for(const event of events)assert.deepEqual(Object.keys(event).sort(),['event','no_session','path','referrer','title']);
 }
 console.log('Dimensions exactes de curs, sentit, tema, mode, resultat, tipus d’examen i opció B: 20/20 OK');

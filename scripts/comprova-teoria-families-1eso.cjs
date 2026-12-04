@@ -1,7 +1,7 @@
 const fs=require('fs'),path=require('path'),http=require('http'),cp=require('child_process'),assert=require('assert'),vm=require('vm');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const root=path.resolve(__dirname,'..'),out=root+'/docs/teoria-families';
-const baselineRef=process.env.MI_THEORY_BASELINE||'709262cba174f414f4fbd05a72398b93ba79388d';
+const baselineRef=process.env.MI_THEORY_BASELINE||'4f175adbcc9294eab8d988b64577e3c9cae08999';
 const rows=JSON.parse(fs.readFileSync(out+'/matriu.json')),extra=JSON.parse(fs.readFileSync(out+'/matriu-altres-motors.json'));
 const issues=[],report={matrixRows:rows.length,contextual:extra.filter(e=>e.source==='problemes').length,worksheet:extra.filter(e=>e.source==='fitxes').length,links:[],layouts:[],preservation:[],runtimeErrors:[]};
 const check=(ok,msg)=>{if(!ok)issues.push(msg);};
