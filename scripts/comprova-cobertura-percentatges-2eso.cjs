@@ -22,70 +22,66 @@ async function run(){
     assert.deepEqual(generatorMap,verifiedMap,'tots els generadors i nivells coincideixen amb el registre validat');
 
     for(const mode of ['multi','open'])for(const guided of [true,false]){
-      const failAll = mode==='open'&&guided;
       await page.goto(pageUrl+'?topic=percentatges');
       assert(!await page.locator('#miPracticeDifficulty').isVisible());
       if(mode==='open')await page.locator('#btnModeB').click();
       if(!guided)await page.locator('#btnLvl2').click();
       await page.getByRole('button',{name:'Comença a practicar'}).click();
-      const progress=page.getByRole('progressbar',{name:'Exercicis diferents practicats'});
+      const progress=page.getByRole('progressbar',{name:'Exercicis diferents resolts'});
       assert.equal(await progress.getAttribute('aria-valuemax'),String(pilot.length));
       assert(!await page.locator('#streakLabel').isVisible());
       assert(!await page.locator('#miTaskContext').isVisible());
-      const ids=[],levels=[];
-      for(let i=0;i<pilot.length;i++){
+      const solved=new Set(), tried=new Set();
+      const n1=pilot.filter(task=>task.level===1).length;
+      let first=null, previous=null, retries=0, errorsInRun=0;
+      for(let turn=0;turn<pilot.length+3;turn++){
         const question=await page.evaluate(()=>{
           const q=currentEx,parts=String(q.correct).split(' = ');
           const open=q.type===2?parts.slice(1).join('; '):q.type===14?'per sota':q.type===15?q.correct.slice(-1):q.correct;
-          return {id:q.coverageTask,level:q.taskDifficulty,correct:open,index:q.options.indexOf(q.correct),wrong:q.options.findIndex(x=>x!==q.correct)};
+          return {id:q.coverageTask,level:q.taskDifficulty,correct:open,index:q.options.indexOf(q.correct),wrong:q.options.findIndex(x=>x!==q.correct),prompt:q.question};
         });
-        ids.push(question.id);levels.push(question.level);
-        assert.equal(await progress.getAttribute('aria-valuenow'),String(i));
+        if(!first)first=question;
+        if(turn===1)assert.notEqual(question.id,first.id,'després d’errar, ofereix una altra tasca del nivell');
+        assert.equal(question.level,solved.size<n1?1:2,'no puja fins que tot N1 està resolt');
+        assert(!solved.has(question.id),'una tasca resolta no torna a sortir');
+        if(question.id===first.id&&turn>0){
+          assert.equal(solved.size,n1-1,'només queda la tasca fallada');
+          assert.notEqual(question.prompt,previous?.id===first.id?previous.prompt:first.prompt,'repeteix amb una variant');
+          retries++;
+        }
+        const ok=question.id!==first.id||retries>=3;
+        assert.equal(await progress.getAttribute('aria-valuenow'),String(solved.size));
         if(mode==='open'){
-          await page.locator('#openInput').fill(failAll?'incorrecte':question.correct);
+          await page.locator('#openInput').fill(ok?question.correct:'incorrecte');
           await page.locator('#openWrap .btn-check').click();
-        }else await page.locator('.opt-btn').nth(question.index).click();
-        await page.locator(failAll?'#feedbackArea .ko':'#feedbackArea .ok').waitFor();
-        assert.equal(await progress.getAttribute('aria-valuenow'),String(i+1));
-        if(i===2){
+        }else await page.locator('.opt-btn').nth(ok?question.index:question.wrong).click();
+        tried.add(question.id);
+        await page.locator(ok?'#feedbackArea .ok':'#feedbackArea .ko').waitFor();
+        if(ok)solved.add(question.id);else errorsInRun++;
+        assert.equal(await progress.getAttribute('aria-valuenow'),String(solved.size),'un error no avança ni esborra els encerts');
+        if(turn===2){
           await page.getByRole('button',{name:'Veure el resum',exact:true}).click();
-          assert(!await page.getByRole('heading',{name:'Has practicat tot el tema'}).isVisible());
+          assert(!await page.getByRole('heading',{name:'Has completat el tema'}).isVisible());
           await page.getByRole('button',{name:'Continua practicant'}).click();
         }else await page.locator('#btnNext').click();
+        previous=question;
       }
-      assert.equal(new Set(ids).size,pilot.length);
-      assert.deepEqual(ids.slice().sort(),pilot.map(t=>t.id).sort());
-      const firstN2=levels.indexOf(2);
-      assert.equal(firstN2,failAll?pilot.filter(t=>t.level===1).length:guided?3:4);
-      if(!failAll)assert(levels.slice(firstN2+1).includes(1),'pujar no dona per fets els N1 restants');
-      await page.getByRole('heading',{name:'Has practicat tot el tema'}).waitFor();
-      if(failAll){
-        await page.getByRole('button',{name:'Repassa els errors'}).click();
-        const correct=await page.evaluate(()=>currentEx.type===2?currentEx.correct.split(' = ').slice(1).join('; '):currentEx.type===14?'per sota':currentEx.correct);
-        await page.locator('#openInput').fill(correct);
-        await page.locator('#openWrap .btn-check').click();
-        await page.locator('#feedbackArea .ok').waitFor();
-        assert.equal(await progress.getAttribute('aria-valuenow'),String(pilot.length),'el repàs no torna a comptar un exercici');
-        assert.equal(await page.evaluate(()=>activePercentCoverage().summary().solved),1);
-      }
+      assert.equal(retries,3);
+      assert.equal(errorsInRun,3);
+      assert.equal(tried.size,pilot.length);
+      assert.deepEqual([...solved].sort(),pilot.map(t=>t.id).sort());
+      await page.getByRole('heading',{name:'Has completat el tema'}).waitFor();
+      assert(await page.locator('#feedbackArea').innerText().then(s=>s.includes('3 errors')));
     }
 
-    const fallBack=await page.evaluate(()=>{
-      const s=MIPercentCoverage2ESO.create(true,()=>0.5),level=()=>s.exercise(type=>({type,question:String(type),allowOpen:true}),false).taskDifficulty;
-      const sequence=[];
-      for(let i=0;i<3;i++){sequence.push(level());s.answer(true);}
-      sequence.push(level());s.answer(false);sequence.push(level());
-      return sequence;
-    });
-    assert.deepEqual(fallBack,[1,1,1,2,1],'un error pot reordenar els exercicis pendents sense perdre cobertura');
     await page.goto(pageUrl+'?examen=tema&topic=percentatges&nivell=2');
     const exam=await page.evaluate(()=>{const s=miTopicExam.getSession();return {size:s.questions.length,level:s.level,pilot:s.questions.some(q=>q.coverageTask)}});
     assert.deepEqual(exam,{size:12,level:2,pilot:false});
     await page.goto(pageUrl+'?topic=racionals&practice=1');
     assert(await page.locator('#streakLabel').isVisible());
-    assert(!await page.getByRole('progressbar',{name:'Exercicis diferents practicats'}).isVisible());
+    assert(!await page.getByRole('progressbar',{name:'Exercicis diferents resolts'}).isVisible());
     assert.deepEqual(errors,[]);
-    console.log(`Percentatges: ${pilot.length} tasques; cobertura completa en els 4 modes, repàs sense duplicats i examen intacte.`);
+    console.log(`Percentatges: ${pilot.length} tasques; reintents i canvi de nivell en els 4 modes, examen intacte.`);
   }finally{await browser.close();}
 }
 module.exports={run};

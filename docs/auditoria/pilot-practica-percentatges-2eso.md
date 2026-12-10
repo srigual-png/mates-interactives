@@ -24,9 +24,10 @@ descompte en euros en lloc d'una part abstracta no afegeix cobertura. Les quatre
 tasques que només oferien opcions tenen una versió escrita **només durant el
 pilot**; la cobertura és la mateixa en ambdós formats.
 
-La barra avança amb la primera resposta a cada tasca. Els encerts i els errors
-(±1 amb mínim 0) decideixen si es prioritza N2 o N1. El pilot prioritza N2 a
-partir de 3 punts amb pistes i de 4 sense. Si el nivell preferit no té tasques
-pendents, s'ofereix l'altre, mirant d'alternar famílies. Quan es cobreix tot
-l'inventari, el resum separa haver practicat tot el tema de les tasques que
-queden per reforçar. El repàs opcional no fa avançar de nou la barra.
+La barra avança només quan es resol una tasca per primera vegada. Si es falla,
+la tasca continua pendent i es prioritzen altres tasques encara no provades del
+mateix nivell, alternant famílies quan hi ha marge. Quan torna a sortir una tasca
+fallada, es genera una variant. Si és l'única tasca pendent del nivell, canvia
+la variant fins que s'encerta. Només s'obre N2 quan totes les tasques N1 s'han
+resolt. El resum final surt després de resoldre-les totes; el resum manual
+permet sortir o continuar sense marcar el tema com a completat.

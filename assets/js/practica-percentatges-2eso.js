@@ -31,38 +31,32 @@
     Object.freeze({id,level,family,label,types:Object.freeze(types)}))));
   const shuffle=(items,random)=>items.map(item=>({item,rank:random()})).sort((a,b)=>a.rank-b.rank).map(x=>x.item);
 
-  function create(guided,random=Math.random){
-    const untried=shuffle(tasks,random),attempted=new Set(),solved=new Set(),pending=new Map(),history=new Map();
+  function create(random=Math.random){
+    const remaining=shuffle(tasks,random),attempts=new Map(),history=new Map();
     const seenFamilies=new Map();
-    let reviewQueue=null,points=0,errors=0,lastFamily=null,current=null,answered=false;
-    const threshold=guided?3:4;
+    let errors=0,lastTask=null,current=null,answered=false;
     function next(){
       if(current&&!answered)return current;
-      if(reviewQueue){
-        current=reviewQueue.shift()||null;
-      }else if(untried.length){
-        // El rendiment canvia l'ordre, mai el conjunt pendent.
-        const level=points>=threshold?2:1;
-        const preferred=untried.filter(item=>item.level===level);
-        let candidates=preferred.length?preferred:untried;
-        if(candidates.some(item=>item.family!==lastFamily))candidates=candidates.filter(item=>item.family!==lastFamily);
-        current=candidates.slice().sort((a,b)=>(seenFamilies.get(a.family)||0)-(seenFamilies.get(b.family)||0))[0];
-      }else current=null;
+      if(!remaining.length)return null;
+      // Una resposta errònia no tanca la tasca ni permet saltar el nivell.
+      const level=Math.min(...remaining.map(item=>item.level));
+      let candidates=remaining.filter(item=>item.level===level);
+      if(candidates.length>1)candidates=candidates.filter(item=>item!==lastTask);
+      const n=Math.min(...candidates.map(item=>attempts.get(item.id)||0));
+      candidates=candidates.filter(item=>(attempts.get(item.id)||0)===n);
+      if(lastTask&&candidates.some(item=>item.family!==lastTask.family))candidates=candidates.filter(item=>item.family!==lastTask.family);
+      current=candidates.sort((a,b)=>(seenFamilies.get(a.family)||0)-(seenFamilies.get(b.family)||0))[0];
       answered=false;
       return current;
     }
     function answer(ok){
       if(!current||answered)return;
       answered=true;
-      lastFamily=current.family;
-      if(!reviewQueue){
-        untried.splice(untried.indexOf(current),1);
-        attempted.add(current.id);
-        seenFamilies.set(lastFamily,(seenFamilies.get(lastFamily)||0)+1);
-        points=Math.max(0,points+(ok?1:-1));
-      }
-      if(ok){solved.add(current.id);pending.delete(current.id);}
-      else{errors++;pending.set(current.id,current);}
+      lastTask=current;
+      attempts.set(current.id,(attempts.get(current.id)||0)+1);
+      seenFamilies.set(current.family,(seenFamilies.get(current.family)||0)+1);
+      if(ok)remaining.splice(remaining.indexOf(current),1);
+      else errors++;
     }
     function exercise(generate,open,number){
       const task=next();
@@ -78,16 +72,8 @@
       if(open&&question.allowOpen===false)question=asOpen(question,number);
       return question;
     }
-    function startReview(){
-      if(!pending.size||attempted.size!==tasks.length)return false;
-      reviewQueue=shuffle([...pending.values()],random);
-      current=null;answered=false;
-      return true;
-    }
-    return Object.freeze({exercise,answer,startReview,summary:()=>({
-      attempted:attempted.size,total:tasks.length,solved:solved.size,errors,
-      reviewing:reviewQueue!==null,finished:reviewQueue!==null?!reviewQueue.length&&answered:attempted.size===tasks.length,
-      pending:[...new Set([...pending.values()].map(item=>item.label))]
+    return Object.freeze({exercise,answer,summary:()=>({
+      total:tasks.length,solved:tasks.length-remaining.length,errors,finished:remaining.length===0
     })});
   }
   function asOpen(ex,number){

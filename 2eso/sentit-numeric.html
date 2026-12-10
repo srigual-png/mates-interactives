@@ -3021,29 +3021,23 @@ function updatePercentCoverageBar(session){
     for(const attr of ['role','aria-label','aria-valuemin','aria-valuemax','aria-valuenow'])bar.removeAttribute(attr);
     return;
   }
-  const {attempted,total}=session.summary();
-  fill.style.width=100*attempted/total+'%';
-  bar.setAttribute('role','progressbar');bar.setAttribute('aria-label','Exercicis diferents practicats');
-  bar.setAttribute('aria-valuemin','0');bar.setAttribute('aria-valuemax',total);bar.setAttribute('aria-valuenow',attempted);
+  const {solved,total}=session.summary();
+  fill.style.width=100*solved/total+'%';
+  bar.setAttribute('role','progressbar');bar.setAttribute('aria-label','Exercicis diferents resolts');
+  bar.setAttribute('aria-valuemin','0');bar.setAttribute('aria-valuemax',total);bar.setAttribute('aria-valuenow',solved);
 }
 function showPercentCoverageSummary(){
   const session=activePercentCoverage(),summary=session.summary();
-  const complete=summary.attempted===summary.total;
-  const title=complete?'Has practicat tot el tema':'Resum de la pràctica';
-  const review=summary.pending.length?'<p>Per repassar: '+summary.pending.join(' · ')+'</p>':'';
-  const action=!complete?'<button class="btn-primary" onclick="showExercise()">Continua practicant</button>':
-    summary.pending.length?'<button class="btn-primary" onclick="reviewPercentCoverage()">Repassa els errors</button>':'';
+  const title=summary.finished?'Has completat el tema':'Resum de la pràctica';
+  const action=summary.finished?'':'<button class="btn-primary" onclick="showExercise()">Continua practicant</button>';
   document.getElementById('feedbackArea').innerHTML='<div class="congrats"><h2 tabindex="-1">'+title+'</h2><p>'+
-    summary.attempted+' de '+summary.total+' exercicis diferents practicats · '+summary.solved+' resolts · '+summary.errors+' errors</p>'+
-    review+action+'<button class="btn-secondary" onclick="showHome()">Torna al menú</button></div>';
+    summary.solved+' de '+summary.total+' exercicis diferents resolts · '+summary.errors+' errors</p>'+
+    action+'<button class="btn-secondary" onclick="showHome()">Torna al menú</button></div>';
   for(const id of ['btnNext','btnChangeTopic'])document.getElementById(id).style.display='none';
   document.querySelector('#feedbackArea h2').focus();
 }
-function reviewPercentCoverage(){
-  if(activePercentCoverage()?.startReview())showExercise();
-}
 // Una entrada per inici de pràctica; els exercicis següents no generen esdeveniments.
-function startPractice(){percentCoverage=TOPICS[state.currentTopic]?.id==='percentatges'?MIPercentCoverage2ESO.create(state.level===1):null;window.MIAnalytics?.start();state.exCount=0;state.correctStreak=0;state.rationalSolved=0;state.rationalAnswered=0;state.rationalDifficultyPoints=0;state.fractionsSolved=0;state.fractionsAnswered=0;state.fractionsDifficultyPoints=0;state.operationsSolved=0;state.operationsAnswered=0;state.operationsDifficultyPoints=0;fractionsMeaningFamilyBag=[];operationsRationalFamilyBags={};operationsRationalLastFamily=null;resetVariationSession();showExercise();}
+function startPractice(){percentCoverage=TOPICS[state.currentTopic]?.id==='percentatges'?MIPercentCoverage2ESO.create():null;window.MIAnalytics?.start();state.exCount=0;state.correctStreak=0;state.rationalSolved=0;state.rationalAnswered=0;state.rationalDifficultyPoints=0;state.fractionsSolved=0;state.fractionsAnswered=0;state.fractionsDifficultyPoints=0;state.operationsSolved=0;state.operationsAnswered=0;state.operationsDifficultyPoints=0;fractionsMeaningFamilyBag=[];operationsRationalFamilyBags={};operationsRationalLastFamily=null;resetVariationSession();showExercise();}
 
 /* ── PRÀCTICA ──────────────────────────────────────────────── */
 let operationsRationalFamilyBags={},operationsRationalLastFamily=null;
@@ -3170,7 +3164,7 @@ function processAnswer(ok,studentAnswer){
   if(coverage){
     coverage.answer(ok);
     const summary=coverage.summary();
-    if(summary.finished&&!summary.reviewing)markTopicDone();
+    if(summary.finished)markTopicDone();
     // L'entrada oberta es mostra també als errors desats: no és HTML.
     studentAnswer=String(studentAnswer??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
   }
