@@ -7,7 +7,13 @@ const root=process.cwd(),server=http.createServer((req,res)=>{const f=path.join(
  // del fitxer font per validar la generació i exportació sense dependre del servidor web.
  const fontBase64=fs.readFileSync(path.join(root,'assets/vendor/fitxes/LiberationSans-Regular.ttf')).toString('base64');
  await p.addInitScript(data=>{const original=window.fetch.bind(window);window.fetch=(resource,...args)=>String(resource).endsWith('/LiberationSans-Regular.ttf')?Promise.resolve(new Response(Uint8Array.from(atob(data),c=>c.charCodeAt(0)),{status:200,headers:{'Content-Type':'font/ttf'}})):original(resource,...args);},fontBase64);
- await p.goto('file:///'+path.resolve('2eso/sentit-numeric.html').replaceAll(String.fromCharCode(92),'/'));await p.waitForSelector('#ws-generate');
+ await p.goto('file:///'+path.resolve('2eso/sentit-numeric.html').replaceAll(String.fromCharCode(92),'/'));
+ // La generació només es torna a activar dins el navegador de proves.
+ if(await p.locator('script[data-mi-worksheet-paused]').count()){
+   assert.equal(await p.locator('.mi-worksheet').count(),0,'El generador pausat no es mostra');
+   await p.addScriptTag({url:new URL('../assets/js/fitxes/ui.js',p.url()).href});
+ }
+ await p.waitForSelector('#ws-generate');
  assert(!requests.some(u=>u.includes('/vendor/fitxes/')));assert((await p.locator('#ws-summary').innerText()).startsWith('2n d’ESO'));assert.equal(await p.locator('[name="ws-topic"]').count(),8);
 // El perfil de Racionals només apareix quan és l’únic tema. Mida 8 i quotes exactes.
  const originalTopics=await p.locator('[name="ws-topic"]').evaluateAll(es=>es.filter(e=>e.checked).map(e=>e.value));

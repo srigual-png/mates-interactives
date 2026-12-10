@@ -1,7 +1,7 @@
 (function () {
   'use strict';
   const engine=window.MIWorksheets,scope=window.MIWorksheetConfig;
-  if(!engine||!scope)return;
+  if(!engine||!scope||document.currentScript?.hasAttribute('data-mi-worksheet-paused'))return;
   const firstNumeric=scope.id==='1eso-numeric',secondNumeric=scope.id==='2eso-numeric';
   const trialNotice=['1eso-numeric','2eso-numeric'].includes(scope.id)?'<aside class="mi-worksheet-note" aria-labelledby="ws-trial-title"><strong id="ws-trial-title">Generador de fitxes · Versió en proves</strong><p>Estem millorant aquesta eina. Algunes combinacions de temes i nombre d\'exercicis poden tenir limitacions de varietat o no estar disponibles temporalment.</p><p>Gràcies per ajudar-nos a millorar Mates Interactives!</p></aside>':'';
   const host=document.createElement('section');host.className='mi-worksheet';host.setAttribute('aria-labelledby','miWorksheetTitle');

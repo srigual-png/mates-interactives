@@ -8,7 +8,13 @@ const server=http.createServer((req,res)=>{const f=path.join(root,decodeURICompo
   const browser=await chromium.launch({executablePath:'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',headless:true});
   try{
     const page=await browser.newPage(),errors=[],requests=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>requests.push(r.url()));
-    await page.goto(origin+'/1eso/sentit-numeric.html');await page.waitForSelector('#ws-generate');
+    await page.goto(origin+'/1eso/sentit-numeric.html');
+    // La generació només es torna a activar dins el navegador de proves.
+    if(await page.locator('script[data-mi-worksheet-paused]').count()){
+      assert.equal(await page.locator('.mi-worksheet').count(),0,'El generador pausat no es mostra');
+      await page.addScriptTag({url:new URL('../assets/js/fitxes/ui.js',page.url()).href});
+    }
+    await page.waitForSelector('#ws-generate');
     assert(!requests.some(s=>s.includes('/vendor/fitxes/')),'Les dependències han de ser diferides');
     page.on('console',m=>{if(process.env.MI_AUDIT_VERBOSE&&m.text().startsWith('AUDIT '))console.log(m.text());});
     const report=await page.evaluate(()=>{
