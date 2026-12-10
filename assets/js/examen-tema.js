@@ -274,7 +274,14 @@
   // The publication checker uses the same eligible topics and builder as start().
   window.miTopicExam = {start, startIndividual, startPackage, showOffers:id=>window.MI_EXAM_CATALOG?showTopicOffers(id):start(id), build, buildPackage, getDifficulty:level, getPlan:topicPlan, getTopics:()=>topics.slice(), getSession:()=>session};
   const params=new URLSearchParams(location.search);
-  if(params.get('examen')==='tema'){const id=params.get(advanced?'topic':'tema')||params.get('tema');const levelValue=Number(params.get('nivell')||0);if(!window.MI_EXAM_CATALOG)start(id);else if(levelValue)startIndividual(id,levelValue);else showTopicOffers(id);}
+  if(params.get('examen')==='tema'){
+    const id=params.get(advanced?'topic':'tema')||params.get('tema');
+    const requestedLevel=params.get('nivell');
+    // A Espacial de 2n, els enllaços antics i els del cercador sense nivell obren la prova mixta.
+    if(!window.MI_EXAM_CATALOG||(spatialSecondYear&&requestedLevel===null))start(id);
+    else if(requestedLevel&&Number(requestedLevel))startIndividual(id,Number(requestedLevel));
+    else showTopicOffers(id);
+  }
   if(params.get('examen')==='paquet'&&window.MI_EXAM_CATALOG)startPackage(params.get('paquet')||'');
   if(params.get('examen')==='selector'&&typeof window.miOpenExamConfig==='function')window.miOpenExamConfig();
 })();
