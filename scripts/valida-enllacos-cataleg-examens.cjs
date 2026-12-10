@@ -38,10 +38,11 @@ async function checkLink(page, offer) {
     if (!session || !screen) {
       return {error: document.querySelector('#miTopicExamBody')?.textContent?.trim() || 'no s’ha obert cap examen'};
     }
+    if (session.catalogOffer !== true) return {catalogOffer: false};
     const prompts = Array.from(screen.querySelectorAll('fieldset > :nth-child(2)'), el =>
       el.innerHTML.replace(/\s+/g, ' ').trim());
     return {
-      catalogOffer: session.catalogOffer === true,
+      catalogOffer: true,
       isPackage: session.isPackage === true,
       code: session.offer?.code,
       topic: session.topic.id,
