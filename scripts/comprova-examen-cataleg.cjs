@@ -73,6 +73,34 @@ const file=relative=>pathToFileURL(path.join(root,relative)).href;
       assert.deepEqual(sample.levels,[level],`${topic} N${level}: nivell respectat`);
     }
 
+    const spatialOffers=[['semblanca',1],['semblanca',2],['pitagores',1],['pitagores',2],['cossos',1],['visual3d',2],['coordenades',1]];
+    const openSpatialCatalogue=async()=>{
+      await page.goto(file('examens.html'));
+      await page.locator('#examCourse').selectOption('2eso');
+      await page.locator('#examSense').selectOption('espacial');
+    };
+    await openSpatialCatalogue();
+    assert.equal(await page.locator('.exam-offer').count(),spatialOffers.length,'set ofertes individuals d’Espacial 2n ESO');
+    for(const [topic,level] of spatialOffers){
+      await openSpatialCatalogue();
+      const offer=page.locator(`a[href^="2eso/sentit-espacial.html?"][href*="nivell=${level}"][href*="topic=${topic}"]`);
+      await offer.click();
+      await page.locator('#miTopicExam.active').waitFor();
+      const sample=await page.evaluate(()=>{
+        const s=miTopicExam.getSession();
+        return s&&{topic:s.topic.id,level:s.level,count:s.questions.length,unique:new Set(s.questions.map(q=>q.question)).size,levels:[...new Set(s.questions.map(q=>miTopicExam.getDifficulty(s.topic,q)))],catalogOffer:s.catalogOffer};
+      });
+      assert.deepEqual(sample,{topic,level,count:12,unique:12,levels:[level],catalogOffer:true},`Espacial · ${topic} N${level}: l’enllaç respecta el nivell`);
+    }
+    await page.goto(file('2eso/sentit-espacial.html')+'?topic=pitagores&examen=tema');
+    assert.deepEqual(await page.evaluate(()=>{
+      const s=miTopicExam.getSession();
+      return s&&{count:s.questions.length,levels:[...new Set(s.questions.map(q=>miTopicExam.getDifficulty(s.topic,q)))],catalogOffer:!!s.catalogOffer};
+    }),{count:12,levels:[1,2],catalogOffer:false},'Espacial: el cercador sense nivell conserva l’examen mixt de tema');
+    await openSpatialCatalogue();
+    await page.locator('.exam-mode-offer').getByRole('link',{name:'Configurar examen →'}).click();
+    await page.locator('#miExamOverlay[aria-hidden="false"]').waitFor();
+
     const algebraicOffers=[['patrons',1],['patrons',2],['expressions',1],['equacions',1],['equacions',2],['problemes',2],['relacions',1],['relacions',2],['funcionslineals',1],['funcionslineals',2],['computacional',1],['computacional',2]];
     await page.goto(file('examens.html'));
     await page.locator('#examCourse').selectOption('2eso');
@@ -103,6 +131,6 @@ const file=relative=>pathToFileURL(path.join(root,relative)).href;
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'catàleg sense desbordament a mòbil');
     await page.screenshot({path:path.join(output,'cataleg-mobil.png'),fullPage:true});
     assert.deepEqual(errors,[],'sense errors JavaScript');
-    console.log('OK: catàleg 90 individuals + 26 paquets, filtres, 10 exàmens de Mesura i 12 d’Algebraic amb 12 enunciats únics i 3+ tipus (excepte Equacions N1 i Relacions N2: 2 famílies cadascun), examen individual 1r/2n, paquet combinat, 390 px i cap error JS.');
+    console.log('OK: catàleg 90 individuals + 26 paquets, filtres, 10 exàmens de Mesura, 7 d’Espacial i 12 d’Algebraic amb 12 enunciats únics i nivells verificats, examen individual 1r/2n, paquet combinat, 390 px i cap error JS.');
   }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});
