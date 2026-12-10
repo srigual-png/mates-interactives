@@ -6,6 +6,7 @@
 <link rel="stylesheet" href="../assets/css/dificultat-mi.css">
 <script src="../assets/js/validacio-respostes.js"></script>
 <script src="../assets/js/raonament-mesura-1eso.js"></script>
+<script src="../assets/js/practica-mesura-1eso.js"></script>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>Exercicis de mesures, perímetres i àrees 1r ESO | Mates Interactives</title>
@@ -83,6 +84,11 @@
   .math-key{border:1px solid var(--border);background:#fff;border-radius:8px;padding:6px 10px;cursor:pointer;font-weight:700;color:var(--primary-dark)}
   .math-key:hover{border-color:var(--primary);background:#e9f7ef}
   .btn-check{margin-top:10px;background:#3aa76d;color:#fff;border:none;border-radius:10px;padding:11px 18px;font-size:.9rem;font-weight:650;cursor:pointer;width:100%}
+  .mi-mesura-coverage #miTaskContext,
+  #screenIntro.mi-mesura-coverage .mi-difficulty-control{display:none}
+  .mi-mesura-coverage #streakBar{height:8px;background:var(--border);border-radius:8px;overflow:hidden}
+  .mi-mesura-coverage .streak-coverage-fill{height:100%;background:var(--success);transition:width .2s}
+  @media (prefers-reduced-motion: reduce){.mi-mesura-coverage .streak-coverage-fill{transition:none}}
   .ex-header .ex-num{font-size:.78rem;color:var(--muted);margin-bottom:4px}
   .ex-question{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;font-size:1.05rem;text-align:center;margin-bottom:16px;box-shadow:var(--shadow);min-height:68px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px}
   .ex-question .func{font-family:'Courier New',monospace;font-size:1.1rem;font-weight:700;color:var(--primary-dark)}
@@ -676,7 +682,7 @@ function takeVariedExercise(key,make,cycleSize=60){
 // ── GENERADORS ────────────────────────────────
 
 function genMetricRaw(){
-  const type=rnd(1,3);
+  const type=arguments[0]??rnd(1,3);
   function metricMeta(steps=1){
     const family=MIFirstMeasureTasks.metricFamilyFor(type,steps);
     return {metricFamily:family.id,familyId:family.id,variantId:`metric-${type}-${steps}`,taskDifficulty:family.level,diff:family.level};
@@ -760,7 +766,7 @@ function genMetricRaw(){
 
 // 2. CONVERSIONS D'UNITATS (àrees, mesures mixtes, comparacions i context)
 function genConversionsRaw(){
-  const type=rnd(1,4);
+  const type=arguments[0]??rnd(1,4);
   function conversionsMeta(id){const family=MIFirstMeasureTasks.conversionsFamilyInfo(id);return {conversionsFamily:family.id,familyId:family.id,taskDifficulty:family.level,diff:family.level};}
 
   if(type===1){
@@ -838,7 +844,7 @@ function genConversionsRaw(){
 
 // 3. MESURA DEL TEMPS (conversions, horaris i sistema sexagesimal)
 function genTempsRaw(){
-  const type=rnd(1,5);
+  const type=arguments[0]??rnd(1,5);
   function timeMeta(id){const family=MIFirstMeasureTasks.timeFamilyInfo(id);return {timeFamily:family.id,familyId:family.id,taskDifficulty:family.level,diff:family.level};}
 
   if(type===1){
@@ -944,7 +950,7 @@ function genTempsRaw(){
 
 // 4. PERÍMETRES
 function genPerimetresRaw(){
-  const type=rnd(1,7);
+  const type=arguments[0]??rnd(1,7);
   const unit=rnd(0,1)?'cm':'m';
   const meta=id=>{const f=MIFirstMeasureTasks.perimeterFamilyFor(id);return {perimeterFamily:f.id,familyId:f.id,taskDifficulty:f.level,diff:f.level};};
 
@@ -983,7 +989,7 @@ function genPerimetresRaw(){
 
 // ── 5. ÀREES (inclou figures compostes) ───────────────────────────────────
 function genAreesRaw(){
-  const type=rnd(1,7);
+  const type=arguments[0]??rnd(1,7);
   const u=rnd(0,1)?'cm':'m',u2=`${u}²`;
   const meta=id=>{const f=MIFirstMeasureTasks.areaFamilyFor(id);return {areaFamily:f.id,familyId:f.id,taskDifficulty:f.level,diff:f.level};};
 
@@ -1334,8 +1340,8 @@ function treureEstimacio(){
 
 // ── GENERADOR D'ESTIMACIÓ ─────────────────────────────────────────────────
 function genEstimacio(){
-
-  const item=treureEstimacio();
+  const forcedType=arguments[0];
+  const item=forcedType===undefined?treureEstimacio():shuffle(crearBossaEstimacio().filter(x=>x.type===forcedType))[0];
 
   let question;
   let guide;
@@ -1708,7 +1714,7 @@ function genProblemesRaw(){return nextMeasureProblemPattern()();}
 
 // ── 8. MESURAMENT, ESCALES I PRECISIÓ (1r ESO) ───────────────────────────
 function genMesuramentPrecisioRaw(){
-  const type=rnd(1,8);
+  const type=arguments[0]??rnd(1,8);
 
   function opts4(correct,wrongs){
     const arr=[correct];
@@ -1954,6 +1960,7 @@ const TOPICS=[
     },gen:genVolumCapacitat
   }
 ];
+for(const t of TOPICS)if(MIMesuraCoverage1ESO.has(t.id))t.adaptivePractice=true;
 const MEASURE_CONTEXT_PATTERN_COUNT=MEASURE_PROBLEM_PATTERNS.length;
 let MEASURE_PROBLEM_CONTEXT_PATTERNS=[];
 MIFirstMeasureTasks.extend(TOPICS,MEASURE_PROBLEM_PATTERNS);
@@ -2160,6 +2167,12 @@ function miTheoryLinkHtml(topicId,label){
 function selectTopic(i){
   ST.currentTopic=i; ST.level=1; ST.exCount=0; ST.streak=0;
   const t=TOPICS[i];
+  const intro=document.getElementById('screenIntro');
+  intro.classList.toggle('mi-mesura-coverage',!!t.adaptivePractice);
+  for(const [id,label] of [['btnLvl1','Guiat'],['btnLvl2','Sol/a']]){
+    const small=document.querySelector('#'+id+' small');
+    if(small){small.dataset.original??=small.textContent;small.textContent=t.adaptivePractice?label:small.dataset.original;}
+  }
   document.getElementById('navBack').style.display='block';
   document.getElementById('navTitle').textContent=t.name;
   let html=`<div class="theory-box"><h3>📖 ${t.theory.title}${t.course!=='1r'?' <span class="topic-badge badge-extension">Ampliació 2n</span>':''}</h3><p>${t.theory.text}</p>`;
@@ -2285,9 +2298,34 @@ function checkOpen(){
   processPracticeAnswer(ok,val);
 }
 
+let mesuraCoverage=null;
+function setupMesuraCoverage(t){
+  if(!t.adaptivePractice)return null;
+  const raw={metric:genMetricRaw,conversions:genConversionsRaw,temps:genTempsRaw,perimetres:genPerimetresRaw,arees:genAreesRaw,mesurament:genMesuramentPrecisioRaw,estimacio:genEstimacio};
+  const make=source=>{
+    const spec=MIFirstMeasureTasks.catalog.find(item=>item.topic===t.id&&(item.type===source||item.id===source));
+    return spec?MIFirstMeasureTasks.generate(spec.id):raw[t.id](source);
+  };
+  const patterns=t.id==='problemes'?MEASURE_PROBLEM_CONTEXT_PATTERNS.map(make=>{
+    const ex=make();
+    return {make,type:ex.type,family:ex.contextualFamily||ex.familyId,level:miTaskDifficulty.getDifficulty(t,ex)};
+  }):[];
+  return MIMesuraCoverage1ESO.create(t.id,make,patterns);
+}
+function showMesuraCoverageSummary(){
+  const {solved,total,errors,finished}=mesuraCoverage.summary();
+  const action=finished?'':'<button class="btn-primary" onclick="showExercise()">Continua practicant</button>';
+  document.getElementById('feedbackArea').innerHTML='<div class="congrats"><h2 tabindex="-1">'+
+    (finished?'Has completat el tema':'Resum de la pràctica')+'</h2><p>'+solved+' de '+total+
+    ' exercicis diferents resolts · '+errors+' errors</p>'+action+
+    '<button class="btn-secondary" onclick="showHome()">Torna al menú</button></div>';
+  for(const id of ['btnNext','btnChangeTopic'])document.getElementById(id).style.display='none';
+  document.querySelector('#feedbackArea h2').focus();
+}
 function startPractice(){window.MIAnalytics?.start();
   ST.exCount=0;ST.streak=0;
   const t=TOPICS[ST.currentTopic];
+  mesuraCoverage=setupMesuraCoverage(t);
   resetVarietyKey(t.id);
   if(t.id==='estimacio'){bossaEstimacio=[];lastEstimacioType=null;}
   showExercise();
@@ -2295,6 +2333,15 @@ function startPractice(){window.MIAnalytics?.start();
 
 function renderStreakBar(needed){
   const bar=document.getElementById('streakBar');
+  document.getElementById('screenExercise').classList.toggle('mi-mesura-coverage',!!mesuraCoverage);
+  if(mesuraCoverage){
+    const {solved,total}=mesuraCoverage.summary();
+    bar.innerHTML='<div class="streak-coverage-fill" style="width:'+100*solved/total+'%"></div>';
+    bar.setAttribute('role','progressbar');bar.setAttribute('aria-label','Exercicis diferents resolts');
+    bar.setAttribute('aria-valuemin','0');bar.setAttribute('aria-valuemax',total);bar.setAttribute('aria-valuenow',solved);
+    return;
+  }
+  for(const attr of ['role','aria-label','aria-valuemin','aria-valuemax','aria-valuenow'])bar.removeAttribute(attr);
   let html='';
   for(let i=0;i<needed;i++){
     html+=`<div class="streak-dot ${i<ST.streak?'filled':(i===ST.streak?'active':'')}"></div>`;
@@ -2303,11 +2350,12 @@ function renderStreakBar(needed){
 }
 
 function showExercise(){
+  if(mesuraCoverage?.summary().finished){showMesuraCoverageSummary();return;}
   ST.answered=false;window.MIAnalytics?.shown();
   const t=TOPICS[ST.currentTopic];
-  curEx=decorateExercise(t,t.gen()); ST.exCount++;
+  curEx=decorateExercise(t,mesuraCoverage?mesuraCoverage.exercise():t.gen()); ST.exCount++;
   const needed=ST.level===1?NEEDED_LVL1:NEEDED_LVL2;
-  document.getElementById('exNum').textContent='Exercici '+ST.exCount;
+  document.getElementById('exNum').textContent=mesuraCoverage?t.name:'Exercici '+ST.exCount;
   renderStreakBar(needed);
   document.getElementById('exQuestion').innerHTML=`<span class="func">${curEx.question}</span>`;
   const gs=document.getElementById('guideSteps');
@@ -2316,7 +2364,7 @@ function showExercise(){
     gs.innerHTML=`<h4>💡 Pistes:</h4>`+curEx.guide.map(s=>`• ${s}`).join('<br>');
   } else gs.style.display='none';
 
-  if(ST.mode==='open'){
+  if(ST.mode==='open'&&!curEx.coverageOptions){
     document.getElementById('optionsGrid').innerHTML='';
     document.getElementById('openWrap').style.display='block';
     const inp=document.getElementById('openInput');inp.value='';inp.disabled=false;inp.className='open-input';
@@ -2328,8 +2376,10 @@ function showExercise(){
     document.getElementById('optionsGrid').innerHTML=curEx.options.map((o,i)=>`<button class="opt-btn" onclick="selectAnswer(${i},this)">${o}</button>`).join('');
   }
   document.getElementById('feedbackArea').innerHTML='';
-  document.getElementById('btnNext').style.display='none';
-  document.getElementById('btnChangeTopic').style.display='none';
+  const next=document.getElementById('btnNext'),leave=document.getElementById('btnChangeTopic');
+  next.textContent='Següent exercici →';leave.textContent=mesuraCoverage?'Veure el resum':'← Canviar de tema';
+  leave.onclick=mesuraCoverage?showMesuraCoverageSummary:showHome;
+  next.style.display='none';leave.style.display='none';
   showScreen('screenExercise');
 }
 
@@ -2349,12 +2399,16 @@ function processPracticeAnswer(isOk,studentAnswer){
   window.MIAnalytics?.answer(isOk);ST.answered=true;
   const needed=ST.level===1?NEEDED_LVL1:NEEDED_LVL2;
   const fb=document.getElementById('feedbackArea');
+  if(mesuraCoverage){
+    mesuraCoverage.answer(isOk);
+    if(mesuraCoverage.summary().finished)markTopicDone();
+  }
   if(isOk){
     ST.streak++;
     renderStreakBar(needed);
     const msgs=['Molt bé! 🎉','Excel·lent! 🌟','Correcte! Segueix! 💪','Perfecte! 🏆','Genial! ✨'];
-    fb.innerHTML=`<div class="feedback-box ok"><h4>✅ ${msgs[rnd(0,msgs.length-1)]}</h4>Encerts seguits: ${ST.streak}/${needed}</div>`;
-    if(ST.streak>=needed) markTopicDone();
+    fb.innerHTML=`<div class="feedback-box ok"><h4>✅ ${msgs[rnd(0,msgs.length-1)]}</h4>${mesuraCoverage?'':'Encerts seguits: '+ST.streak+'/'+needed}</div>`;
+    if(!mesuraCoverage&&ST.streak>=needed) markTopicDone();
   } else {
     ST.streak=0;
     renderStreakBar(needed);
@@ -2365,8 +2419,12 @@ function processPracticeAnswer(isOk,studentAnswer){
     <div class="solution-box" id="solBox">${curEx.solution.map((s,i)=>`<div class="step"><b>Pas ${i+1}:</b> <span class="highlight">${s}</span></div>`).join('')}</div>
     ${miTheoryLinkHtml(curEx.topicId)}</div>`;
   }
-  document.getElementById('btnNext').style.display='block';
-  if(ST.exCount>=3) document.getElementById('btnChangeTopic').style.display='block';
+  const next=document.getElementById('btnNext'),leave=document.getElementById('btnChangeTopic');
+  next.style.display='block';
+  if(mesuraCoverage){
+    next.textContent=mesuraCoverage.summary().finished?'Veure el resum →':'Següent exercici →';
+    leave.style.display=mesuraCoverage.summary().finished?'none':'block';
+  } else if(ST.exCount>=3)leave.style.display='block';
   // Flux de teclat: després de comprovar, Enter torna a avançar.
   setTimeout(()=>{const b=document.getElementById('btnNext');if(b&&b.style.display!=='none')b.focus();},40);
 }
@@ -2380,6 +2438,7 @@ function toggleSolution(btn){
 function markTopicDone(){window.MIAnalytics?.complete();const id=TOPICS[ST.currentTopic].id;if(!ST.done.includes(id))ST.done.push(id);saveST();}
 
 function nextExercise(){
+  if(mesuraCoverage){if(ST.answered)showExercise();return;}
   const needed=ST.level===1?NEEDED_LVL1:NEEDED_LVL2;
   const t=TOPICS[ST.currentTopic];
   if(ST.streak>=needed&&(t.course!=='1r'||ST.done.includes(t.id))){showCongrats();return;}
