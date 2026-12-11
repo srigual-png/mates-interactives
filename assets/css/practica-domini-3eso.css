@@ -1,0 +1,4 @@
+/* A la pràctica de domini només es mostra la barra de progrés. */
+#screenIntro.mi-domini .mi-difficulty-control,
+#screenExercise.mi-domini :is(#miTaskContext,#streakLabel,#exNum),
+#screenExercise.mi-domini-resum :is(#exQuestion,#guideSteps,#optionsGrid,#openWrap) {display:none!important}
