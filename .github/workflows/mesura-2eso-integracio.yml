@@ -28,6 +28,8 @@ on:
       - 'scripts/comprova-domini-unitats-2eso.cjs'
       - 'scripts/comprova-domini-escales-2eso.cjs'
       - 'scripts/comprova-domini-pitagores-mesura-2eso.cjs'
+      - 'scripts/comprova-domini-perimetres-2eso.cjs'
+      - 'assets/js/mesura-perimetres-domini-2eso.js'
       - 'assets/js/mesura-pitagores-domini-2eso.js'
       - 'assets/js/mesura-escales-domini-2eso.js'
       - 'assets/js/mesura-unitats-domini-2eso.js'
@@ -132,6 +134,7 @@ jobs:
           node scripts/comprova-domini-unitats-2eso.cjs --browser
           node scripts/comprova-domini-escales-2eso.cjs --browser
           node scripts/comprova-domini-pitagores-mesura-2eso.cjs --browser
+          node scripts/comprova-domini-perimetres-2eso.cjs --browser
       - name: Resum de cobertura
         if: always()
         shell: bash
