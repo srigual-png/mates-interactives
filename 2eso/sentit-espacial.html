@@ -6,6 +6,7 @@
 <script src="../assets/js/validacio-respostes.js"></script>
 <script src="../assets/js/practica-domini-mi.js"></script>
 <script src="../assets/js/espacial-semblanca-domini-2eso.js"></script>
+<script src="../assets/js/espacial-tales-domini-2eso.js"></script>
 <style>
 #screenExercise.mi-espacial-mastery #streakLabel,
 #screenExercise.mi-espacial-mastery #miTaskContext,
@@ -2023,7 +2024,7 @@ function showTab(id,btn){
 }
 function selectLevel(l){state.level=l;document.getElementById('btnLvl1').classList.toggle('active',l===1);document.getElementById('btnLvl2').classList.toggle('active',l===2)}
 function selectMode(m){state.mode=m;document.getElementById('btnModeA').classList.toggle('active',m==='multi');document.getElementById('btnModeB').classList.toggle('active',m==='open')}
-const espacialMasteryBanks2ESO={semblanca:window.MIEspacialMasterySemblanca2ESO};
+const espacialMasteryBanks2ESO={semblanca:window.MIEspacialMasterySemblanca2ESO,tales:window.MIEspacialMasteryTales2ESO};
 const espacialMasterySessions2ESO=new Map();
 function espacialMasteryBank(id){return Object.hasOwn(espacialMasteryBanks2ESO,id)?espacialMasteryBanks2ESO[id]:null;}
 function getEspacialMastery(id,restart=false){
