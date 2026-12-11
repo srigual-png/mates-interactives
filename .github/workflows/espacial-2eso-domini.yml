@@ -1,0 +1,35 @@
+name: Pràctica per domini Espacial de 2n ESO
+
+on:
+  pull_request:
+    paths:
+      - '2eso/sentit-espacial.html'
+      - '2eso/teoria/espacial/**'
+      - 'assets/js/dificultat-mi.js'
+      - 'assets/js/practica-domini-mi.js'
+      - 'assets/js/espacial-*-domini-2eso.js'
+      - 'scripts/comprova-domini-espacial-*-2eso.cjs'
+      - '.github/workflows/espacial-2eso-domini.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  practica:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Instal·la Chromium
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Prova el domini en quatre formats i els exàmens
+        run: |
+          for script in scripts/comprova-domini-espacial-*-2eso.cjs; do
+            node "$script" --browser || exit 1
+          done
