@@ -7,6 +7,7 @@
 <script src="../assets/js/algebraic-patrons-domini-3eso.js"></script>
 <script src="../assets/js/algebraic-expressions-domini-3eso.js"></script>
 <script src="../assets/js/algebraic-identitats-domini-3eso.js"></script>
+<script src="../assets/js/algebraic-factoritzacio-domini-3eso.js"></script>
 <link rel="stylesheet" href="../assets/css/practica-domini-3eso.css">
 <link rel="stylesheet" href="../assets/css/dificultat-mi.css">
 <script src="../assets/js/validacio-respostes.js"></script>
@@ -2757,7 +2758,7 @@ const TOPICS=[
   {id:'patrons',course:'3r',exam3r:true,adaptivePractice:true,icon:'🔢',name:'Successions i patrons',short:'Aritmètiques, geomètriques, terme general, patrons quadràtics i geomètrics',theoryKey:'patrons',gen:genPatrons3ESO},
   {id:'expressions',course:'3r',exam3r:true,adaptivePractice:true,icon:'🧩',name:'Llenguatge i expressions algebraiques',short:'Valor numèric, grau, termes semblants, polinomis, distributiva i modelització',theoryKey:'expressions',gen:genExpressions3ESO},
   {id:'identitats',course:'3r',exam3r:true,adaptivePractice:true,icon:'✨',name:'Identitats notables',short:'Quadrat d’una suma, quadrat d’una diferència i suma per diferència',theoryKey:'identitats',gen:genIdentitats3ESO},
-  {id:'factoritzacio',course:'3r',exam3r:true,icon:'🧱',name:'Factorització',short:'Factor comú, trinomis quadrats perfectes i diferència de quadrats',theoryKey:'factoritzacio',gen:genFactoritzacio3ESO},
+  {id:'factoritzacio',course:'3r',exam3r:true,adaptivePractice:true,icon:'🧱',name:'Factorització',short:'Factor comú, trinomis quadrats perfectes i diferència de quadrats',theoryKey:'factoritzacio',gen:genFactoritzacio3ESO},
   {id:'equacions2',course:'3r',exam3r:true,icon:'⚖️',name:'Equacions de segon grau',short:'Incompletes, completes, factorització, fórmula general, comprovació i problemes',theoryKey:'equacions2',gen:genEquacions2Grau3ESO},
   {id:'sistemes',course:'3r',exam3r:true,icon:'🔀',name:'Sistemes d’equacions',short:'Substitució, igualació, reducció, interpretació gràfica i problemes',theoryKey:'sistemes',gen:genSistemes3ESO},
   {id:'funcions',course:'3r',exam3r:true,icon:'🔗',name:'Concepte de funció i representacions',short:'Variables, taules, fórmules, punts, gràfics, domini i recorregut',theoryKey:'funcions',gen:genFuncions3ESO},
@@ -3110,7 +3111,7 @@ function selectTopic(i){
 function selectLevel(l){state.level=l;document.getElementById('btnLvl1').classList.toggle('active',l===1);document.getElementById('btnLvl2').classList.toggle('active',l===2);}
 function selectMode(m){state.mode=m;document.getElementById('btnModeA').classList.toggle('active',m==='multi');document.getElementById('btnModeB').classList.toggle('active',m==='open');}
 const mastery3Sessions=new Map();
-const mastery3Banks={patrons:window.MIAlgebraicMasteryPatrons3ESO,expressions:window.MIAlgebraicMasteryExpressions3ESO,identitats:window.MIAlgebraicMasteryIdentitats3ESO};
+const mastery3Banks={patrons:window.MIAlgebraicMasteryPatrons3ESO,expressions:window.MIAlgebraicMasteryExpressions3ESO,identitats:window.MIAlgebraicMasteryIdentitats3ESO,factoritzacio:window.MIAlgebraicMasteryFactoritzacio3ESO};
 const mastery3Bank=()=>mastery3Banks[TOPICS[state.currentTopic]?.id];
 function activeMastery3(){return mastery3Bank()?mastery3Sessions.get(TOPICS[state.currentTopic].id):null;}
 function updateMastery3Bar(session){
