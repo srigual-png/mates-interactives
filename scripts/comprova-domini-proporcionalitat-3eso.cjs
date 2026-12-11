@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const {chromium}=require(process.env.MI_PLAYWRIGHT||'playwright');
 const origin='https://srigual-png.github.io/mates-interactives/';
 const root=path.join(__dirname,'..'), pagePath='3eso/sentit-numeric.html', topic=process.env.MI_TOPIC||'proporcionalitat3r';
-const [total,low]={proporcionalitat3r:[24,12],racionals3r:[24,12],generatriu3r:[21,12],reals3r:[21,12],aproximacions3r:[24,12],potencies3r:[27,15],notacio3r:[24,12]}[topic];
+const [total,low]={proporcionalitat3r:[24,12],racionals3r:[24,12],generatriu3r:[21,12],reals3r:[21,12],aproximacions3r:[24,12],potencies3r:[27,15],notacio3r:[24,12],recomptes3r:[24,12]}[topic];
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.MI_BROWSER_EXECUTABLE,args:['--no-sandbox']});
  try{
