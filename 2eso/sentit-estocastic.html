@@ -11,6 +11,7 @@
 <script src="../assets/js/estocastic-centralitzacio-domini-2eso.js"></script>
 <script src="../assets/js/estocastic-investigacions-domini-2eso.js"></script>
 <script src="../assets/js/estocastic-probabilitat-domini-2eso.js"></script>
+<script src="../assets/js/estocastic-experiments-domini-2eso.js"></script>
 <style>
 #screenExercise.mi-estocastic-mastery #streakLabel,
 #screenExercise.mi-estocastic-mastery #miTaskContext,
@@ -1742,7 +1743,7 @@ function showTab(id,btn){
 }
 function selectLevel(l){state.level=l;document.getElementById('btnLvl1').classList.toggle('active',l===1);document.getElementById('btnLvl2').classList.toggle('active',l===2)}
 function selectMode(m){state.mode=m;document.getElementById('btnModeA').classList.toggle('active',m==='multi');document.getElementById('btnModeB').classList.toggle('active',m==='open')}
-const estocasticMasteryBanks2ESO={dades:window.MIEstocasticMasteryDades2ESO,frequencias:window.MIEstocasticMasteryFrequencias2ESO,grafics:window.MIEstocasticMasteryGrafics2ESO,centralitzacio:window.MIEstocasticMasteryCentralitzacio2ESO,investigacions:window.MIEstocasticMasteryInvestigacions2ESO,probabilitat:window.MIEstocasticMasteryProbabilitat2ESO};
+const estocasticMasteryBanks2ESO={dades:window.MIEstocasticMasteryDades2ESO,frequencias:window.MIEstocasticMasteryFrequencias2ESO,grafics:window.MIEstocasticMasteryGrafics2ESO,centralitzacio:window.MIEstocasticMasteryCentralitzacio2ESO,investigacions:window.MIEstocasticMasteryInvestigacions2ESO,probabilitat:window.MIEstocasticMasteryProbabilitat2ESO,experiments:window.MIEstocasticMasteryExperiments2ESO};
 const estocasticMasterySessions2ESO=new Map();
 for(const topic of TOPICS)if(estocasticMasteryBanks2ESO[topic.id])topic.adaptivePractice=true;
 function estocasticMasteryBank(id){return Object.hasOwn(estocasticMasteryBanks2ESO,id)?estocasticMasteryBanks2ESO[id]:null;}
