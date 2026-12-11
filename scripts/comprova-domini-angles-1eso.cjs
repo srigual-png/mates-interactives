@@ -81,7 +81,7 @@ const url=pathToFileURL(path.resolve(__dirname,'../1eso/sentit-espacial.html')).
       document.querySelectorAll('#optionsGrid .opt-btn')[currentEx.options.indexOf(currentEx.correct)].click();
       selectTopic(TOPICS.findIndex(t=>t.id==='elements'));startPractice();
       check(where.getAttribute('aria-valuemax')==='30'&&where.getAttribute('aria-valuenow')==='0','Elements independent');
-      selectTopic(TOPICS.findIndex(t=>t.id==='quadrilaters'));startPractice();
+      selectTopic(TOPICS.findIndex(t=>t.id==='coordenades'));startPractice();
       check(!where.hasAttribute('role')&&!currentEx.coverageTask,'altres temes no modificats');
       return {visual,refs:[...refs]};
     });

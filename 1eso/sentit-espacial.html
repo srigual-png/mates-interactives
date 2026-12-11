@@ -8,6 +8,9 @@
 <script src="../assets/js/practica-angles-1eso.js"></script>
 <script src="../assets/js/practica-poligons-1eso.js"></script>
 <script src="../assets/js/practica-triangles-1eso.js"></script>
+<script src="../assets/js/practica-quadrilaters-1eso.js"></script>
+<script src="../assets/js/practica-cercle-1eso.js"></script>
+<script src="../assets/js/practica-visualitzacio-1eso.js"></script>
 <script src="../assets/js/dificultat-mi.js"></script>
 <link rel="stylesheet" href="../assets/css/dificultat-mi.css">
 <script src="../assets/js/validacio-respostes.js"></script>
@@ -2850,6 +2853,30 @@ function miTheoryLinkHtml(topicId,label,exercise){
     };
     if(anchors[exercise.familyId])href+='#'+anchors[exercise.familyId];
   }
+  if(exercise?.coverageCase){
+    const topicAnchors={
+      quadrilaters:{
+        'classificar-quadrilaters-per-propietats':'classificar','propietats-diagonals-quadrilaters':'diagonals',
+        'angle-interior-quadrilater':'angles','suma-angles-quadrilater':'angles','elements-quadrilater':'families'
+      },
+      cercle:{
+        'elements-circumferencia-cercle':'elements','relacio-radi-diametre':'radi-diametre',
+        'circumferencia-directa':'longitud','circumferencia-inversa':'estrategia',
+        'raio-circumferencia-diametre':'pi'
+      },
+      visualitzacio:{
+        'producte-base-alcada':'rectangles','distributiva-model-rectangle':'distributiva',
+        'calcular-potencia':'quadrats','arrel-exacta-i-relacio-inversa':'quadrats',
+        'suma-senars-model-quadrat':'senars','producte-fraccions':'fraccions',
+        'compondre-arees-figures':'modelitzar'
+      }
+    };
+    if(Object.hasOwn(topicAnchors,topicId)){
+      const custom=exercise.theoryAnchor;
+      const anchor=typeof custom==='string'&&/^[a-z][a-z0-9-]*$/.test(custom)?custom:topicAnchors[topicId][exercise.familyId];
+      if(anchor)href+='#'+anchor;
+    }
+  }
   return '<a class="theory-page-link mi-review-theory-link" href="'+href+'" style="margin:12px 0 0">📚 '+(label||"Repassar la teoria d\'aquest tema")+'</a>';
 }
 
@@ -3066,7 +3093,12 @@ function generateVariedPracticeExercise(t){
   return ex;
 }
 
-const spatialMasteryBanks={elements:window.MIElementsMastery,angles:window.MIAnglesMastery,poligons:window.MIPoligonsMastery,triangles:window.MITrianglesMastery};
+const spatialMasteryBanks={
+  elements:window.MIElementsMastery,angles:window.MIAnglesMastery,
+  poligons:window.MIPoligonsMastery,triangles:window.MITrianglesMastery,
+  quadrilaters:window.MIQuadrilatersMastery,cercle:window.MICercleMastery,
+  visualitzacio:window.MIVisualitzacioMastery
+};
 const spatialMasterySessions=new Map();
 function getSpatialMastery(id,restart=false){
   const bank=Object.hasOwn(spatialMasteryBanks,id)?spatialMasteryBanks[id]:null;
