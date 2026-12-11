@@ -4,6 +4,10 @@
 <head>
 <script src="../assets/js/dificultat-mi.js"></script>
 <script src="../assets/js/estocastic-1eso-families.js"></script>
+<script src="../assets/js/practica-domini-mi.js"></script>
+<script src="../assets/js/estocastic-taules-domini-1eso.js"></script>
+<script src="../assets/js/estocastic-recollida-domini-1eso.js"></script>
+<script src="../assets/js/estocastic-barres-domini-1eso.js"></script>
 <link rel="stylesheet" href="../assets/css/dificultat-mi.css">
 <script src="../assets/js/validacio-respostes.js"></script>
 <meta charset="utf-8"/>
@@ -407,6 +411,17 @@ El bloc principal correspon a <strong>1r d'ESO</strong>. Les freqüències acumu
 <button class="btn-primary" onclick="startPractice()">Comença a practicar →</button>
 <button type="button" id="miTopicExamLaunch" class="theory-page-link mi-topic-exam-launch" onclick="miTopicExam.showOffers(this.dataset.topic)" hidden>📝 Examen del tema</button>
 </div>
+<style>
+  #screenIntro.mi-stochastic-mastery .mi-difficulty-control,
+  #screenExercise.mi-stochastic-mastery :is(#streakLabel,#miTaskContext),
+  #screenExercise.mi-stochastic-summary :is(#exNum,#exQuestion,#guideSteps,#optionsGrid,#openWrap) {display:none!important}
+  #screenExercise.mi-stochastic-mastery .streak-bar-wrap {height:8px}
+  #screenExercise.mi-stochastic-mastery .ex-question table {display:table;width:100%;margin:12px auto;border-collapse:collapse;font-size:.88rem}
+  #screenExercise.mi-stochastic-mastery .ex-question :is(th,td) {border:1px solid var(--border);padding:4px;text-align:center;overflow-wrap:anywhere}
+  #screenExercise.mi-stochastic-mastery .ex-question caption {font-weight:600;margin-bottom:4px}
+  #screenExercise.mi-stochastic-mastery .ex-question svg {display:block;max-width:100%;height:auto;margin:8px auto}
+  @media (prefers-reduced-motion: reduce){#screenExercise.mi-stochastic-mastery #streakBar{transition:none}}
+</style>
 <div class="screen" id="screenExercise">
 <div class="ex-header">
 <div class="ex-num" id="exNum"></div>
@@ -433,7 +448,7 @@ El bloc principal correspon a <strong>1r d'ESO</strong>. Les freqüències acumu
 </div>
 <div id="feedbackArea"></div>
 <button class="btn-primary" id="btnNext" onclick="nextExercise()" style="display:none">Següent exercici →</button>
-<button class="btn-secondary" id="btnChangeTopic" onclick="showHome()" style="display:none">← Canviar de tema</button>
+<button class="btn-secondary" id="btnChangeTopic" onclick="leaveStochasticPractice()" style="display:none">← Canviar de tema</button>
 </div>
 <div class="screen" id="screenExam">
 <div id="examContent"></div>
@@ -2458,6 +2473,8 @@ function miReviewHtml(ex){
   return '<div style="margin-top:10px;padding:9px 11px;border-radius:9px;background:rgba(245,166,35,.10);border-left:3px solid var(--warn,#f5a623)"><b>🔎 Què convé revisar</b><div style="margin-top:5px">'+miReviewPoints(ex).map(function(x){return '• '+x;}).join('<br>')+'</div></div>';
 }
 
+function miEsc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
 function registerError(ex,studentAnswer,source){
   if(!ex)return;
   source=source||'practice';
@@ -2547,7 +2564,7 @@ function showErrors(){
       html+='<div class="saved-error-card">'
         +'<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><h3 style="margin:0">❌ '+(e.topicName||'Tema')+'</h3><span style="font-size:.72rem;color:var(--muted)">'+date+'</span></div>'
         +'<div style="margin:10px 0;line-height:1.5">'+(e.visual||'')+'<div>'+(e.question||'Pregunta no disponible')+'</div></div>'
-        +'<div class="saved-error-answer"><div>La teva resposta: <b style="color:var(--error)">'+(e.answer||'—')+'</b></div>'
+        +'<div class="saved-error-answer"><div>La teva resposta: <b style="color:var(--error)">'+(miEsc(e.answer||'—'))+'</b></div>'
         +'<div>Resposta correcta: <b style="color:var(--success)">'+(e.correct||'—')+'</b></div></div>'
         +'<div class="saved-error-meta">'+modeTxt+typeTxt+'</div>'
         +miReviewHtml(e)
@@ -2607,15 +2624,20 @@ var MI_THEORY_PAGES={
   acumulades2:'teoria/estocastic/frequencies-acumulades-ampliacio-2n-eso.html',
   histograma:'teoria/estocastic/histogrames-ampliacio-2n-eso.html'
 };
-function miTheoryLinkHtml(topicId,label){
+function miTheoryLinkHtml(topicId,label,anchor){
   var href=MI_THEORY_PAGES[topicId];
   if(!href)return '';
+  if(typeof anchor==='string'&&/^[a-z0-9-]+$/.test(anchor))href+='#'+anchor;
   return '<a class="theory-page-link mi-review-theory-link" href="'+href+'" style="margin:12px 0 0">📚 '+(label||"Repassar la teoria d\'aquest tema")+'</a>';
 }
 
 function selectTopic(i){
   state.currentTopic=i;state.level=1;state.mode='multi';state.exCount=0;state.correctStreak=0;
   var t=TOPICS[i];
+  const adaptive=t.adaptivePractice===true;
+  document.getElementById('screenIntro').classList.toggle('mi-stochastic-mastery',adaptive);
+  document.querySelector('#btnLvl1 small').textContent=adaptive?'Guiat':'Guiat · 10 encerts';
+  document.querySelector('#btnLvl2 small').textContent=adaptive?'Sol/a':'Sol/a · 20 encerts';
   document.getElementById('navBack').style.display='block';
   document.getElementById('navTitle').textContent=t.name;
   var html='<div class="theory-box"><h3>📖 '+t.theory.title+'</h3><p>'+t.theory.text+'</p>';
@@ -2630,7 +2652,7 @@ function selectTopic(i){
     topicErrors.forEach(function(e,k){
       var solId='topicStoSol_'+t.id+'_'+k;
       html+='<div style="padding:9px 0;border-bottom:1px solid #f3d6d6"><div style="line-height:1.45">'+(e.question||'Pregunta no disponible')+'</div>'
-        +'<div style="font-size:.82rem;margin-top:5px"><span style="color:var(--error)">La teva: <b>'+(e.answer||'—')+'</b></span> · <span style="color:var(--success)">Correcta: <b>'+(e.correct||'—')+'</b></span></div>'
+        +'<div style="font-size:.82rem;margin-top:5px"><span style="color:var(--error)">La teva: <b>'+(miEsc(e.answer||'—'))+'</b></span> · <span style="color:var(--success)">Correcta: <b>'+(e.correct||'—')+'</b></span></div>'
         +miReviewHtml(e);
       if(Array.isArray(e.solution)&&e.solution.length){
         html+='<button class="sol-btn" style="margin-top:7px" onclick="toggleSavedSolution(\''+solId+'\',this)">📘 Veure explicació</button>'
@@ -2661,7 +2683,7 @@ function hasCompatibleOpenExercises(topicId){
 }
 function selectMode(m){
   const topic=TOPICS[state.currentTopic];
-  const available=!!topic&&hasCompatibleOpenExercises(topic.id);
+  const available=!!topic&&(topic.adaptivePractice===true||hasCompatibleOpenExercises(topic.id));
   state.mode=m==='open'&&available?'open':'multi';
   document.getElementById('btnModeA').classList.toggle('active',state.mode==='multi');
   const openButton=document.getElementById('btnModeB');
@@ -2694,7 +2716,38 @@ function stNextIntegratedOpen(topicId){
   }
   return null;
 }
-function startPractice(){window.MIAnalytics?.start();
+// El domini afecta només la pràctica de tema. Les ofertes i els bancs d’examen es conserven.
+const stochasticMasteryBanks={
+  taules:window.MIEstocMasteryTaules,
+  recollida:window.MIEstocMasteryRecollida,
+  barres:window.MIEstocMasteryBarres
+};
+const stochasticMasterySessions=new Map();
+for(const t of TOPICS)if(stochasticMasteryBanks[t.id])t.adaptivePractice=true;
+function activeStochasticMastery(){return stochasticMasterySessions.get(TOPICS[state.currentTopic]?.id);}
+function showStochasticMasterySummary(){
+  const {solved,total,mastered,tasks,errors,finished}=activeStochasticMastery().summary();
+  document.getElementById('screenExercise').classList.add('mi-stochastic-summary');
+  updateStreakBar();
+  document.getElementById('feedbackArea').innerHTML='<div class="congrats"><h2 tabindex="-1">'+
+    (finished?'Has completat el tema':'Resum de la pràctica')+'</h2><p>'+mastered+' de '+tasks+
+    ' tasques superades</p><p>'+solved+' de '+total+' encerts · '+errors+(errors===1?' error':' errors')+'</p>'+
+    (finished?'<button class="btn-secondary" onclick="startPractice(true)">Torna a practicar</button>':
+      '<button class="btn-primary" onclick="showExercise()">Continua practicant</button>')+
+    '<button class="btn-secondary" onclick="showHome()">'+(finished?'Torna al menú':'Surt de la pràctica')+'</button></div>';
+  for(const id of ['btnNext','btnChangeTopic'])document.getElementById(id).style.display='none';
+  showScreen('screenExercise');
+  document.querySelector('#feedbackArea h2').focus();
+}
+function leaveStochasticPractice(){if(activeStochasticMastery())showStochasticMasterySummary();else showHome();}
+function startPractice(restart=false){
+  const id=TOPICS[state.currentTopic].id,bank=stochasticMasteryBanks[id];
+  if(bank){
+    if(restart||!stochasticMasterySessions.has(id))stochasticMasterySessions.set(id,restart?bank.restart():bank.create());
+    if(activeStochasticMastery().summary().finished){showStochasticMasterySummary();return;}
+    window.MIAnalytics?.start();state.exCount=0;showExercise();return;
+  }
+  window.MIAnalytics?.start();
   state.exCount=0;
   state.correctStreak=0;
   var currentTopicId=TOPICS[state.currentTopic]&&TOPICS[state.currentTopic].id;
@@ -2718,6 +2771,16 @@ function startPractice(){window.MIAnalytics?.start();
 }
 
 function updateStreakBar(){
+  const session=activeStochasticMastery(),screen=document.getElementById('screenExercise');
+  screen.classList.toggle('mi-stochastic-mastery',!!session);
+  const fill=document.getElementById('streakBar'),track=fill.parentElement;
+  if(session){
+    const {solved,total}=session.summary();
+    fill.style.width=(100*solved/total)+'%';
+    for(const [name,value] of Object.entries({role:'progressbar','aria-label':'Progrés del tema','aria-valuemin':'0','aria-valuemax':total,'aria-valuenow':solved}))track.setAttribute(name,value);
+    return;
+  }
+  for(const name of ['role','aria-label','aria-valuemin','aria-valuemax','aria-valuenow'])track.removeAttribute(name);
   var needed=NEEDED[state.level];
   var pct2=Math.min(100,Math.round(state.correctStreak/needed*100));
   document.getElementById('streakBar').style.width=pct2+'%';
@@ -2725,10 +2788,15 @@ function updateStreakBar(){
 }
 
 function showExercise(){
+  const t=TOPICS[state.currentTopic],session=activeStochasticMastery();
+  if(session?.summary().finished){showStochasticMasterySummary();return;}
+  document.getElementById('screenExercise').classList.remove('mi-stochastic-summary');
   selectMode(state.mode);
   state.answered=false;window.MIAnalytics?.shown();
-  var t=TOPICS[state.currentTopic];
-  if(state.mode==='open'){
+  if(session){
+    const q=session.exercise();
+    currentEx=MIFirstStochasticFamilies.decorate(t,{...q,visual:q.visual||q.svg||''});
+  }else if(state.mode==='open'){
     currentEx=stNextIntegratedOpen(t.id);
     if(!currentEx){
       document.getElementById('feedbackArea').innerHTML='<div class="feedback-box ko"><h4>No hi ha problemes oberts disponibles</h4>Aquest bloc encara no té exercicis oberts compatibles.</div>';
@@ -2738,11 +2806,12 @@ function showExercise(){
     currentEx=t.gen();
   }
   state.exCount++;
-  document.getElementById('exNum').textContent='Exercici '+state.exCount;
+  document.getElementById('exNum').textContent=session?t.name:'Exercici '+state.exCount;
   updateStreakBar();
-  document.getElementById('exQuestion').innerHTML='<span class="func">'+currentEx.question+'</span>'+(currentEx.visual?'<div class="ex-visual">'+currentEx.visual+'</div>':'');
+  document.getElementById('exQuestion').innerHTML=(session?'<div class="func">'+currentEx.question+'</div>':
+    '<span class="func">'+currentEx.question+'</span>')+(currentEx.visual?'<div class="ex-visual">'+currentEx.visual+'</div>':'');
   var gs=document.getElementById('guideSteps');
-  var guides=state.mode==='open'?(currentEx.hint||[]):(currentEx.guide||[]);
+  var guides=!session&&state.mode==='open'?(currentEx.hint||[]):(currentEx.guide||[]);
   if(state.level===1){
     gs.style.display='block';
     gs.innerHTML='<h4>💡 Pistes:</h4>'+guides.map(function(s){return '• '+s;}).join('<br>');
@@ -2753,7 +2822,7 @@ function showExercise(){
     grid.innerHTML='';grid.className='options-grid';
     document.getElementById('openWrap').style.display='block';
     var inp=document.getElementById('openInput');inp.value='';inp.disabled=false;inp.className='open-input';
-    document.getElementById('openHint').textContent=stIntegratedOpenHint(currentEx);
+    document.getElementById('openHint').textContent=currentEx.coverageHint||stIntegratedOpenHint(currentEx);
     setTimeout(function(){inp.focus();},60);
   }else{
     document.getElementById('openWrap').style.display='none';
@@ -2762,8 +2831,10 @@ function showExercise(){
     grid.innerHTML=currentEx.options.map(function(o,i){return '<button class="opt-btn" onclick="selectAnswer('+i+',this)">'+o+'</button>';}).join('');
   }
   document.getElementById('feedbackArea').innerHTML='';
-  document.getElementById('btnNext').style.display='none';
-  document.getElementById('btnChangeTopic').style.display='none';
+  const next=document.getElementById('btnNext'),leave=document.getElementById('btnChangeTopic');
+  next.style.display='none';next.textContent='Següent exercici →';
+  leave.style.display=session?'block':'none';
+  leave.textContent=session?'Veure el resum':'← Canviar de tema';
   showScreen('screenExercise');
 }
 function stIntegratedOpenHint(ex){
@@ -2776,9 +2847,38 @@ function stIntegratedOpenHint(ex){
 function checkIntegratedOpen(){
   if(state.answered||state.mode!=='open')return;
   var inp=document.getElementById('openInput'),val=inp.value.trim();if(!val)return;
-  var ok=!!(currentEx&&currentEx.answer&&MIValidation.grade({...currentEx,correct:currentEx.answer.val},val,()=>currentEx.answer.check(val)));
+  const session=activeStochasticMastery();
+  var ok=session?currentEx.masteryOpenCheck(val):
+    !!(currentEx&&currentEx.answer&&MIValidation.grade({...currentEx,correct:currentEx.answer.val},val,()=>currentEx.answer.check(val)));
   inp.disabled=true;inp.className='open-input '+(ok?'ok':'ko');
-  processIntegratedOpenAnswer(ok,val);
+  if(session)processStochasticMasteryAnswer(ok,val);
+  else processIntegratedOpenAnswer(ok,val);
+}
+function processStochasticMasteryAnswer(ok,studentAnswer){
+  const session=activeStochasticMastery(),q=currentEx;
+  window.MIAnalytics?.answer(ok);state.answered=true;
+  session.answer(ok);
+  const finished=session.summary().finished;
+  const fb=document.getElementById('feedbackArea');
+  if(ok){
+    if(finished)markTopicDone();
+    fb.innerHTML='<div class="feedback-box ok"><h4>✅ Correcte!</h4>'+
+      (finished?'Has completat tots els casos.':'Molt bé, segueix així.')+'</div>';
+  }else{
+    registerError({...q,type:q.coverageCase},studentAnswer,'practice');
+    fb.innerHTML='<div class="feedback-box ko"><h4>❌ No és correcte</h4>Resposta correcta: <b>'+q.correct+'</b><br>'+
+      miReviewHtml(q)+'<button class="sol-btn" onclick="toggleSolution(this)">Veure solució pas a pas</button>'+
+      '<div class="solution-box" id="solBox">'+q.solution.map((step,i)=>'<div class="step"><b>Pas '+(i+1)+':</b> <span class="highlight">'+step+'</span></div>').join('')+'</div>'+
+      miTheoryLinkHtml(q.topicId,undefined,q.theoryAnchor)+'</div>';
+  }
+  updateStreakBar();
+  const next=document.getElementById('btnNext');
+  next.style.display='block';
+  if(finished){
+    next.textContent='Veure el resum →';
+    document.getElementById('btnChangeTopic').style.display='none';
+  }
+  setTimeout(()=>{if(next.style.display!=='none')next.focus();},40);
 }
 function processIntegratedOpenAnswer(ok,studentAnswer){
   window.MIAnalytics?.answer(ok);state.answered=true;
@@ -2802,12 +2902,14 @@ function selectAnswer(idx,btn){
   if(state.answered)return;
   state.answered=true;
   var ans=currentEx.options[idx];
-  var isCorrect=ans===currentEx.correct;window.MIAnalytics?.answer(isCorrect);
+  var isCorrect=ans===currentEx.correct;
   document.querySelectorAll('.opt-btn').forEach(b=>{
     b.disabled=true;
     if(b.textContent.trim()===String(currentEx.correct).trim())b.classList.add('correct');
   });
   if(!isCorrect)btn.classList.add('wrong');
+  if(activeStochasticMastery()){processStochasticMasteryAnswer(isCorrect,ans);return;}
+  window.MIAnalytics?.answer(isCorrect);
   var fb=document.getElementById('feedbackArea');
   if(isCorrect){
     state.correctStreak++;updateStreakBar();
@@ -2835,6 +2937,7 @@ function toggleSolution(btn){
 function markTopicDone(){window.MIAnalytics?.complete();const id=TOPICS[state.currentTopic].id;if(!state.done.includes(id))state.done.push(id);saveState();}
 
 function nextExercise(){
+  if(activeStochasticMastery()){if(state.answered)showExercise();return;}
   if(state.correctStreak>=NEEDED[state.level]&&state.done.indexOf(TOPICS[state.currentTopic].id)>=0){
     showCongrats();return;
   }
@@ -2853,7 +2956,11 @@ function showCongrats(){
   document.getElementById('btnNext').style.display='none';
 }
 
-function goBack(){showHome();}
+function goBack(){
+  const active=document.querySelector('.screen.active');
+  if(active?.id==='screenExercise'&&activeStochasticMastery()&&!active.classList.contains('mi-stochastic-summary')){showStochasticMasterySummary();return;}
+  showHome();
+}
 
 function startExam(){
   state.examQs=[];state.examLog=[];
@@ -3051,7 +3158,7 @@ document.getElementById('navTitle').addEventListener('click',function(){
 
 // Restore saved results before choosing the requested topic.
 miTaskDifficulty.bindBanks({algebraOpen:typeof ALG_OPEN_PATTERNS!=='undefined'?ALG_OPEN_PATTERNS:null,numericProblems:typeof AMP_CATS!=='undefined'?AMP_CATS:null,measureProblems:typeof MEASURE_PROBLEM_PATTERNS!=='undefined'?MEASURE_PROBLEM_PATTERNS:null,spatialOpen:typeof SP_OPEN_PATTERNS!=='undefined'?SP_OPEN_PATTERNS:null,stochasticOpen:typeof ST_OPEN_PATTERNS!=='undefined'?ST_OPEN_PATTERNS:null});
-miTaskDifficulty.bindDisplay({showName:'showExercise',current:()=>typeof curEx!=='undefined'?curEx:currentEx,state:()=>typeof ST!=='undefined'?ST:state});
+miTaskDifficulty.bindDisplay({showName:'showExercise',useAssignedDifficulty:q=>!!q.coverageCase,current:()=>typeof curEx!=='undefined'?curEx:currentEx,state:()=>typeof ST!=='undefined'?ST:state});
 (async function initPage(){
   await loadState();
   const params=new URLSearchParams(window.location.search);
@@ -3082,7 +3189,6 @@ function miLoadExamSelection(){
 }
 function miSaveExamSelection(){try{localStorage.setItem(MI_EXAM_STORAGE,JSON.stringify(miExamSelectedTopics));}catch(e){}}
 function miGetSelectedExamIds(){return miExamSelectedTopics.slice();}
-function miEsc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function miOpenExamConfig(){
   miLoadExamSelection();miRenderExamConfig();
   var ov=document.getElementById('miExamOverlay');if(ov){ov.classList.add('open');ov.setAttribute('aria-hidden','false');}
