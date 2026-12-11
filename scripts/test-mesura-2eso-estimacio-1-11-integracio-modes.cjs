@@ -23,7 +23,7 @@ const api={
  updateUnitPad(){},registerError(){},miReviewHtml(){return ''},miTheoryLinkHtml(){return ''},markTopicDone(){},
  processAnswer(ok,answer){correctEvents.push({ok,answer})},
  processExamAnswer(ok,answer){examEvents.push({ok,answer})},
- getExerciseForMode(){return nextEx}
+ activeMesuraMastery(){return null},mesuraMasteryBar(){},getExerciseForMode(){return nextEx}
 };
 const ctx=vm.createContext(api);
 vm.runInContext(html.slice(beg,end),ctx,{timeout:10000});
