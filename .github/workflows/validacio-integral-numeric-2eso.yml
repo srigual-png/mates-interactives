@@ -46,6 +46,8 @@ on:
       - 'scripts/comprova-domini-potencies-2eso.cjs'
       - 'scripts/comprova-domini-aproximacions-2eso.cjs'
       - 'scripts/comprova-domini-proporcionalitat-2eso.cjs'
+      - 'scripts/comprova-domini-recomptes-2eso.cjs'
+      - 'assets/js/numeric-recomptes-domini-2eso.js'
       - 'assets/js/numeric-proporcionalitat-domini-2eso.js'
       - 'assets/js/numeric-aproximacions-domini-2eso.js'
       - 'assets/js/numeric-potencies-domini-2eso.js'
@@ -147,6 +149,7 @@ jobs:
           node scripts/comprova-domini-proporcionalitat-2eso.cjs --browser
           node scripts/comprova-numeric-percentatges-2eso.cjs
           node scripts/comprova-numeric-recomptes-2eso.cjs
+          node scripts/comprova-domini-recomptes-2eso.cjs --browser
 
       - name: Verificar fitxes Word i PDF
         run: node scripts/fitxes/test-2eso.cjs
