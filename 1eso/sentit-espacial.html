@@ -3,6 +3,8 @@
 <html lang="ca">
 <head>
 <script src="../assets/js/espacial-1eso-families.js"></script>
+<script src="../assets/js/practica-domini-mi.js"></script>
+<script src="../assets/js/practica-elements-1eso.js"></script>
 <script src="../assets/js/dificultat-mi.js"></script>
 <link rel="stylesheet" href="../assets/css/dificultat-mi.css">
 <script src="../assets/js/validacio-respostes.js"></script>
@@ -154,6 +156,12 @@
 .coord-ex-box{background:#fff0eb;border-radius:10px;padding:10px 14px;margin-top:10px;font-size:0.86rem;min-height:36px;}
 
   .streak-bar{display:flex;gap:4px;margin-bottom:12px;flex-wrap:wrap;}
+  #screenExercise.mi-elements-mastery :is(#streakLabel,#miTaskContext),#screenIntro.mi-elements-mastery .mi-difficulty-control{display:none}
+  #screenExercise.mi-elements-mastery #streakBar{display:block;height:8px;border-radius:8px;background:var(--border);overflow:hidden}
+  .mi-mastery-fill{height:100%;background:var(--success);transition:width .2s ease}
+  #screenExercise.mi-elements-summary :is(.ex-header,#exQuestion,#guideSteps,#optionsGrid,#openWrap){display:none}
+  .ex-question svg.mi-elements-diagram{width:100%;max-width:320px;height:auto;color:#204e85;margin:0 auto 12px}
+  @media (prefers-reduced-motion: reduce){.mi-mastery-fill{transition:none}}
   .streak-dot{width:14px;height:14px;border-radius:50%;background:var(--border);transition:background 0.3s;}
   .streak-dot.ok{background:var(--success);}
   .streak-label{font-size:0.75rem;color:var(--muted);margin-bottom:4px;}
@@ -423,7 +431,7 @@ button:focus-visible,a:focus-visible,[onclick]:focus-visible{
 <button class="mode-btn active" id="btnModeA" onclick="selectMode('multi')">🔘 Opció múltiple</button>
 <button class="mode-btn" id="btnModeB" onclick="selectMode('open')">✍️ Resposta oberta</button>
 </div>
-<button class="btn-primary" onclick="startPractice()">Comença a practicar →</button>
+<button class="btn-primary" id="startSpatialPractice" onclick="startPractice()">Comença a practicar →</button>
 <button type="button" id="miTopicExamLaunch" class="theory-page-link mi-topic-exam-launch" onclick="miTopicExam.showOffers(this.dataset.topic)" hidden>📝 Examen del tema</button>
 </div>
 <div class="screen" id="screenExercise">
@@ -2516,6 +2524,7 @@ function registerError(ex,studentAnswer,source='practice'){
     type:(ex.type!==undefined?ex.type:null),
 
     difficultyVariant:ex.difficultyVariant,
+    ...(ex.coverageTask?{familyId:ex.familyId}:{}),
     question:ex.question||'',
     correct:ex.correct,
     answer:studentAnswer,
@@ -2560,6 +2569,15 @@ function registerError(ex,studentAnswer,source='practice'){
 
 // ── STREAK BAR ─────────────────────────────────────────────────────────
 function renderStreakBar(){
+  const bar=document.getElementById('streakBar'),session=activeElementsMastery();
+  document.getElementById('screenExercise').classList.toggle('mi-elements-mastery',!!session);
+  if(session){
+    const {solved,total}=session.summary();
+    bar.innerHTML='<div class="mi-mastery-fill" style="width:'+100*solved/total+'%"></div>';
+    for(const [name,value] of Object.entries({role:'progressbar','aria-label':'Progrés del tema','aria-valuemin':0,'aria-valuemax':total,'aria-valuenow':solved}))bar.setAttribute(name,value);
+    return;
+  }
+  for(const name of ['role','aria-label','aria-valuemin','aria-valuemax','aria-valuenow'])bar.removeAttribute(name);
   const needed=state.level===1?NEEDED_LVL1:NEEDED_LVL2;
 
   document.getElementById('streakLabel').textContent=
@@ -2872,6 +2890,10 @@ function selectTopic(i){
   const examLaunch=document.getElementById('miTopicExamLaunch');
   examLaunch.hidden=!(t.course==='1r' && t.exam1r===true);
   examLaunch.dataset.topic=t.id;
+  const summary=t.id==='elements'?getElementsMastery().summary():null;
+  document.getElementById('screenIntro').classList.toggle('mi-elements-mastery',!!summary);
+  document.getElementById('startSpatialPractice').textContent=summary?.finished?'Veure el resum →':
+    summary&&(summary.solved||summary.errors)?'Continua practicant →':'Comença a practicar →';
   showScreen('screenIntro');
 }
 
@@ -3014,7 +3036,32 @@ function generateVariedPracticeExercise(t){
   return ex;
 }
 
-function startPractice(){window.MIAnalytics?.start();
+let elementsMastery=null;
+function getElementsMastery(restart=false){
+  if(restart)elementsMastery=MIElementsMastery.restart();
+  return elementsMastery??=MIElementsMastery.create();
+}
+function activeElementsMastery(){return TOPICS[state.currentTopic]?.id==='elements'?elementsMastery:null;}
+function showElementsSummary(){
+  const session=activeElementsMastery();
+  const {solved,total,tasks,mastered,errors,finished}=session.summary();
+  const screen=document.getElementById('screenExercise');
+  screen.classList.add('mi-elements-summary');
+  renderStreakBar();showScreen('screenExercise');
+  const action=finished?'<button class="btn-secondary" onclick="startPractice(true)">Torna a practicar</button>':
+    '<button class="btn-primary" onclick="showExercise()">Continua practicant</button>';
+  document.getElementById('feedbackArea').innerHTML='<div class="congrats"><h2 tabindex="-1">'+
+    (finished?'Has completat el tema':'Resum de la pràctica')+'</h2><p>'+mastered+' de '+tasks+
+    ' tasques superades</p><p>'+solved+' de '+total+' encerts · '+errors+(errors===1?' error':' errors')+'</p>'+
+    action+'<button class="btn-secondary" onclick="showHome()">'+(finished?'Torna al menú':'Surt de la pràctica')+'</button></div>';
+  for(const id of ['btnNext','btnChangeTopic'])document.getElementById(id).style.display='none';
+  document.querySelector('#feedbackArea h2').focus();
+}
+function startPractice(restart=false){
+  if(TOPICS[state.currentTopic]?.id==='elements'&&getElementsMastery(restart).summary().finished){
+    showElementsSummary();return;
+  }
+  window.MIAnalytics?.start();
   state.exCount=0;
   resetPracticeVariety(TOPICS[state.currentTopic].id);
   resetIntegratedOpenVariety();
@@ -3028,12 +3075,15 @@ function startPractice(){window.MIAnalytics?.start();
 // ── EXERCICIS ──────────────────────────────────────────────────────────
 
 function showExercise(){
+  const mastery=activeElementsMastery();
+  if(mastery?.summary().finished){showElementsSummary();return;}
+  document.getElementById('screenExercise').classList.remove('mi-elements-summary');
   selectMode(state.mode);
   state.answered=false;window.MIAnalytics?.shown();
 
   const t=TOPICS[state.currentTopic];
 
-  currentEx=state.mode==='open'?generateIntegratedOpenExercise(t.id):generateVariedPracticeExercise(t);
+  currentEx=mastery?mastery.exercise():state.mode==='open'?generateIntegratedOpenExercise(t.id):generateVariedPracticeExercise(t);
 
   if(!currentEx || (state.mode!=='open' && (!Array.isArray(currentEx.options)||!currentEx.options.includes(currentEx.correct)))){
     console.error('Exercici invàlid:',currentEx);
@@ -3043,7 +3093,7 @@ function showExercise(){
   state.exCount++;
 
   document.getElementById('exNum').textContent=
-    `Exercici ${state.exCount} · ${t.name}`;
+    mastery?t.name:`Exercici ${state.exCount} · ${t.name}`;
 
   let qHTML='';
 
@@ -3077,7 +3127,7 @@ function showExercise(){
     document.getElementById('optionsGrid').innerHTML='';
     document.getElementById('openWrap').style.display='block';
     const inp=document.getElementById('openInput');inp.value='';inp.disabled=false;inp.className='open-input';
-    document.getElementById('openHint').textContent=openHintSpatial(currentEx);
+    document.getElementById('openHint').textContent=currentEx.coverageHint||openHintSpatial(currentEx);
     setTimeout(()=>inp.focus(),60);
   }else{
     document.getElementById('openWrap').style.display='none';
@@ -3094,9 +3144,10 @@ function showExercise(){
 
   document.getElementById('feedbackArea').innerHTML='';
 
-  document.getElementById('btnNext').style.display='none';
-
-  document.getElementById('btnChangeTopic').style.display='none';
+  const next=document.getElementById('btnNext'),leave=document.getElementById('btnChangeTopic');
+  next.textContent='Següent exercici →';next.style.display='none';
+  leave.textContent=mastery?'Veure el resum':'← Canviar de tema';leave.style.display='none';
+  leave.onclick=mastery?showElementsSummary:showHome;
 
   renderStreakBar();
 
@@ -3123,7 +3174,8 @@ function checkOpen(){
   const inp=document.getElementById('openInput');
   const ans=inp.value.trim();
   if(!ans)return;
-  const isCorrect=!!(currentEx.answer&&typeof currentEx.answer.check==='function'&&MIValidation.grade({...currentEx,correct:currentEx.answer.val},ans,()=>currentEx.answer.check(ans)));
+  const isCorrect=currentEx.masteryOpenCheck?currentEx.masteryOpenCheck(ans):
+    !!(currentEx.answer&&typeof currentEx.answer.check==='function'&&MIValidation.grade({...currentEx,correct:currentEx.answer.val},ans,()=>currentEx.answer.check(ans)));
   inp.disabled=true;inp.className='open-input '+(isCorrect?'ok':'ko');
   processPracticeAnswer(isCorrect,ans);
 }
@@ -3131,6 +3183,13 @@ function checkOpen(){
 function processPracticeAnswer(isCorrect,studentAnswer){
   if(state.answered)return;
   window.MIAnalytics?.answer(isCorrect);state.answered=true;
+  const mastery=activeElementsMastery();
+  if(mastery){
+    mastery.answer(isCorrect);
+    if(mastery.summary().finished)markTopicDone();
+    // L'entrada oberta es mostra també als errors desats: ha de quedar com a text.
+    studentAnswer=String(studentAnswer??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  }
   if(!isCorrect)registerError(currentEx,studentAnswer,state.mode==='open'?'open':'practice');
 
   const fb=document.getElementById('feedbackArea');
@@ -3138,12 +3197,13 @@ function processPracticeAnswer(isCorrect,studentAnswer){
 
   if(isCorrect){
     state.correctStreak++;
-    const msg=state.correctStreak>=needed?'🏆 Has completat el tema! Molt bé!':'✅ Correcte!';
+    const completed=mastery?mastery.summary().finished:state.correctStreak>=needed;
+    const msg=completed?'🏆 Has completat el tema! Molt bé!':'✅ Correcte!';
     const solutionOpen=state.mode==='open'&&Array.isArray(currentEx.solution)&&currentEx.solution.length
       ?'<div class="solution-box show" style="margin-top:10px">'+currentEx.solution.map((x,i)=>'<div class="step"><b>Pas '+(i+1)+':</b> <span class="highlight">'+x+'</span></div>').join('')+'</div>'
       :'';
-    fb.innerHTML='<div class="feedback-box ok"><h4>'+msg+'</h4>'+(state.correctStreak>=needed?'Clica "Següent" per veure el resum.':'Segueix així.')+solutionOpen+'</div>';
-    if(state.correctStreak>=needed)markTopicDone();
+    fb.innerHTML='<div class="feedback-box ok"><h4>'+msg+'</h4>'+ (completed?(mastery?'Clica «Veure el resum».':'Clica «Següent» per veure el resum.'):'Segueix així.')+solutionOpen+'</div>';
+    if(!mastery&&completed)markTopicDone();
   }else{
     state.correctStreak=0;
     const solution=Array.isArray(currentEx.solution)?currentEx.solution:[];
@@ -3153,7 +3213,10 @@ function processPracticeAnswer(isCorrect,studentAnswer){
   renderStreakBar();
   const next=document.getElementById('btnNext');
   next.style.display='block';
-  if(state.exCount>=3)document.getElementById('btnChangeTopic').style.display='block';
+  if(mastery){
+    next.textContent=mastery.summary().finished?'Veure el resum →':'Següent exercici →';
+    document.getElementById('btnChangeTopic').style.display=mastery.summary().finished?'none':'block';
+  }else if(state.exCount>=3)document.getElementById('btnChangeTopic').style.display='block';
   setTimeout(()=>next.focus(),30);
 }
 
@@ -3185,6 +3248,7 @@ function markTopicDone(){window.MIAnalytics?.complete();const id=TOPICS[state.cu
 
 
 function nextExercise(){
+  if(activeElementsMastery()){if(state.answered)showExercise();return;}
 
   const needed=
     state.level===1
@@ -3254,6 +3318,9 @@ function showCongrats(){
 
 function goBack(){
   const active=document.querySelector('.screen.active');
+  if(active?.id==='screenExercise'&&activeElementsMastery()&&!active.classList.contains('mi-elements-summary')){
+    showElementsSummary();return;
+  }
   if(active && (active.id==='screenOpenProblem'||active.id==='screenOpenResult')){startSpatialProblems();return;}
   if(active && active.id==='screenOpenHome'){spExitOpen();return;}
   showHome();
