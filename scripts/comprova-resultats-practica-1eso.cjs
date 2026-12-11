@@ -182,6 +182,17 @@ async function main() {
       }
       check(mcdSession.summary().finished&&state.done.includes('mcmmcd'),'Compleció de MCD i mcm');
 
+      selTopic(TOPICS.findIndex(t=>t.id==='enters'));
+      selLv(1);selMode('multi');startP();
+      const integersSession=activeNumericMastery();
+      check(integersSession.summary().total===45,'Inventari de Nombres enters');
+      for(let i=0;i<45;i++){
+        const expected=i<24?1:i<42?2:3;
+        check(currentEx.coverageLevel===expected,'Progressió de Nombres enters');
+        processPracticeAnswer(true,currentEx.correct);nextEx();
+      }
+      check(integersSession.summary().finished&&state.done.includes('enters'),'Compleció de Nombres enters');
+
       // Cas determinista: una resposta oberta real entra pel camp i pel corrector de la interfície.
       const openSession=startNaturalMastery(true);
       check(element('openWrap').style.display==='block','Camp de resposta oberta visible');
@@ -189,7 +200,7 @@ async function main() {
       checkOpen();
       check(state.answered&&element('openInput').classList.contains('ok'),'Resposta oberta correcta via interfície');
       check(openSession.summary().solved===1&&openSession.summary().errors===0,'Registre de resposta oberta correcta');
-      return {legacyTopics:topics.length,modalities:topics.length*2,masteryTopics:7,openAnswerUi:true};
+      return {legacyTopics:topics.length,modalities:topics.length*2,masteryTopics:8,openAnswerUi:true};
     });
     if(process.env.MI_RESULT_SCREENSHOTS){
       await page.screenshot({fullPage:true,path:resolve(process.env.MI_RESULT_SCREENSHOTS,'resultat-10-de-12.png')});
