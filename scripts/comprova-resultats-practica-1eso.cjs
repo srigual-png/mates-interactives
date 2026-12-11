@@ -153,8 +153,16 @@ async function main() {
       const card=[...document.querySelectorAll('.tc')].find(el=>el.querySelector('h3')?.textContent.includes('Nombres naturals'));
       check(card.querySelector('.tbadge').textContent.includes('Fet')&&
         card.querySelector('.errtag').textContent===state.errors.naturals.length+' errors','Distintiu i errors a la portada');
-      run('jerarquia',1,[true,true,false,false,...repeat(8,true)],true,8);
-      result(10,2,'83,3','Objectiu completat: 10 encerts acumulats.');
+      selTopic(TOPICS.findIndex(t=>t.id==='jerarquia'));
+      selLv(1);selMode('multi');startP();
+      const hierarchySession=activeNumericMastery();
+      check(hierarchySession.summary().total===33&&hierarchySession.summary().solved===0,'Inventari de Jerarquia');
+      for(let i=0;i<33;i++){
+        const expected=i<9?1:i<24?2:3;
+        check(currentEx.coverageLevel===expected,'Progressió de Jerarquia');
+        processPracticeAnswer(true,currentEx.correct);nextEx();
+      }
+      check(hierarchySession.summary().finished&&state.done.includes('jerarquia'),'Compleció de Jerarquia');
 
       // Cas determinista: una resposta oberta real entra pel camp i pel corrector de la interfície.
       const openSession=startNaturalMastery(true);
@@ -163,7 +171,7 @@ async function main() {
       checkOpen();
       check(state.answered&&element('openInput').classList.contains('ok'),'Resposta oberta correcta via interfície');
       check(openSession.summary().solved===1&&openSession.summary().errors===0,'Registre de resposta oberta correcta');
-      return {legacyTopics:topics.length,modalities:topics.length*2,masteryTopics:4,openAnswerUi:true};
+      return {legacyTopics:topics.length,modalities:topics.length*2,masteryTopics:5,openAnswerUi:true};
     });
     if(process.env.MI_RESULT_SCREENSHOTS){
       await page.screenshot({fullPage:true,path:resolve(process.env.MI_RESULT_SCREENSHOTS,'resultat-10-de-12.png')});
