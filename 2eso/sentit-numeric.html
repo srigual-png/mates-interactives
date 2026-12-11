@@ -8,6 +8,7 @@
 <script src="../assets/js/practica-domini-mi.js"></script>
 <script src="../assets/js/numeric-racionals-domini-2eso.js"></script>
 <script src="../assets/js/numeric-fraccions-sentit-domini-2eso.js"></script>
+<script src="../assets/js/numeric-operacions-racionals-domini-2eso.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sentit Numèric | Matemàtiques 2n d'ESO</title>
@@ -2988,7 +2989,7 @@ function selectTopic(i){
 
   state.currentTopic=i;
   const t=TOPICS[i],th=TEORIA[t.theoryKey];
-  document.getElementById('screenIntro').classList.toggle('mi-percent-coverage',t.id==='percentatges'||Boolean(numericMasteryBank(t.id)));
+  document.getElementById('screenIntro').classList.toggle('mi-percent-coverage',t.id==='percentatges'||(t.id!=='operacionsRacionals'&&Boolean(numericMasteryBank(t.id))));
   setNavContext(t.name,true,true);
   const extTag=t.course==='amp2n'?'<span class="extension-chip">Ampliació 2n</span>':t.course==='3r'?'<span class="extension-chip">Prepara 3r</span>':'';
   let theory='<div class="theory-box"><h3>'+th.title+' '+extTag+'</h3><div>'+th.text+'</div>'+th.formulas.map(x=>'<div class="formula">'+x+'</div>').join('')+(th.history?'<div class="history-box">'+th.history+'</div>':'')+'</div>';
@@ -3026,10 +3027,11 @@ function selectLevel(l){state.level=l;document.getElementById('btnLvl1').classLi
 function selectMode(m){state.mode=m;document.getElementById('btnModeA').classList.toggle('active',m==='multi');document.getElementById('btnModeB').classList.toggle('active',m==='open')}
 let percentCoverage=null;
 function activePercentCoverage(){return TOPICS[state.currentTopic]?.id==='percentatges'?percentCoverage:null;}
-const numericMasteryBanks2ESO={racionals:window.MINumericMasteryRacionals2ESO,fraccionsSentit:window.MINumericMasteryFraccionsSentit2ESO};
+const numericMasteryBanks2ESO={racionals:window.MINumericMasteryRacionals2ESO,fraccionsSentit:window.MINumericMasteryFraccionsSentit2ESO,operacionsRacionals:window.MINumericMasteryOperacionsRacionals2ESO};
 const numericMasterySessions2ESO=new Map();
 function numericMasteryBank(id){
   if(id==='racionals'&&document.getElementById('rationalTaskDifficulty').value!=='0')return null;
+  if(id==='operacionsRacionals'&&Number(window.MIDifficultyModes?.getPracticeLevel?.()||0)>0)return null;
   return Object.hasOwn(numericMasteryBanks2ESO,id)?numericMasteryBanks2ESO[id]:null;
 }
 function numericMasterySession(id,restart=false){

@@ -42,6 +42,8 @@ on:
       - 'scripts/comprova-dificultats-racionals-2eso.cjs'
       - 'scripts/comprova-domini-racionals-2eso.cjs'
       - 'scripts/comprova-domini-fraccions-sentit-2eso.cjs'
+      - 'scripts/comprova-domini-operacions-racionals-2eso.cjs'
+      - 'assets/js/numeric-operacions-racionals-domini-2eso.js'
       - 'assets/js/numeric-fraccions-sentit-domini-2eso.js'
       - 'scripts/comprova-cobertura-percentatges-2eso.cjs'
       - 'assets/js/numeric-racionals-domini-2eso.js'
@@ -149,6 +151,7 @@ jobs:
           node scripts/comprova-cobertura-percentatges-2eso.cjs
           node scripts/comprova-fraccions-sentit-2eso.cjs
           node scripts/comprova-operacions-racionals-2eso.cjs
+          node scripts/comprova-domini-operacions-racionals-2eso.cjs --browser
           node scripts/comprova-numeric-potencies-families-2eso.cjs
           node scripts/comprova-numeric-potencies-2eso.cjs
           node scripts/comprova-numeric-lot2-regressions-2eso.cjs
