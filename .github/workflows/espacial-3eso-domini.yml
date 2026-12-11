@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        tema: [translacions, girs, simetriaAxial, simetriaCentral]
+        tema: [translacions, girs, simetriaAxial, simetriaCentral, mosaics]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
