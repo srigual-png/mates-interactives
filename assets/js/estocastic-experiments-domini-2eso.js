@@ -1,4 +1,4 @@
-/* Problemes amb experiments de 2n: nuclis didàctics provisionals, amb la classificació revisada. */
+/* Experiments compostos de 2n: nuclis didàctics provisionals, amb la classificació revisada. */
 (function(root){
   'use strict';
   const key='mi.2eso.estocastic.experiments.domini.v1',r=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
@@ -43,7 +43,7 @@
       'Escriu una fracció exacta, un decimal exacte o un percentatge exacte.',anchor);
   }
   function options(id,level,anchor,rows){
-    tasks.push(task(id,level,rows.map(([id,t,q,opts,i,g])=>[id,()=>choice(t,q,opts,i,g,g,{id},anchor)])));
+    tasks.push(task(id,level,rows.map(([id,t,q,opts,i,g])=>[id,()=>choice(t,typeof q==='function'?q():q,opts,i,g,g,{id},anchor)])));
   }
   function probs(id,level,anchor,rows){
     tasks.push(task(id,level,rows.map(([id,t,make])=>[id,()=>{
@@ -62,7 +62,7 @@
   options('representar-etapes',1,'arbre',[
     ['reconeixer-experiment-compost',1,'Quin experiment és compost?',['Llançar una moneda i després un dau','Llançar una sola moneda','Extreure una única fitxa i anotar només el color','Fer una sola tirada de ruleta'],0,'Amb moneda i dau encadenes dues etapes i registres tots dos resultats.'],
     ['enumerar-dues-monedes',3,'Llançaments ordenats de dues monedes, C = cara i X = creu. Quin és l’espai mostral?',['{CC, CX, XX}','{CC, CX, XC, XX}','{C, X}','{CC, XX}'],1,'L’ordre distingeix CX de XC.'],
-    ['distingir-resultat-dun-cami',4,'Quin resultat representa el camí assenyalat?'+tree(3,[1,1]),['C i 2','X i 1','X i 2','C i 3'],2,'Llegeix primer la branca inicial i després la branca marcada del segon pas.']
+    ['distingir-resultat-dun-cami',4,()=> 'Quin resultat representa el camí assenyalat?'+tree(3,[1,1]),['C i 2','X i 1','X i 2','C i 3'],2,'Llegeix primer la branca inicial i després la branca marcada del segon pas.']
   ]);
   const sums=(s,total)=>Array.from({length:s},(_,i)=>i+1).flatMap(x=>
       Array.from({length:s},(_,i)=>[x,i+1])).filter(([x,y])=>x+y===total).length;
