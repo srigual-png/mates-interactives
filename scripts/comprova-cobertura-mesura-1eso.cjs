@@ -32,27 +32,31 @@ const url=pathToFileURL(path.resolve(__dirname,'../1eso/sentit-mesura.html')).hr
         }
         for(const mode of ['multi','open'])for(const support of [1,2]){
           selectTopic(idx);selectLevel(support);selectMode(mode);
+          localStorage.removeItem('mi.1eso.mesura.domini.v1.'+t.id);
+          mesuraSessions.delete(t.id);
           ST.done=ST.done.filter(x=>x!==t.id);startPractice();
-          const solved=new Set();
+          const solved=new Map(inventory.map(x=>[x.id,new Set()]));
           const first=curEx.coverageTask;
-          let lastLevel=0,lastQuestion=null,retried=false;
+          let lastLevel=0,lastQuestion=null,retried=false,credits=0;
           const bar=document.getElementById('streakBar');
-          check(bar.getAttribute('aria-valuemax')===String(inventory.length),t.id+' total dinàmic');
-          for(let n=0;n<inventory.length+1;n++){
+          check(bar.getAttribute('aria-valuemax')===String(inventory.length*3),t.id+' total dinàmic');
+          for(let n=0;n<inventory.length*3+1;n++){
             const q=curEx,level=q.coverageLevel;
-            const pendingLevel=Math.min(...inventory.filter(x=>!solved.has(x.id)).map(x=>x.level));
+            const key=MIMesuraCoverage1ESO.variantKey(q);
+            const pendingLevel=Math.min(...inventory.filter(x=>solved.get(x.id).size<3).map(x=>x.level));
             const fail=n===0;
             check(level===pendingLevel&&level>=lastLevel,t.id+' canvi de nivell prematur');
             check(miTaskDifficulty.getDifficulty(t,q)===level,t.id+' nivell assignat erroni '+q.type);
-            check(!solved.has(q.coverageTask),t.id+' tasca resolta repetida');
+            check(solved.get(q.coverageTask).size<3,t.id+' tasca superada repetida');
+            check(!solved.get(q.coverageTask).has(key),t.id+' variant ja acreditada repetida');
             check(q.options.filter(x=>x===q.correct).length===1,t.id+' opció correcta no única');
             if(n===1&&inventory.filter(x=>x.level===level).length>1)check(q.coverageTask!==first,t.id+' no alterna després d’un error');
-            if(n>0&&q.coverageTask===first){
-              check(q.question!==lastQuestion,t.id+' reintenta amb el mateix enunciat');
+            if(n>0&&q.coverageTask===first&&!retried){
+              check(key!==lastQuestion,t.id+' primer reintent amb el mateix enunciat');
               retried=true;
             }
-            if(fail)lastQuestion=q.question;
-            check(bar.getAttribute('aria-valuenow')===String(solved.size),t.id+' barra abans de respondre');
+            if(fail)lastQuestion=key;
+            check(bar.getAttribute('aria-valuenow')===String(credits),t.id+' barra abans de respondre');
             if(mode==='open'&&!q.coverageOptions){
               check(document.getElementById('openWrap').style.display==='block',t.id+' camp obert');
               document.getElementById('openInput').value=fail?'incorrecte':q.correct;
@@ -62,9 +66,9 @@ const url=pathToFileURL(path.resolve(__dirname,'../1eso/sentit-mesura.html')).hr
               document.querySelectorAll('#optionsGrid .opt-btn')[i].click();
             }
             check(document.querySelector('#feedbackArea .'+(fail?'ko':'ok')),t.id+' corrector '+q.type+' resposta '+q.correct);
-            if(!fail)solved.add(q.coverageTask);
-            check(bar.getAttribute('aria-valuenow')===String(solved.size),t.id+' barra després de respondre');
-            if(solved.size<inventory.length)check(!ST.done.includes(t.id),t.id+' ha marcat complet abans d’hora');
+            if(!fail){solved.get(q.coverageTask).add(key);credits++;}
+            check(bar.getAttribute('aria-valuenow')===String(credits),t.id+' barra després de respondre');
+            if(credits<inventory.length*3)check(!ST.done.includes(t.id),t.id+' ha marcat complet abans d’hora');
             if(n===1){
               document.getElementById('btnChangeTopic').click();
               check(document.querySelector('#feedbackArea h2')?.textContent==='Resum de la pràctica',t.id+' resum parcial');
@@ -72,8 +76,10 @@ const url=pathToFileURL(path.resolve(__dirname,'../1eso/sentit-mesura.html')).hr
             }else nextExercise();
             lastLevel=level;
           }
-          check(retried&&solved.size===inventory.length&&ST.done.includes(t.id),t.id+' cobertura completa');
+          check(retried&&credits===inventory.length*3&&ST.done.includes(t.id),t.id+' cobertura completa');
+          check([...solved.values()].every(s=>s.size===3),t.id+' tres variants diferents de cada tasca');
           check(document.querySelector('#feedbackArea h2')?.textContent==='Has completat el tema',t.id+' resum final');
+          check(document.querySelector('#feedbackArea').textContent.includes(credits+' de '+credits+' encerts · 1 error'),t.id+' resum coherent');
         }
         rows.push([t.id,inventory.length,[1,2,3].map(l=>inventory.filter(t=>t.level===l).length)]);
       }
@@ -82,6 +88,26 @@ const url=pathToFileURL(path.resolve(__dirname,'../1eso/sentit-mesura.html')).hr
       check(!mesuraCoverage&&!document.querySelector('#streakBar[role="progressbar"]'),'l’ampliació queda intacta');
       return rows;
     },records);
+    await page.goto(url);
+    const persisted=await page.evaluate(()=>{
+      const i=TOPICS.findIndex(t=>t.id==='estimacio'),j=TOPICS.findIndex(t=>t.id==='arees');
+      selectTopic(i);startPractice();
+      const completed=document.querySelector('#feedbackArea h2').textContent;
+      startPractice(true);
+      const start=mesuraCoverage.summary().solved;
+      processPracticeAnswer(true,curEx.correct);
+      selectTopic(j);startPractice();
+      const areas=mesuraCoverage.summary().solved;
+      return {completed,start,areas};
+    });
+    assert.deepEqual(persisted,{completed:'Has completat el tema',start:0,areas:48});
+    await page.reload();
+    assert.deepEqual(await page.evaluate(()=>{
+      selectTopic(TOPICS.findIndex(t=>t.id==='estimacio'));
+      const label=document.getElementById('startMesuraPractice').textContent;
+      selectMode('open');startPractice();
+      return {label,solved:mesuraCoverage.summary().solved,level:curEx.coverageLevel};
+    }),{label:'Continua practicant →',solved:1,level:1});
     await page.goto(url+'?examen=tema&tema=arees&nivell=1');
     const exam=await page.evaluate(()=>{const s=miTopicExam.getSession();return {size:s?.questions.length,level:s?.level,pilot:s?.questions.some(q=>q.coverageTask)}});
     assert.deepEqual(exam,{size:12,level:1,pilot:false});
@@ -91,6 +117,6 @@ const url=pathToFileURL(path.resolve(__dirname,'../1eso/sentit-mesura.html')).hr
     assert.equal(await page.evaluate(()=>ST.examQs.some(q=>q.coverageTask)),false);
     assert.deepEqual(errors,[]);
     console.log(JSON.stringify(report));
-    console.log('Mesura: vuit temes × quatre modes; reintents, barra, resum i exàmens verificats.');
+    console.log('Mesura: vuit temes × quatre modes; tres encerts per tasca, reintents, represa i exàmens verificats.');
   }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

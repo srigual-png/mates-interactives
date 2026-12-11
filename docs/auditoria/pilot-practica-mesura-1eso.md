@@ -1,23 +1,28 @@
 # Mesura de 1r ESO: pràctica per tasques
 
-La pràctica dels vuit temes curriculars aplica la regla provada a Percentatges
-de 2n: només compta el primer encert de cada tasca; una errada la deixa pendent.
-S'alternen famílies del nivell actiu i es prioritzen les tasques encara no
-provades. Si només en queda una, se'n genera una altra variant. No s'obre
-el nivell següent fins que s'ha resolt el nivell actual. El resum abans
-d'hora no marca el tema completat; el resum final només apareix en encertar-les totes.
-El total es calcula de l'inventari del tema, no s'aplica el mateix a tots.
+La pràctica dels vuit temes curriculars aplica el model de domini provat a
+Percentatges de 2n: calen tres encerts en variants distintes de cada tasca.
+Els errors no esborren encerts. S'alternen famílies i es prioritzen les tasques
+menys practicades del nivell actual. Si només en queda una, es continua amb
+variants d'aquella tasca fins a aconseguir els tres encerts. No es passa al
+nivell següent fins que s'han superat totes les tasques de l'actual.
 
-| Tema | N1 | N2 | N3 | Total |
-| --- | ---: | ---: | ---: | ---: |
-| Sistema Mètric Decimal | 2 | 1 | 1 | 4 |
-| Conversions d'unitats | 1 | 5 | 1 | 7 |
-| Mesura del temps | 3 | 7 | 1 | 11 |
-| Perímetres | 3 | 13 | 1 | 17 |
-| Àrees | 3 | 12 | 1 | 16 |
-| Mesurament i precisió | 6 | 13 | 2 | 21 |
-| Estimació | 1 | 1 | 1 | 3 |
-| Problemes de context | 3 | 27 | 1 | 31 |
+La barra compta encerts acreditats; el resum separa encerts, errors i tasques
+superades. El progrés es desa per tema al mateix navegador i es comparteix
+entre els modes de pràctica. Una pràctica acabada es pot reiniciar sense
+reiniciar cap altre tema. No es converteixen les tasques del pilot anterior en
+encerts de variants noves; la marca històrica de tema fet no s'esborra.
+
+| Tema | N1 | N2 | N3 | Tasques | Encerts |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Sistema Mètric Decimal | 2 | 1 | 1 | 4 | 12 |
+| Conversions d'unitats | 1 | 5 | 1 | 7 | 21 |
+| Mesura del temps | 3 | 7 | 1 | 11 | 33 |
+| Perímetres | 3 | 13 | 1 | 17 | 51 |
+| Àrees | 3 | 12 | 1 | 16 | 48 |
+| Mesurament i precisió | 6 | 13 | 2 | 21 | 63 |
+| Estimació | 1 | 1 | 1 | 3 | 9 |
+| Problemes de context | 3 | 27 | 1 | 31 | 93 |
 
 ## Com es compten les tasques
 
