@@ -2,6 +2,9 @@
 <html lang="ca">
 <head>
 <script src="../assets/js/dificultat-mi.js"></script>
+<script src="../assets/js/practica-domini-mi.js"></script>
+<script src="../assets/js/mesura-volum-domini-3eso.js"></script>
+<link rel="stylesheet" href="../assets/css/practica-domini-3eso.css">
 <link rel="stylesheet" href="../assets/css/dificultat-mi.css">
 <script src="../assets/js/validacio-respostes.js"></script>
 <meta charset="UTF-8">
@@ -2116,7 +2119,7 @@ function genProblemesAvancatsD(){
 
 /* ── TEMES · 3r ESO ─────────────────────────────────────────── */
 const TOPICS=[
-  {id:'volum',course:'3r',exam3r:true,icon:'🧊',name:'Volum i capacitat',short:'Unitats cúbiques, litres, equivalències i problemes de dipòsits',theoryKey:'volum',gen:genVolumCapacitat3ESO},
+  {id:'volum',course:'3r',exam3r:true,adaptivePractice:true,icon:'🧊',name:'Volum i capacitat',short:'Unitats cúbiques, litres, equivalències i problemes de dipòsits',theoryKey:'volum',gen:genVolumCapacitat3ESO},
   {id:'precisio',course:'3r',exam3r:true,icon:'📐',name:'Mesura i precisió',short:'Magnituds, unitats, instruments, resolució, abast i lectura coherent',theoryKey:'precisio',gen:genMesuraPrecisio3ESO},
   {id:'arees',course:'3r',exam3r:true,icon:'🧩',name:'Àrees i figures compostes',short:'Descomposició, superfícies no immediates, buits i mesures auxiliars',theoryKey:'arees',gen:genAreesCompostes3ESO},
   {id:'semblanca',course:'3r',exam3r:true,icon:'🔍',name:'Semblança i mesures',short:'Raó k aplicada a longituds, perímetres, àrees i volums',theoryKey:'semblanca',gen:genSemblancaMesures3ESO},
@@ -2395,6 +2398,7 @@ function showTab(id){
 function selectTopic(i){
   state.currentTopic=i;state.level=1;state.mode='multi';state.exCount=0;state.correctStreak=0;
   const t=TOPICS[i];const th=TEORIA[t.theoryKey];
+  document.getElementById('screenIntro').classList.toggle('mi-domini',!!t.adaptivePractice);
   resetVariationSession(t.id);
   setNavContext(t.name,true,true);
   // Teoria
@@ -2442,9 +2446,42 @@ function selectTopic(i){
 
 function selectLevel(l){state.level=l;document.getElementById('btnLvl1').classList.toggle('active',l===1);document.getElementById('btnLvl2').classList.toggle('active',l===2);}
 function selectMode(m){state.mode=m;document.getElementById('btnModeA').classList.toggle('active',m==='multi');document.getElementById('btnModeB').classList.toggle('active',m==='open');}
-function startPractice(){window.MIAnalytics?.start();state.exCount=0;state.correctStreak=0;showExercise();}
+const mastery3Sessions=new Map();
+const mastery3Banks={volum:window.MIMesuraMasteryVolum3ESO};
+const mastery3Bank=()=>mastery3Banks[TOPICS[state.currentTopic]?.id];
+function activeMastery3(){return mastery3Bank()?mastery3Sessions.get(TOPICS[state.currentTopic].id):null;}
+function updateMastery3Bar(session){
+  const screen=document.getElementById('screenExercise'),fill=document.getElementById('streakFill'),bar=fill.parentElement;
+  screen.classList.toggle('mi-domini',!!session);
+  if(!session){for(const k of ['role','aria-label','aria-valuemin','aria-valuemax','aria-valuenow'])bar.removeAttribute(k);return;}
+  const {solved,total}=session.summary();
+  fill.style.width=(100*solved/total)+'%';
+  bar.setAttribute('role','progressbar');bar.setAttribute('aria-label','Progrés del tema');
+  bar.setAttribute('aria-valuemin','0');bar.setAttribute('aria-valuemax',total);bar.setAttribute('aria-valuenow',solved);
+}
+function showMastery3Summary(session){
+  const {mastered,tasks,solved,total,errors}=session.summary();
+  document.getElementById('screenExercise').classList.add('mi-domini-resum');
+  updateMastery3Bar(session);setNavContext(TOPICS[state.currentTopic].name,true,true);showScreen('screenExercise');
+  for(const id of ['btnNext','btnChangeTopic'])document.getElementById(id).style.display='none';
+  document.getElementById('feedbackArea').innerHTML='<div class="congrats"><h2 tabindex="-1">Has completat el tema</h2><p>'+
+    mastered+' de '+tasks+' tasques superades</p><p>'+solved+' de '+total+' encerts · '+errors+(errors===1?' error':' errors')+
+    '</p><button class="btn-secondary" onclick="startPractice(true)">Torna a practicar</button>'+
+    '<button class="btn-secondary" onclick="showHome()">Torna al menú</button></div>';
+  document.querySelector('#feedbackArea h2').focus();
+}
+function startPractice(restart=false){
+  const topic=TOPICS[state.currentTopic],bank=mastery3Bank();
+  if(bank){
+    if(restart||!mastery3Sessions.has(topic.id))mastery3Sessions.set(topic.id,restart?bank.restart():bank.create());
+    const session=activeMastery3();
+    if(session.summary().finished){showMastery3Summary(session);return;}
+  }
+  window.MIAnalytics?.start();state.exCount=0;state.correctStreak=0;showExercise();
+}
 
 function getExerciseForMode(){
+  const mastery=activeMastery3();if(mastery)return mastery.exercise();
   let ex=TOPICS[state.currentTopic].gen();
   if(state.mode==='open'){
     let tries=0;
@@ -2454,6 +2491,9 @@ function getExerciseForMode(){
 }
 
 function showExercise(){
+  const mastery=activeMastery3();
+  if(mastery?.summary().finished){showMastery3Summary(mastery);return;}
+  document.getElementById('screenExercise').classList.remove('mi-domini-resum');
   state.answered=false;window.MIAnalytics?.shown();
   currentEx=getExerciseForMode();
   state.exCount++;
@@ -2461,6 +2501,8 @@ function showExercise(){
   document.getElementById('streakFill').style.width=Math.min(100,(state.correctStreak/goal*100))+'%';
   document.getElementById('streakLabel').textContent=state.correctStreak+'/'+goal;
   document.getElementById('exNum').textContent='Exercici '+state.exCount+' · Tema: '+TOPICS[state.currentTopic].name;
+  updateMastery3Bar(mastery);
+  document.getElementById('btnNext').textContent='Següent exercici →';
   const shownQuestion=(state.mode==='open'&&currentEx.openQuestion)?currentEx.openQuestion:currentEx.question;
   document.getElementById('exQuestion').innerHTML='<span class="q-text">'+shownQuestion+'</span>';
   const gs=document.getElementById('guideSteps');
@@ -2488,7 +2530,7 @@ function checkOpen(){
   const inp=document.getElementById('openInput');
   const val=inp.value.trim();
   if(!val)return;
-  const ok=typeof currentEx.answerCheck==='function'?MIValidation.grade(currentEx,val,()=>currentEx.answerCheck(val)):openOk(currentEx.correct,currentEx.alts,val,currentEx);
+  const ok=typeof currentEx.coverageOpenCheck==='function'?currentEx.coverageOpenCheck(val):typeof currentEx.answerCheck==='function'?MIValidation.grade(currentEx,val,()=>currentEx.answerCheck(val)):openOk(currentEx.correct,currentEx.alts,val,currentEx);
   inp.className='open-input '+(ok?'ok':'ko');
   inp.disabled=true;
   processAnswer(ok,val);
@@ -2506,11 +2548,12 @@ function selectAnswer(idx,btn){
 
 function processAnswer(ok,studentAnswer){
   window.MIAnalytics?.answer(ok);state.answered=true;
+  const mastery=activeMastery3();if(mastery)mastery.answer(ok);
   const goal=state.level===1?10:20;
   if(ok){
     state.correctStreak++;
     document.getElementById('feedbackArea').innerHTML='<div class="feedback-box ok"><h4>✅ Correcte!</h4>Molt bé, segueix així.</div>';
-    if(state.correctStreak>=goal)markTopicDone();
+    if(mastery?mastery.summary().finished:state.correctStreak>=goal)markTopicDone();
   } else {
     state.correctStreak=Math.max(0,state.correctStreak-1);
     const expected=(state.mode==='open'&&currentEx.openExpected)?currentEx.openExpected:currentEx.correct;
@@ -2521,17 +2564,20 @@ function processAnswer(ok,studentAnswer){
       +'<div>'+(state.mode==='open'&&currentEx.openExpected?'Criteri correcte: ':'Resposta correcta: ')+'<b style="color:var(--success)">'+expected+'</b></div>'
       +miReviewHtml(errorEx)
       +'<button class="sol-btn" onclick="toggleSolution(this)">📘 Veure explicació</button>'
-      +'<div class="solution-box" id="solBox">'+miSolutionHtml(errorEx)+'</div>'+miTheoryLinkHtml(currentEx.topicId)+'</div>';
+      +'<div class="solution-box" id="solBox">'+miSolutionHtml(errorEx)+'</div>'+miTheoryLinkHtml(currentEx.topicId,null,mastery?currentEx.familyAnchor:null)+'</div>';
   }
   document.getElementById('streakFill').style.width=Math.min(100,(state.correctStreak/goal*100))+'%';
   document.getElementById('streakLabel').textContent=state.correctStreak+'/'+goal;
+  updateMastery3Bar(mastery);
+  if(mastery?.summary().finished)document.getElementById('btnNext').textContent='Veure el resum';
   document.getElementById('btnNext').style.display='block';
-  if(state.exCount>=3)document.getElementById('btnChangeTopic').style.display='block';
+  if(state.exCount>=3||mastery)document.getElementById('btnChangeTopic').style.display='block';
 }
 
 function toggleSolution(btn){const box=document.getElementById('solBox');box.classList.toggle('show');btn.textContent=box.classList.contains('show')?'Amagar solució':'Veure solució pas a pas';}
 function markTopicDone(){window.MIAnalytics?.complete();const id=TOPICS[state.currentTopic].id;if(!state.done.includes(id))state.done.push(id);saveState();}
 function nextExercise(){
+  if(activeMastery3()){showExercise();return;}
   const goal=state.level===1?10:20;
   if(state.correctStreak>=goal&&state.done.includes(TOPICS[state.currentTopic].id)){showCongrats();return;}
   showExercise();
@@ -2840,7 +2886,7 @@ function applyDeepLink(){
 
 /* ── INICI ─────────────────────────────────────────────────── */
 miTaskDifficulty.bindBanks({algebraOpen:typeof ALG_OPEN_PATTERNS!=='undefined'?ALG_OPEN_PATTERNS:null,numericProblems:typeof AMP_CATS!=='undefined'?AMP_CATS:null,measureProblems:typeof MEASURE_PROBLEM_PATTERNS!=='undefined'?MEASURE_PROBLEM_PATTERNS:null,spatialOpen:typeof SP_OPEN_PATTERNS!=='undefined'?SP_OPEN_PATTERNS:null,stochasticOpen:typeof ST_OPEN_PATTERNS!=='undefined'?ST_OPEN_PATTERNS:null});
-miTaskDifficulty.bindDisplay({showName:'showExercise',current:()=>typeof curEx!=='undefined'?curEx:currentEx,state:()=>typeof ST!=='undefined'?ST:state});
+miTaskDifficulty.bindDisplay({showName:'showExercise',useAssignedDifficulty:q=>Boolean(q.coverageCase),current:()=>typeof curEx!=='undefined'?curEx:currentEx,state:()=>typeof ST!=='undefined'?ST:state});
 loadState();
 if(!applyDeepLink())showHome();
 </script>
@@ -3042,9 +3088,10 @@ var MI_NAV_THEORY_PAGES = {
     "trigC": "teoria/mesura/introduccio-trigonometria.html",
     "problemesD": "teoria/mesura/problemes-avancats-mesura.html"
 };
-function miTheoryLinkHtml(topicId,label){
+function miTheoryLinkHtml(topicId,label,anchor){
   var href = MI_NAV_THEORY_PAGES[topicId];
   if(!href) return '';
+  if(anchor)href+='#'+encodeURIComponent(anchor);
   return '<a class="theory-page-link mi-review-theory-link" href="'+href+'" style="margin:12px 0 0">📚 '+(label||'Repassar la teoria d\'aquest tema')+'</a>';
 }
 </script>

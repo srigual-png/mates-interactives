@@ -3,11 +3,11 @@ on:
   pull_request:
     paths:
       - '3eso/sentit-numeric.html'
-      - 'assets/js/*-domini-3eso.js'
+      - 'assets/js/numeric-*-domini-3eso.js'
       - 'assets/css/practica-domini-3eso.css'
       - 'assets/js/practica-domini-mi.js'
       - 'assets/js/dificultat-*.js'
-      - 'scripts/comprova-domini-*-3eso.cjs'
+      - 'scripts/comprova-domini-proporcionalitat-3eso.cjs'
       - '.github/workflows/numeric-3eso-domini.yml'
   workflow_dispatch:
 permissions:

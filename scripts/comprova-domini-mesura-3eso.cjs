@@ -1,0 +1,93 @@
+const assert=require('node:assert/strict');
+const path=require('node:path');
+const fs=require('node:fs');
+const {chromium}=require(process.env.MI_PLAYWRIGHT||'playwright');
+const origin='https://srigual-png.github.io/mates-interactives/';
+const root=path.join(__dirname,'..'), pagePath='3eso/sentit-mesura.html', topic=process.env.MI_TOPIC||'volum';
+const [total,low]={volum:[24,12]}[topic];
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.MI_BROWSER_EXECUTABLE,args:['--no-sandbox']});
+ try{
+ for(const [level,mode] of [[1,'multi'],[1,'open'],[2,'multi'],[2,'open']]){
+  const context=await browser.newContext({viewport:{width:level===1?390:1300,height:840}});
+  const page=await context.newPage(),errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  await context.route('**/*',async route=>{
+   const url=route.request().url();
+   if(!url.startsWith(origin))return route.abort();
+   if(process.env.MI_LIVE)return route.continue();
+   const rel=url.slice(origin.length).split(/[?#]/)[0],p=path.join(root,rel);
+   if(!fs.existsSync(p)||!fs.statSync(p).isFile())return route.abort();
+   await route.fulfill({path:p});
+  });
+  const pr=page.getByRole('progressbar',{name:'Progrés del tema'});
+  const next=()=>page.locator('#btnNext').click();
+  const question=()=>page.evaluate(()=>currentEx&&({l:currentEx.coverageLevel,t:currentEx.coverageTask,c:currentEx.coverageCase,o:currentEx.options,a:currentEx.correct,h:currentEx.familyAnchor}));
+  const start=async()=>{
+   await page.goto(origin+pagePath+'?topic='+topic+'&difficulty=3');
+   assert.equal(await page.locator('#miPracticeDifficulty').isVisible(),false);
+   await page.locator('#btnLvl'+level).click();
+   await page.locator(mode==='open'?'#btnModeB':'#btnModeA').click();
+   await page.locator('button[onclick="startPractice()"]').click();
+   assert.equal(await page.locator('#guideSteps').isVisible(),level===1);
+   assert.equal(await page.locator('#streakLabel').isVisible(),false);
+  };
+  const submit=async(q,ok)=>{
+   const right=q.o.indexOf(q.a);assert.ok(right>=0);
+   const i=ok?right:(right+1)%q.o.length;
+   if(mode==='multi')await page.locator('#optionsGrid button').nth(i).click();
+   else{await page.locator('#openInput').fill(q.o[i]);await page.locator('#openInput').press('Enter');}
+   await page.locator('#feedbackArea .'+(ok?'ok':'ko')).waitFor({state:'visible',timeout:2500});
+  };
+  const credits=new Set();
+  await start();
+  assert.equal(await pr.getAttribute('aria-valuemax'),String(total));
+  const tested=await page.evaluate(()=>{
+   const bank=mastery3Bank();
+   let n=0;
+   for(const t of bank.tasks){
+    if(t.cases.length!==3||new Set(t.cases.map(c=>c.id)).size!==3)throw Error(t.id);
+    for(const c of t.cases)for(let i=0;i<100;i++){
+     const q=c.make();
+     if(!q.guide.length||!q.solution.length||q.options.length!==4||new Set(q.options).size!==4||q.options.filter(q.coverageOpenCheck).length!==1||!q.coverageOpenCheck(q.correct))throw Error(c.id);
+     n++;
+    }
+   }
+   return n;
+  });
+  assert.equal(tested,total*100);
+  for(let i=0;i<total;i++){
+   let q=await question();assert.equal(q.l,i<low?1:2);
+   assert.equal(Number(await pr.getAttribute('aria-valuenow')),i);
+   if(i===2){
+    await submit(q,false);assert.equal(Number(await pr.getAttribute('aria-valuenow')),i);
+    const href=await page.locator('#feedbackArea .mi-review-theory-link').getAttribute('href');
+    assert.ok(href.endsWith('#'+q.h));const ref=await context.newPage();await ref.goto(new URL(href,origin+pagePath).href);
+    assert.equal(await ref.locator('#'+q.h).count(),1);await ref.close();
+    await next();assert.notEqual((await question()).t,q.t);q=await question();
+   }
+   assert.ok(!credits.has(q.t+'/'+q.c));credits.add(q.t+'/'+q.c);
+   await submit(q,true);await next();
+   if(i===5)await start();
+  }
+  assert.equal(await pr.getAttribute('aria-valuenow'),String(total));
+  assert.match(await page.locator('#feedbackArea').innerText(),/Has completat el tema/);
+  await page.getByRole('button',{name:'Torna a practicar'}).click();
+  assert.equal(await pr.getAttribute('aria-valuenow'),'0');assert.equal((await question()).l,1);
+  await page.goto(origin+pagePath+'?topic='+topic);
+  const individual=await page.evaluate(id=>miTopicExam.build(TOPICS.find(t=>t.id===id)),topic);
+  assert.equal(individual.length,12);
+  assert.equal(individual.some(q=>Boolean(q.coverageCase)),false);
+  await page.locator('#miTopicExamLaunch').click();
+  assert.equal(await page.locator('#miTopicExam').isVisible(),true);
+  await page.goto(origin+pagePath);
+  await page.locator('.p6-exam-card').click();
+  await page.locator('#miExamStartBtn').click();
+  assert.equal(await page.evaluate(()=>state.examQs.length),20);
+  assert.equal(await page.evaluate(()=>state.examQs.some(q=>Boolean(q.coverageCase))),false);
+  assert.deepEqual(errors,[]);
+  await context.close();
+  console.log(level,mode,total+' casos, error, represa, reinici i examen global');
+ }
+ }finally{await browser.close();}
+})().catch(err=>{console.error(err);process.exitCode=1;});
