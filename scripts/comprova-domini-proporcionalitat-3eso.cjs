@@ -3,7 +3,7 @@ const path=require('node:path');
 const fs=require('node:fs');
 const {chromium}=require(process.env.MI_PLAYWRIGHT||'playwright');
 const origin='https://srigual-png.github.io/mates-interactives/';
-const root=path.join(__dirname,'..'), pagePath='3eso/sentit-numeric.html', topic='proporcionalitat3r';
+const root=path.join(__dirname,'..'), pagePath='3eso/sentit-numeric.html', topic=process.env.MI_TOPIC||'proporcionalitat3r';
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.MI_BROWSER_EXECUTABLE,args:['--no-sandbox']});
  try{
@@ -42,7 +42,7 @@ const root=path.join(__dirname,'..'), pagePath='3eso/sentit-numeric.html', topic
   await start();
   assert.equal(await pr.getAttribute('aria-valuemax'),'24');
   const tested=await page.evaluate(()=>{
-   const bank=MINumericMastery3ESO.proporcionalitat3r;
+   const bank=mastery3Bank();
    let n=0;
    for(const t of bank.tasks){
     if(t.cases.length!==3||new Set(t.cases.map(c=>c.id)).size!==3)throw Error(t.id);
@@ -74,7 +74,7 @@ const root=path.join(__dirname,'..'), pagePath='3eso/sentit-numeric.html', topic
   await page.getByRole('button',{name:'Torna a practicar'}).click();
   assert.equal(await pr.getAttribute('aria-valuenow'),'0');assert.equal((await question()).l,1);
   await page.goto(origin+pagePath+'?topic='+topic);
-  const individual=await page.evaluate(()=>miTopicExam.build(TOPICS.find(t=>t.id==='proporcionalitat3r')));
+  const individual=await page.evaluate(id=>miTopicExam.build(TOPICS.find(t=>t.id===id)),topic);
   assert.equal(individual.length,12);
   assert.equal(individual.some(q=>Boolean(q.coverageCase)),false);
   await page.locator('#miTopicExamLaunch').click();

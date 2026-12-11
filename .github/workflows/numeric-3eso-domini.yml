@@ -25,5 +25,7 @@ jobs:
         run: |
           npm install --no-save --no-package-lock --ignore-scripts playwright@1.56.1
           npx playwright install --with-deps chromium
-      - name: Comprova la pràctica de Proporcionalitat
-        run: node scripts/comprova-domini-proporcionalitat-3eso.cjs
+      - name: Comprova els temes implantats
+        run: |
+          node scripts/comprova-domini-proporcionalitat-3eso.cjs
+          MI_TOPIC=racionals3r node scripts/comprova-domini-proporcionalitat-3eso.cjs
