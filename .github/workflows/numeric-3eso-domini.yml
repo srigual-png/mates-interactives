@@ -16,6 +16,10 @@ jobs:
   domini:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        tema: [proporcionalitat3r, racionals3r, generatriu3r]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -24,8 +28,8 @@ jobs:
       - name: Instal·la el navegador de prova
         run: |
           npm install --no-save --no-package-lock --ignore-scripts playwright@1.56.1
-          npx playwright install --with-deps chromium
-      - name: Comprova els temes implantats
-        run: |
-          node scripts/comprova-domini-proporcionalitat-3eso.cjs
-          MI_TOPIC=racionals3r node scripts/comprova-domini-proporcionalitat-3eso.cjs
+          npx playwright install chromium --only-shell
+      - name: Comprova el tema
+        env:
+          MI_TOPIC: ${{ matrix.tema }}
+        run: node scripts/comprova-domini-proporcionalitat-3eso.cjs

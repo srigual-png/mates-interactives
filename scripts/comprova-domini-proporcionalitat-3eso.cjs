@@ -4,6 +4,7 @@ const fs=require('node:fs');
 const {chromium}=require(process.env.MI_PLAYWRIGHT||'playwright');
 const origin='https://srigual-png.github.io/mates-interactives/';
 const root=path.join(__dirname,'..'), pagePath='3eso/sentit-numeric.html', topic=process.env.MI_TOPIC||'proporcionalitat3r';
+const [total,low]={proporcionalitat3r:[24,12],racionals3r:[24,12],generatriu3r:[21,12]}[topic];
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.MI_BROWSER_EXECUTABLE,args:['--no-sandbox']});
  try{
@@ -40,7 +41,7 @@ const root=path.join(__dirname,'..'), pagePath='3eso/sentit-numeric.html', topic
   };
   const credits=new Set();
   await start();
-  assert.equal(await pr.getAttribute('aria-valuemax'),'24');
+  assert.equal(await pr.getAttribute('aria-valuemax'),String(total));
   const tested=await page.evaluate(()=>{
    const bank=mastery3Bank();
    let n=0;
@@ -54,9 +55,9 @@ const root=path.join(__dirname,'..'), pagePath='3eso/sentit-numeric.html', topic
    }
    return n;
   });
-  assert.equal(tested,2400);
-  for(let i=0;i<24;i++){
-   let q=await question();assert.equal(q.l,i<12?1:2);
+  assert.equal(tested,total*100);
+  for(let i=0;i<total;i++){
+   let q=await question();assert.equal(q.l,i<low?1:2);
    assert.equal(Number(await pr.getAttribute('aria-valuenow')),i);
    if(i===2){
     await submit(q,false);assert.equal(Number(await pr.getAttribute('aria-valuenow')),i);
@@ -69,7 +70,7 @@ const root=path.join(__dirname,'..'), pagePath='3eso/sentit-numeric.html', topic
    await submit(q,true);await next();
    if(i===5)await start();
   }
-  assert.equal(await pr.getAttribute('aria-valuenow'),'24');
+  assert.equal(await pr.getAttribute('aria-valuenow'),String(total));
   assert.match(await page.locator('#feedbackArea').innerText(),/Has completat el tema/);
   await page.getByRole('button',{name:'Torna a practicar'}).click();
   assert.equal(await pr.getAttribute('aria-valuenow'),'0');assert.equal((await question()).l,1);
@@ -86,7 +87,7 @@ const root=path.join(__dirname,'..'), pagePath='3eso/sentit-numeric.html', topic
   assert.equal(await page.evaluate(()=>state.examQs.some(q=>Boolean(q.coverageCase))),false);
   assert.deepEqual(errors,[]);
   await context.close();
-  console.log(level,mode,'24 casos, error, represa, reinici i examen global');
+  console.log(level,mode,total+' casos, error, represa, reinici i examen global');
  }
  }finally{await browser.close();}
 })().catch(err=>{console.error(err);process.exitCode=1;});
