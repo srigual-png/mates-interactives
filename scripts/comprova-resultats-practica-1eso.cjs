@@ -23,7 +23,7 @@ async function main() {
     const cases = await page.evaluate(() => {
       const check=(value,message)=>{if(!value)throw Error(message);};
       const element=id=>document.getElementById(id);
-      const topics=['naturals','decimal_sys','ops','potencies','jerarquia','divis'].filter(id=>!Object.hasOwn(numericMasteryBanks,id));
+      const topics=TOPICS.filter(t=>t.course==='1r'&&t.adaptivePractice&&!Object.hasOwn(numericMasteryBanks,t.id)).map(t=>t.id);
       const repeat=(n,value)=>Array(n).fill(value);
       const historical=JSON.stringify(state.errors.naturals[0]);
       function start(id,level){
@@ -145,9 +145,16 @@ async function main() {
         processPracticeAnswer(true,currentEx.correct);nextEx();
       }
       check(powersSession.summary().finished&&state.done.includes('potencies'),'Compleció de Potències i arrels');
-      run('divis',2,[true,false,true],false);
-      result(2,1,'66,7');
-      check(state.exCount===4,'Pregunta pendent exclosa');
+      selTopic(TOPICS.findIndex(t=>t.id==='divis'));
+      selLv(2);selMode('multi');startP();
+      const divisSession=activeNumericMastery();
+      check(divisSession.summary().total===36,'Inventari de Divisibilitat');
+      for(let i=0;i<36;i++){
+        const expected=i<6?1:i<27?2:3;
+        check(currentEx.coverageLevel===expected,'Progressió de Divisibilitat');
+        processPracticeAnswer(true,currentEx.correct);nextEx();
+      }
+      check(divisSession.summary().finished&&state.done.includes('divis'),'Compleció de Divisibilitat');
       check(JSON.stringify(state.errors.naturals.find(e=>e.id==='prova-historica'))===historical,'Error anterior conservat');
       showHome();
       const card=[...document.querySelectorAll('.tc')].find(el=>el.querySelector('h3')?.textContent.includes('Nombres naturals'));
@@ -171,7 +178,7 @@ async function main() {
       checkOpen();
       check(state.answered&&element('openInput').classList.contains('ok'),'Resposta oberta correcta via interfície');
       check(openSession.summary().solved===1&&openSession.summary().errors===0,'Registre de resposta oberta correcta');
-      return {legacyTopics:topics.length,modalities:topics.length*2,masteryTopics:5,openAnswerUi:true};
+      return {legacyTopics:topics.length,modalities:topics.length*2,masteryTopics:6,openAnswerUi:true};
     });
     if(process.env.MI_RESULT_SCREENSHOTS){
       await page.screenshot({fullPage:true,path:resolve(process.env.MI_RESULT_SCREENSHOTS,'resultat-10-de-12.png')});
