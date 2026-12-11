@@ -24,10 +24,18 @@ descompte en euros en lloc d'una part abstracta no afegeix cobertura. Les quatre
 tasques que només oferien opcions tenen una versió escrita **només durant el
 pilot**; la cobertura és la mateixa en ambdós formats.
 
-La barra avança només quan es resol una tasca per primera vegada. Si es falla,
-la tasca continua pendent i es prioritzen altres tasques encara no provades del
-mateix nivell, alternant famílies quan hi ha marge. Quan torna a sortir una tasca
-fallada, es genera una variant. Si és l'única tasca pendent del nivell, canvia
-la variant fins que s'encerta. Només s'obre N2 quan totes les tasques N1 s'han
-resolt. El resum final surt després de resoldre-les totes; el resum manual
-permet sortir o continuar sense marcar el tema com a completat.
+Cada tasca es considera superada després de tres encerts en variants distintes.
+La barra compta aquests encerts (15 de N1 i 21 de N2). Un error no n'esborra cap i
+manté la tasca pendent. La selecció barreja les tasques menys practicades del
+nivell actual, i evita la mateixa tasca o família seguida quan hi ha marge. Per
+entrar a N2 cal haver superat les cinc tasques de N1. El resum distingeix tasques
+superades, encerts i errors.
+
+El progrés es desa en aquest navegador després de cada resposta, es comparteix
+entre els modes de pràctica i es pot reprendre més endavant. Els encerts del
+pilot anterior no es converteixen automàticament en encerts de variants noves.
+Un cop acabat, es pot iniciar una ronda nova. No es canvien els exàmens.
+
+A la pràctica, el tipus 14 alterna tres resultats (per sota, igual i per sobre)
+per evitar que es pugui superar la tasca memoritzant sempre la mateixa resposta.
+Al tipus 13, invertir l'ordre dels dos descomptes no suma com a variant nova.
