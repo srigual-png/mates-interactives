@@ -10,6 +10,7 @@
 <script src="../assets/js/numeric-aproximacions-domini-3eso.js"></script>
 <script src="../assets/js/numeric-potencies-domini-3eso.js"></script>
 <script src="../assets/js/numeric-notacio-domini-3eso.js"></script>
+<script src="../assets/js/numeric-recomptes-domini-3eso.js"></script>
 <link rel="stylesheet" href="../assets/css/practica-domini-3eso.css">
 <link rel="stylesheet" href="../assets/css/dificultat-mi.css">
 <script src="../assets/js/validacio-respostes.js"></script>
@@ -2151,7 +2152,7 @@ const TOPICS=[
   {id:'potencies3r',course:'3r',exam3r:true,adaptivePractice:true,icon:'⚡',name:'Bloc 5 · Potències d’exponent enter',short:'Exponent zero i negatiu · propietats · bases enteres i racionals',theoryKey:'potencies3r',gen:genPotencies3Variat},
   {id:'notacio3r',course:'3r',exam3r:true,adaptivePractice:true,icon:'🔬',name:'Bloc 6 · Notació científica i ordre de magnitud',short:'Nombres grans i petits · normalització · operacions · ordre de magnitud',theoryKey:'notacio3r',gen:genNotacio3Variat},
   {id:'proporcionalitat3r',course:'3r',exam3r:true,adaptivePractice:true,icon:'🔄',name:'Bloc 7 · Proporcionalitat directa i inversa',short:'Directa · inversa · no proporcional · constants · problemes · repartiments',theoryKey:'proporcionalitat3r',gen:genProporcionalitat3Variat},
-  {id:'recomptes3r',course:'3r',exam3r:true,icon:'🌳',name:'Bloc 8 · Recompte i combinatòria',short:'Recompte sistemàtic · arbres · principis additiu i multiplicatiu · restriccions',theoryKey:'recomptes3r',gen:genRecomptes3Variat},
+  {id:'recomptes3r',course:'3r',exam3r:true,adaptivePractice:true,icon:'🌳',name:'Bloc 8 · Recompte i combinatòria',short:'Recompte sistemàtic · arbres · principis additiu i multiplicatiu · restriccions',theoryKey:'recomptes3r',gen:genRecomptes3Variat},
   {id:'radicalsA',course:'4t',exam3r:false,ampliacio:true,icon:'√',name:'A · Radicals i nombres irracionals',short:'⭐ Ampliació · arrels · simplificació · estimació · operacions senzilles',theoryKey:'radicalsA',gen:genRadicalsAVariat},
   {id:'exponentFraccionariB',course:'4t',exam3r:false,ampliacio:true,icon:'½',name:'B · Potències d’exponent fraccionari',short:'⭐ Ampliació · radicals com a potències · càlcul · propietats · exponents negatius',theoryKey:'exponentFraccionariB',gen:genExponentFraccionariBVariat},
   {id:'logaritmesC',course:'4t',exam3r:false,ampliacio:true,icon:'log',name:'C · Introducció als logaritmes',short:'⭐ Ampliació · logaritme com a exponent · forma exponencial · propietats bàsiques',theoryKey:'logaritmesC',gen:genLogaritmesCVariat},
@@ -2332,7 +2333,7 @@ function selectLevel(l){state.level=l;document.getElementById('btnLvl1').classLi
 function selectMode(m){state.mode=m;document.getElementById('btnModeA').classList.toggle('active',m==='multi');document.getElementById('btnModeB').classList.toggle('active',m==='open')}
 // Una entrada per inici de pràctica; els exercicis següents no generen esdeveniments.
 const mastery3Sessions=new Map();
-const mastery3Banks={...window.MINumericMastery3ESO,racionals3r:window.MINumericMasteryRacionals3ESO,generatriu3r:window.MINumericMasteryGeneratriu3ESO,reals3r:window.MINumericMasteryReals3ESO,aproximacions3r:window.MINumericMasteryAproximacions3ESO,potencies3r:window.MINumericMasteryPotencies3ESO,notacio3r:window.MINumericMasteryNotacio3ESO};
+const mastery3Banks={...window.MINumericMastery3ESO,racionals3r:window.MINumericMasteryRacionals3ESO,generatriu3r:window.MINumericMasteryGeneratriu3ESO,reals3r:window.MINumericMasteryReals3ESO,aproximacions3r:window.MINumericMasteryAproximacions3ESO,potencies3r:window.MINumericMasteryPotencies3ESO,notacio3r:window.MINumericMasteryNotacio3ESO,recomptes3r:window.MINumericMasteryRecomptes3ESO};
 const mastery3Bank=()=>mastery3Banks[TOPICS[state.currentTopic]?.id];
 function activeMastery3(){return mastery3Bank()?mastery3Sessions.get(TOPICS[state.currentTopic].id):null;}
 function updateMastery3Bar(session){
