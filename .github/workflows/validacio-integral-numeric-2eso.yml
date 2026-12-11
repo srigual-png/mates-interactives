@@ -41,6 +41,8 @@ on:
       - 'scripts/comprova-numeric-recomptes-2eso.cjs'
       - 'scripts/comprova-dificultats-racionals-2eso.cjs'
       - 'scripts/comprova-domini-racionals-2eso.cjs'
+      - 'scripts/comprova-domini-fraccions-sentit-2eso.cjs'
+      - 'assets/js/numeric-fraccions-sentit-domini-2eso.js'
       - 'scripts/comprova-cobertura-percentatges-2eso.cjs'
       - 'assets/js/numeric-racionals-domini-2eso.js'
       - 'assets/js/practica-domini-mi.js'
@@ -143,6 +145,7 @@ jobs:
         run: |
           node scripts/comprova-dificultats-racionals-2eso.cjs
           node scripts/comprova-domini-racionals-2eso.cjs --browser
+          node scripts/comprova-domini-fraccions-sentit-2eso.cjs --browser
           node scripts/comprova-cobertura-percentatges-2eso.cjs
           node scripts/comprova-fraccions-sentit-2eso.cjs
           node scripts/comprova-operacions-racionals-2eso.cjs
