@@ -40,6 +40,10 @@ on:
       - 'scripts/comprova-numeric-percentatges-2eso.cjs'
       - 'scripts/comprova-numeric-recomptes-2eso.cjs'
       - 'scripts/comprova-dificultats-racionals-2eso.cjs'
+      - 'scripts/comprova-domini-racionals-2eso.cjs'
+      - 'scripts/comprova-cobertura-percentatges-2eso.cjs'
+      - 'assets/js/numeric-racionals-domini-2eso.js'
+      - 'assets/js/practica-domini-mi.js'
       - 'scripts/comprova-fraccions-sentit-2eso.cjs'
       - 'scripts/comprova-operacions-racionals-2eso.cjs'
       - 'scripts/comprova-numeric-potencies-families-2eso.cjs'
@@ -138,6 +142,8 @@ jobs:
       - name: Verificar regressions del Lot 1 i ampliacions
         run: |
           node scripts/comprova-dificultats-racionals-2eso.cjs
+          node scripts/comprova-domini-racionals-2eso.cjs --browser
+          node scripts/comprova-cobertura-percentatges-2eso.cjs
           node scripts/comprova-fraccions-sentit-2eso.cjs
           node scripts/comprova-operacions-racionals-2eso.cjs
           node scripts/comprova-numeric-potencies-families-2eso.cjs
