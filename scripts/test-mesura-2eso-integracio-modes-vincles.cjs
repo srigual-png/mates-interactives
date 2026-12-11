@@ -8,7 +8,7 @@ let seed=0x17112026;const math=Object.create(Math);math.random=()=>{seed=(Math.i
 const elements=new Map(),buttons=[];function el(id){if(!elements.has(id))elements.set(id,{innerHTML:'',textContent:'',style:{},className:'',value:'',disabled:false,focus(){},classList:{add(){},remove(){}},dataset:{}});return elements.get(id)}
 const document={getElementById:el,querySelectorAll(){return buttons}},practice=[],exam=[],screens=[];
 const state={currentTopic:0,level:1,mode:'multi',exCount:0,correctStreak:0,answered:false,examQs:[],examIdx:0,examScore:0,examLog:[]};
-const api={Math:math,console,document,window:{MIAnalytics:{shown(){},answer(){}}},state,TOPICS:[{id:'unitats',name:'Mesura'}],setTimeout(){},setNavContext(){},showScreen(x){screens.push(x)},updateUnitPad(){},registerError(){},miReviewHtml(){return ''},miTheoryLinkHtml(){return ''},markTopicDone(){},processAnswer(ok,answer){practice.push({ok,answer})},processExamAnswer(ok,answer){exam.push({ok,answer})},getExerciseForMode(){return nextEx}};
+const api={Math:math,console,document,window:{MIAnalytics:{shown(){},answer(){}}},state,TOPICS:[{id:'unitats',name:'Mesura'}],setTimeout(){},setNavContext(){},showScreen(x){screens.push(x)},updateUnitPad(){},registerError(){},miReviewHtml(){return ''},miTheoryLinkHtml(){return ''},markTopicDone(){},processAnswer(ok,answer){practice.push({ok,answer})},processExamAnswer(ok,answer){exam.push({ok,answer})},activeMesuraMastery(){return null},mesuraMasteryBar(){},getExerciseForMode(){return nextEx}};
 let nextEx;
 const ctx=vm.createContext(api);
 vm.runInContext(html.slice(beg,end),ctx,{timeout:15000});
