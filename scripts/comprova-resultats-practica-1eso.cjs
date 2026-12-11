@@ -125,8 +125,16 @@ async function main() {
         processPracticeAnswer(true,currentEx.correct);nextEx();
       }
       check(decimalSession.summary().finished&&state.done.includes('decimal_sys'),'Compleció del sistema decimal');
-      run('ops',1,repeat(10,true),true);
-      result(10,0,'100','Objectiu completat: 10 encerts acumulats.');
+      selTopic(TOPICS.findIndex(t=>t.id==='ops'));
+      selLv(1);selMode('multi');startP();
+      const opsSession=activeNumericMastery();
+      check(opsSession.summary().total===30&&opsSession.summary().solved===0,'Inventari real d’Operacions bàsiques');
+      for(let i=0;i<30;i++){
+        const expected=i<12?1:i<24?2:3;
+        check(currentEx.coverageLevel===expected,'Progressió d’Operacions bàsiques');
+        processPracticeAnswer(true,currentEx.correct);nextEx();
+      }
+      check(opsSession.summary().finished&&state.done.includes('ops'),'Compleció d’Operacions bàsiques');
       run('divis',2,[true,false,true],false);
       result(2,1,'66,7');
       check(state.exCount===4,'Pregunta pendent exclosa');
@@ -145,7 +153,7 @@ async function main() {
       checkOpen();
       check(state.answered&&element('openInput').classList.contains('ok'),'Resposta oberta correcta via interfície');
       check(openSession.summary().solved===1&&openSession.summary().errors===0,'Registre de resposta oberta correcta');
-      return {legacyTopics:topics.length,modalities:topics.length*2,masteryTopics:2,openAnswerUi:true};
+      return {legacyTopics:topics.length,modalities:topics.length*2,masteryTopics:3,openAnswerUi:true};
     });
     if(process.env.MI_RESULT_SCREENSHOTS){
       await page.screenshot({fullPage:true,path:resolve(process.env.MI_RESULT_SCREENSHOTS,'resultat-10-de-12.png')});
