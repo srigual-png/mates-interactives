@@ -10,6 +10,7 @@
 <script src="../assets/js/algebraic-equacions-domini-2eso.js"></script>
 <script src="../assets/js/algebraic-problemes-domini-2eso.js"></script>
 <script src="../assets/js/algebraic-relacions-domini-2eso.js"></script>
+<script src="../assets/js/algebraic-funcionslineals-domini-2eso.js"></script>
 <style>
 #screenExercise.mi-algebraic-mastery #streakLabel,
 #screenExercise.mi-algebraic-mastery #miTaskContext,
@@ -3156,7 +3157,7 @@ function selectTopic(i){
 
 function selectLevel(l){state.level=l;document.getElementById('btnLvl1').classList.toggle('active',l===1);document.getElementById('btnLvl2').classList.toggle('active',l===2);}
 function selectMode(m){state.mode=m;document.getElementById('btnModeA').classList.toggle('active',m==='multi');document.getElementById('btnModeB').classList.toggle('active',m==='open');}
-const algebraicMasteryBanks2ESO={patrons:window.MIAlgebraicMasteryPatrons2ESO,expressions:window.MIAlgebraicMasteryExpressions2ESO,equacions:window.MIAlgebraicMasteryEquacions2ESO,problemes:window.MIAlgebraicMasteryProblemes2ESO,relacions:window.MIAlgebraicMasteryRelacions2ESO};
+const algebraicMasteryBanks2ESO={patrons:window.MIAlgebraicMasteryPatrons2ESO,expressions:window.MIAlgebraicMasteryExpressions2ESO,equacions:window.MIAlgebraicMasteryEquacions2ESO,problemes:window.MIAlgebraicMasteryProblemes2ESO,relacions:window.MIAlgebraicMasteryRelacions2ESO,funcionslineals:window.MIAlgebraicMasteryFuncionsLineals2ESO};
 const algebraicMasterySessions2ESO=new Map();
 for(const topic of TOPICS)if(algebraicMasteryBanks2ESO[topic.id])topic.adaptivePractice=true;
 function algebraicMasteryBank(id){return Object.hasOwn(algebraicMasteryBanks2ESO,id)?algebraicMasteryBanks2ESO[id]:null;}
