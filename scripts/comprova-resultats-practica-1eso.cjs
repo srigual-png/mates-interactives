@@ -226,6 +226,18 @@ async function main() {
       }
       check(propSession.summary().finished&&state.done.includes('proporcionalitat'),'Compleció de Proporcionalitat directa');
 
+      selTopic(TOPICS.findIndex(t=>t.id==='percentatges'));
+      selLv(1);selMode('multi');startP();
+      const pctsSession=activeNumericMastery();
+      check(pctsSession.summary().total===39,'Inventari de Percentatges');
+      for(let i=0;i<39;i++){
+        const expected=i<6?1:i<30?2:3;
+        check(currentEx.coverageLevel===expected,'Progressió de Percentatges');
+        processPracticeAnswer(true,currentEx.correct);nextEx();
+      }
+      check(pctsSession.summary().finished&&state.done.includes('percentatges'),'Compleció de Percentatges');
+      check(topics.length===0&&Object.keys(numericMasteryBanks).length===12,'Tots els temes principals de Numèric tenen domini');
+
       // Cas determinista: una resposta oberta real entra pel camp i pel corrector de la interfície.
       const openSession=startNaturalMastery(true);
       check(element('openWrap').style.display==='block','Camp de resposta oberta visible');
@@ -233,7 +245,7 @@ async function main() {
       checkOpen();
       check(state.answered&&element('openInput').classList.contains('ok'),'Resposta oberta correcta via interfície');
       check(openSession.summary().solved===1&&openSession.summary().errors===0,'Registre de resposta oberta correcta');
-      return {legacyTopics:topics.length,modalities:topics.length*2,masteryTopics:11,openAnswerUi:true};
+      return {legacyTopics:topics.length,modalities:topics.length*2,masteryTopics:12,openAnswerUi:true};
     });
     if(process.env.MI_RESULT_SCREENSHOTS){
       await page.screenshot({fullPage:true,path:resolve(process.env.MI_RESULT_SCREENSHOTS,'resultat-10-de-12.png')});
