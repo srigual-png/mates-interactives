@@ -7,6 +7,7 @@
 <script src="../assets/js/numeric-naturals-domini-1eso.js"></script>
 <script src="../assets/js/jerarquia-1eso.js"></script>
 <script src="../assets/js/divisibilitat-1eso.js"></script>
+<script src="../assets/js/numeric-divis-domini-1eso.js"></script>
 <script src="../assets/js/mcd-mcm-1eso.js"></script>
 <script src="../assets/js/enters-1eso.js"></script>
 <script src="../assets/js/decimals-1eso.js"></script>
@@ -3462,7 +3463,7 @@ function resetVariationBagForTopic(topicId){
 }
 // Una entrada per inici de pràctica; els exercicis següents no generen esdeveniments.
 // Cada tema passa al nou model quan té un banc propi. La resta de pràctiques encara fan servir el model anterior.
-const numericMasteryBanks={naturals:window.MINumericMasteryNaturals,decimal_sys:window.MINumericMasteryDecimal,ops:window.MINumericMasteryOps,potencies:window.MINumericMasteryPotencies,jerarquia:window.MINumericMasteryJerarquia};
+const numericMasteryBanks={naturals:window.MINumericMasteryNaturals,decimal_sys:window.MINumericMasteryDecimal,ops:window.MINumericMasteryOps,potencies:window.MINumericMasteryPotencies,jerarquia:window.MINumericMasteryJerarquia,divis:window.MINumericMasteryDivis};
 const numericMasterySessions=new Map();
 function activeNumericMastery(){return numericMasterySessions.get(TOPICS[state.currentTopic]?.id);}
 function showNumericMasterySummary(){
