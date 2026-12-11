@@ -9,6 +9,7 @@
 <script src="../assets/js/numeric-racionals-domini-2eso.js"></script>
 <script src="../assets/js/numeric-fraccions-sentit-domini-2eso.js"></script>
 <script src="../assets/js/numeric-operacions-racionals-domini-2eso.js"></script>
+<script src="../assets/js/numeric-potencies-domini-2eso.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sentit Numèric | Matemàtiques 2n d'ESO</title>
@@ -2868,6 +2869,7 @@ function operationsRationalTheoryAnchor(ex){return ex?.familyAnchor||window.MIDi
 const miPracticeSessionToken=(typeof crypto!=='undefined'&&crypto.randomUUID?crypto.randomUUID():String(Date.now())+'-'+Math.random().toString(36).slice(2));
 function miTheoryLinkHtml(topicId,label,type){
   var href=THEORY_PAGES[topicId];if(!href)return '';var typeNumber=Number(type&&typeof type==='object'?type.type:type);
+  if(topicId==='potencies'&&typeof type==='object'&&/^[a-z-]+$/.test(type?.familyAnchor||''))href+='#'+type.familyAnchor;
   if(topicId==='racionals'&&Number.isFinite(typeNumber)&&RATIONAL_THEORY_ANCHORS[typeNumber])href+='#'+RATIONAL_THEORY_ANCHORS[typeNumber];
   if(topicId==='fraccionsSentit'&&FRACTIONS_MEANING_THEORY_ANCHORS[typeNumber])href+='#'+FRACTIONS_MEANING_THEORY_ANCHORS[typeNumber];
   if(topicId==='operacionsRacionals'){href+='?miReturnToken='+encodeURIComponent(miPracticeSessionToken)+'#'+operationsRationalTheoryAnchor(type&&typeof type==='object'?type:{type:Number(type),topicId});}
@@ -2925,7 +2927,7 @@ function registerError(ex,studentAnswer,source='practice'){
     topicId:ex.topicId||topic.id,topicName:topic.name,type:ex.type,difficultyVariant:ex.difficultyVariant,
     question:ex.question,correct:ex.type===10&&ex.topicId==='racionals'?'Una resposta possible: '+ex.correct:ex.correct,answer:studentAnswer,
     options:[...(ex.options||[])],guide:[...(ex.guide||[])],review:miReviewPoints(ex),solution:[...(ex.solution||[])],
-    level:source==='exam'?0:state.level,source,timestamp:new Date().toISOString(),familyId:ex.familyId||null,taskDifficulty:ex.taskDifficulty||window.MIDifficulty?.operationsRationalInfo?.(ex)?.level||null,variantId:ex.variantId||null
+    level:source==='exam'?0:state.level,source,timestamp:new Date().toISOString(),familyId:ex.familyId||null,familyAnchor:ex.familyAnchor||null,taskDifficulty:ex.taskDifficulty||window.MIDifficulty?.operationsRationalInfo?.(ex)?.level||null,variantId:ex.variantId||null
   };
   const last=state.errors[state.errors.length-1];
   if(!(last&&last.topicId===err.topicId&&last.type===err.type&&last.question===err.question&&last.answer===err.answer&&last.source===err.source))state.errors.push(err);
@@ -2996,7 +2998,7 @@ function selectTopic(i){
   const topicErrors=state.errors.filter(e=>e.topicId===t.id).slice(-4).reverse();
   if(topicErrors.length){
     theory+='<div class="saved-errors-mini"><h4>❌ Errors recents d’aquest bloc</h4>';
-    topicErrors.forEach(e=>{const solId='topicSol_'+String(e.id||Math.random()).replace(/[^a-zA-Z0-9_]/g,'');theory+='<div class="saved-error-row">'+e.question+'<br><span style="color:var(--error)">La teva: <b>'+String(e.answer??'—')+'</b></span> · <span style="color:var(--success)">Correcta: <b>'+String(e.correct??'—')+'</b></span>'+miReviewHtml(e)+(['racionals','fraccionsSentit','operacionsRacionals','aproximacions','proporcionalitat','percentatges','recomptes'].includes(e.topicId)?miTheoryLinkHtml(e.topicId,undefined,e):'')+(Array.isArray(e.solution)&&e.solution.length?'<button class="sol-btn" style="margin-top:7px" onclick="toggleSavedSolution(\''+solId+'\',this)">📘 Veure explicació</button><div class="solution-box" id="'+solId+'">'+e.solution.map((x,i)=>'<div class="step"><b>Pas '+(i+1)+':</b> <span class="highlight">'+x+'</span></div>').join('')+'</div>':'')+'</div>'});
+    topicErrors.forEach(e=>{const solId='topicSol_'+String(e.id||Math.random()).replace(/[^a-zA-Z0-9_]/g,'');theory+='<div class="saved-error-row">'+e.question+'<br><span style="color:var(--error)">La teva: <b>'+String(e.answer??'—')+'</b></span> · <span style="color:var(--success)">Correcta: <b>'+String(e.correct??'—')+'</b></span>'+miReviewHtml(e)+(['racionals','fraccionsSentit','operacionsRacionals','potencies','aproximacions','proporcionalitat','percentatges','recomptes'].includes(e.topicId)?miTheoryLinkHtml(e.topicId,undefined,e):'')+(Array.isArray(e.solution)&&e.solution.length?'<button class="sol-btn" style="margin-top:7px" onclick="toggleSavedSolution(\''+solId+'\',this)">📘 Veure explicació</button><div class="solution-box" id="'+solId+'">'+e.solution.map((x,i)=>'<div class="step"><b>Pas '+(i+1)+':</b> <span class="highlight">'+x+'</span></div>').join('')+'</div>':'')+'</div>'});
     theory+='<button class="btn-secondary" style="border-color:var(--error);color:var(--error)" onclick="showErrors()">Repassa tots els errors →</button></div>';
   }
   document.getElementById('tabTheory').innerHTML=theory;
@@ -3027,7 +3029,7 @@ function selectLevel(l){state.level=l;document.getElementById('btnLvl1').classLi
 function selectMode(m){state.mode=m;document.getElementById('btnModeA').classList.toggle('active',m==='multi');document.getElementById('btnModeB').classList.toggle('active',m==='open')}
 let percentCoverage=null;
 function activePercentCoverage(){return TOPICS[state.currentTopic]?.id==='percentatges'?percentCoverage:null;}
-const numericMasteryBanks2ESO={racionals:window.MINumericMasteryRacionals2ESO,fraccionsSentit:window.MINumericMasteryFraccionsSentit2ESO,operacionsRacionals:window.MINumericMasteryOperacionsRacionals2ESO};
+const numericMasteryBanks2ESO={racionals:window.MINumericMasteryRacionals2ESO,fraccionsSentit:window.MINumericMasteryFraccionsSentit2ESO,operacionsRacionals:window.MINumericMasteryOperacionsRacionals2ESO,potencies:window.MINumericMasteryPotencies2ESO};
 const numericMasterySessions2ESO=new Map();
 function numericMasteryBank(id){
   if(id==='racionals'&&document.getElementById('rationalTaskDifficulty').value!=='0')return null;
@@ -3217,11 +3219,11 @@ function processAnswer(ok,studentAnswer){
   if(operations){state.operationsAnswered++;if(ok)state.operationsSolved++;state.operationsDifficultyPoints=Math.max(0,state.operationsDifficultyPoints+(ok?1:-1));}
   if(ok){
     state.correctStreak++;
-    document.getElementById('feedbackArea').innerHTML='<div class="feedback-box ok"><h4>✅ Correcte!</h4>Molt bé. La resposta és correcta.</div>'+(progressive?miTheoryLinkHtml(currentEx.topicId,undefined,currentEx.topicId==='operacionsRacionals'?currentEx:currentEx.type):'');
+    document.getElementById('feedbackArea').innerHTML='<div class="feedback-box ok"><h4>✅ Correcte!</h4>Molt bé. La resposta és correcta.</div>'+((progressive||currentEx.coverageCase)?miTheoryLinkHtml(currentEx.topicId,undefined,(currentEx.topicId==='operacionsRacionals'||currentEx.coverageCase)?currentEx:currentEx.type):'');
     if(!coverage&&!progressive&&state.correctStreak>=goal)markTopicDone();
   }else{
     state.correctStreak=Math.max(0,state.correctStreak-1);registerError(currentEx,studentAnswer,'practice');
-    document.getElementById('feedbackArea').innerHTML='<div class="feedback-box ko"><h4>❌ No és correcte</h4><div>La teva resposta: <b style="color:var(--error)">'+String(studentAnswer??'—')+'</b></div><div>Resposta correcta: <b style="color:var(--success)">'+(currentEx.topicId==='racionals'&&currentEx.type===10?'Una resposta possible: ':'')+(currentEx.coverageCase?escapeMasteryText(currentEx.correct):currentEx.correct)+'</b></div>'+miReviewHtml(currentEx)+'<button class="sol-btn" onclick="toggleSolution(this)">📘 Veure explicació</button><div class="solution-box" id="solBox">'+currentEx.solution.map((x,i)=>'<div class="step"><b>Pas '+(i+1)+':</b> <span class="highlight">'+x+'</span></div>').join('')+'</div>'+miTheoryLinkHtml(currentEx.topicId,undefined,currentEx.topicId==='operacionsRacionals'?currentEx:currentEx.type)+'</div>';
+    document.getElementById('feedbackArea').innerHTML='<div class="feedback-box ko"><h4>❌ No és correcte</h4><div>La teva resposta: <b style="color:var(--error)">'+String(studentAnswer??'—')+'</b></div><div>Resposta correcta: <b style="color:var(--success)">'+(currentEx.topicId==='racionals'&&currentEx.type===10?'Una resposta possible: ':'')+(currentEx.coverageCase?escapeMasteryText(currentEx.correct):currentEx.correct)+'</b></div>'+miReviewHtml(currentEx)+'<button class="sol-btn" onclick="toggleSolution(this)">📘 Veure explicació</button><div class="solution-box" id="solBox">'+currentEx.solution.map((x,i)=>'<div class="step"><b>Pas '+(i+1)+':</b> <span class="highlight">'+x+'</span></div>').join('')+'</div>'+miTheoryLinkHtml(currentEx.topicId,undefined,(currentEx.topicId==='operacionsRacionals'||currentEx.coverageCase)?currentEx:currentEx.type)+'</div>';
   }
   if(!coverage&&progressive&&(state.level===1?solvedCount(topicId)>=goal:answeredCount(topicId)>=goal))markTopicDone();
   if(coverage){
@@ -3321,7 +3323,7 @@ function showErrors(){
       const idx=errors.length-1-rev,solId='savedSol_'+idx;
       html+='<div class="app-card" style="border-left:4px solid var(--error)"><h3>❌ '+e.topicName+' · Tipus '+e.type+'</h3><div style="line-height:1.55;margin:8px 0">'+e.question+'</div><div style="font-size:.84rem"><span style="color:var(--error)">La teva: <b>'+String(e.answer??'—')+'</b></span><br><span style="color:var(--success)">Correcta: <b>'+String(e.correct??'—')+'</b></span></div>'+miReviewHtml(e);
       if(e.solution&&e.solution.length)html+='<button class="sol-btn" onclick="toggleSavedSolution(\''+solId+'\',this)">📘 Veure explicació</button><div class="solution-box" id="'+solId+'">'+e.solution.map((x,i)=>'<div class="step"><b>Pas '+(i+1)+':</b> <span class="highlight">'+x+'</span></div>').join('')+'</div>';
-      if(['racionals','fraccionsSentit','operacionsRacionals','aproximacions','proporcionalitat','percentatges','recomptes'].includes(e.topicId))html+=miTheoryLinkHtml(e.topicId,undefined,e);
+      if(['racionals','fraccionsSentit','operacionsRacionals','potencies','aproximacions','proporcionalitat','percentatges','recomptes'].includes(e.topicId))html+=miTheoryLinkHtml(e.topicId,undefined,e);
       html+='<button class="btn-secondary" style="border-color:var(--error);color:var(--error)" onclick="deleteSavedError('+idx+')">🗑️ Esborra aquest error</button></div>';
     });
     html+='<button class="btn-secondary" style="border-color:var(--error);color:var(--error)" onclick="clearSavedErrors()">🗑️ Esborra tots els errors</button>';
