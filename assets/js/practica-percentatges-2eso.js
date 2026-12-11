@@ -29,52 +29,123 @@
   ];
   const tasks=Object.freeze(families.flatMap(([level,family,label,items])=>items.map(([id,...types])=>
     Object.freeze({id,level,family,label,types:Object.freeze(types)}))));
-  const shuffle=(items,random)=>items.map(item=>({item,rank:random()})).sort((a,b)=>a.rank-b.rank).map(x=>x.item);
+  const target=3;
+  const storageKey='mi.2eso.percentatges.domini.v1';
 
-  function create(random=Math.random){
-    const remaining=shuffle(tasks,random),attempts=new Map(),history=new Map();
-    const seenFamilies=new Map();
-    let errors=0,lastTask=null,current=null,answered=false;
+  // Canvis successius: la resposta no és sempre «per sota», a diferència
+  // del tipus 14 original. Només s'usa aquesta variant a la pràctica.
+  const comparisons=[[10,10],[20,20],[25,25],[20,30],[25,40],[50,120],[20,25],[50,100]];
+  function comparison([down,up]){
+    const final=(100-down)*(100+up)/100;
+    const correct=final<100?'Per sota':final>100?'Per sobre':'Igual';
+    const fmt=n=>String(n).replace('.',',');
+    return {
+      topicId:'percentatges',type:14,course:'2n',
+      question:`Una quantitat baixa un <b>${down}%</b> i després puja un <b>${up}%</b> sobre el valor rebaixat. Com queda respecte del valor inicial?`,
+      correct,options:['Per sota','Igual','Per sobre'],
+      guide:['Pots començar amb un valor de 100.','Calcula la pujada sobre el valor que queda, no sobre l’inicial.'],
+      solution:[`De 100 passem a ${100-down} després de la baixada.`,`Després de la pujada queda ${fmt(final)}.`,`Comparat amb 100: ${correct.toLowerCase()}.`],
+      allowOpen:false
+    };
+  }
+  function signature(ex){
+    // Intercanviar l'ordre de dos descomptes no crea una evidència nova.
+    if(ex.type===13)return '13:'+ex.question.match(/\d+/g).map(Number).sort((a,b)=>a-b).join(',');
+    return ex.question.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
+  }
+  function read(storage){
+    try{return JSON.parse(storage?.getItem(storageKey)||'null');}
+    catch{return null;}
+  }
+  function create(random=Math.random,storage){
+    const saved=read(storage);
+    const credits=new Map(tasks.map(task=>[task.id,new Set(
+      (Array.isArray(saved?.credits?.[task.id])?saved.credits[task.id]:[])
+        .filter(key=>typeof key==='string'&&key.length&&key.length<=500).slice(0,target)
+    )]));
+    const attempts=new Map(tasks.map(task=>[task.id,Number.isSafeInteger(saved?.attempts?.[task.id])&&saved.attempts[task.id]>=0?saved.attempts[task.id]:credits.get(task.id).size]));
+    const history=new Map(tasks.map(task=>[task.id,typeof saved?.history?.[task.id]?.key==='string'?saved.history[task.id]:null]));
+    const count=task=>credits.get(task.id).size;
+    const pick=items=>items[Math.floor(random()*items.length)];
+    let lastTask=tasks.find(task=>task.id===saved?.lastTask);
+    let errors=Number.isSafeInteger(saved?.errors)&&saved.errors>=0?saved.errors:0;
+    let current=null,currentEx=null,currentKey=null;
+    function save(){
+      try{
+        storage?.setItem(storageKey,JSON.stringify({
+          credits:Object.fromEntries(tasks.map(task=>[task.id,[...credits.get(task.id)]])),
+          attempts:Object.fromEntries(attempts),history:Object.fromEntries(history),
+          lastTask:lastTask.id,errors
+        }));
+      }catch{ /* La pràctica continua encara que no es pugui desar. */ }
+    }
     function next(){
-      if(current&&!answered)return current;
+      const remaining=tasks.filter(task=>count(task)<target);
       if(!remaining.length)return null;
-      // Una resposta errònia no tanca la tasca ni permet saltar el nivell.
-      const level=Math.min(...remaining.map(item=>item.level));
-      let candidates=remaining.filter(item=>item.level===level);
-      if(candidates.length>1)candidates=candidates.filter(item=>item!==lastTask);
-      const n=Math.min(...candidates.map(item=>attempts.get(item.id)||0));
-      candidates=candidates.filter(item=>(attempts.get(item.id)||0)===n);
-      if(lastTask&&candidates.some(item=>item.family!==lastTask.family))candidates=candidates.filter(item=>item.family!==lastTask.family);
-      current=candidates.sort((a,b)=>(seenFamilies.get(a.family)||0)-(seenFamilies.get(b.family)||0))[0];
-      answered=false;
-      return current;
+      const level=Math.min(...remaining.map(task=>task.level));
+      let candidates=remaining.filter(task=>task.level===level);
+      if(candidates.length>1)candidates=candidates.filter(task=>task!==lastTask);
+      const least=Math.min(...candidates.map(task=>attempts.get(task.id)));
+      candidates=candidates.filter(task=>attempts.get(task.id)===least);
+      const otherFamily=candidates.filter(task=>task.family!==lastTask?.family);
+      return pick(otherFamily.length?otherFamily:candidates);
     }
     function answer(ok){
-      if(!current||answered)return;
-      answered=true;
-      lastTask=current;
-      attempts.set(current.id,(attempts.get(current.id)||0)+1);
-      seenFamilies.set(current.family,(seenFamilies.get(current.family)||0)+1);
-      if(ok)remaining.splice(remaining.indexOf(current),1);
+      if(!current||!currentEx)return;
+      const id=current.id;
+      if(ok)credits.get(id).add(currentKey);
       else errors++;
+      lastTask=current;
+      attempts.set(id,attempts.get(id)+1);
+      history.set(id,{key:currentKey,type:currentEx.type});
+      current=null;currentEx=null;currentKey=null;
+      save();
     }
     function exercise(generate,open,number){
+      if(currentEx)return open&&currentEx.allowOpen===false?asOpen(currentEx,number):currentEx;
       const task=next();
       if(!task)return null;
-      const previous=history.get(task.id);
+      const earned=credits.get(task.id),previous=history.get(task.id);
       const alternate=task.types.filter(type=>type!==previous?.type);
       const types=alternate.length?alternate:task.types;
-      const type=types[Math.floor(random()*types.length)];
-      let question=generate(type);
-      for(let i=0;previous?.question===question.question&&i<12;i++)question=generate(type);
-      history.set(task.id,{type,question:question.question});
-      question={...question,taskDifficulty:task.level,coverageTask:task.id,coverageFamily:task.family};
-      if(open&&question.allowOpen===false)question=asOpen(question,number);
-      return question;
+      let ex,key;
+      if(task.types.includes(14)){
+        const pool=comparisons.map(comparison);
+        const usedOutcomes=new Set(pool.filter(item=>earned.has(signature(item))).map(item=>item.correct));
+        const unseen=pool.filter(item=>!usedOutcomes.has(item.correct));
+        let variants=unseen.filter(item=>signature(item)!==previous?.key);
+        if(!variants.length)variants=unseen;
+        ex=pick(variants);
+        key=signature(ex);
+      }else{
+        // La coincidència accidental mai no dona un altre encert.
+        // Totes les tasques tenen com a mínim tres variants disponibles.
+        for(let i=0;i<120;i++){
+          ex=generate(pick(i<20?types:task.types));
+          key=signature(ex);
+          if(!earned.has(key)&&(key!==previous?.key||i>=60))break;
+          ex=null;
+        }
+        if(!ex)throw new Error('No s’ha pogut generar una variant nova de '+task.id);
+      }
+      current=task;currentKey=key;
+      currentEx={...ex,taskDifficulty:task.level,coverageTask:task.id,coverageFamily:task.family};
+      return open&&ex.allowOpen===false?asOpen(currentEx,number):currentEx;
     }
-    return Object.freeze({exercise,answer,summary:()=>({
-      total:tasks.length,solved:tasks.length-remaining.length,errors,finished:remaining.length===0
-    })});
+    const summary=()=>{
+      const mastered=tasks.filter(task=>count(task)===target).length;
+      return {total:tasks.length*target,solved:tasks.reduce((sum,task)=>sum+count(task),0),
+        tasks:tasks.length,mastered,errors,finished:mastered===tasks.length};
+    };
+    return Object.freeze({exercise,answer,summary});
+  }
+  function localStorageOrNull(){
+    try{return root.localStorage;}catch{return null;}
+  }
+  function resume(){return create(Math.random,localStorageOrNull());}
+  function restart(){
+    try{localStorageOrNull()?.removeItem(storageKey);}catch{}
+    return create(Math.random,localStorageOrNull());
   }
   function asOpen(ex,number){
     let prompt,check,question=ex.question;
@@ -92,14 +163,13 @@
         return !!actual&&!!expected&&!parts[1].includes('%')&&!parts[1].includes('/')&&actual[0]*expected[1]===expected[0]*actual[1];
       };
     }else if(ex.type===14){
-      question=question.replace('Torna al valor inicial?','El resultat queda per sota, igual o per sobre del valor inicial?');
       prompt='Escriu «per sota», «igual» o «per sobre».';
-      check=value=>/^(per sota( del valor inicial)?|queda per sota del valor inicial)$/.test(normalize(value));
+      check=value=>normalize(value).replace(/^(queda |és )/,'').replace(/ (del|al) valor inicial$/,'')===normalize(ex.correct);
     }else if(ex.type===15){
       prompt='Escriu «A» o «B».';
       check=value=>normalize(value)===normalize(ex.correct)||normalize(value)===ex.correct.slice(-1).toLowerCase();
     }else throw new Error('Falta el format de resposta oberta d’aquest exercici.');
     return {...ex,question,allowOpen:true,openHint:prompt,coverageOpenCheck:check};
   }
-  root.MIPercentCoverage2ESO=Object.freeze({tasks,create});
+  root.MIPercentCoverage2ESO=Object.freeze({tasks,create,resume,restart});
 })(window);

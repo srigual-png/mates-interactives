@@ -117,7 +117,8 @@ nav h1{font-size:1.05rem;font-weight:800;color:var(--primary);text-align:center;
 .streak-label{font-size:.78rem;color:var(--muted);white-space:nowrap}
 #screenIntro.mi-percent-coverage .mi-difficulty-control,
 #screenExercise.mi-percent-coverage #miTaskContext,
-#screenExercise.mi-percent-coverage #streakLabel{display:none}
+#screenExercise.mi-percent-coverage #streakLabel,
+#screenExercise.mi-percent-summary :is(#exNum,#exQuestion,#guideSteps,#optionsGrid,#openWrap){display:none}
 .ex-num{font-size:.78rem;color:var(--muted);margin-bottom:6px}
 .ex-question{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;font-size:1rem;text-align:center;margin-bottom:14px;box-shadow:var(--shadow);min-height:80px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px}
 .ex-question .q-text{font-weight:600;color:var(--text);line-height:1.6;width:100%}
@@ -344,7 +345,7 @@ button:focus-visible,a:focus-visible,[onclick]:focus-visible{outline:3px solid c
     <button class="mode-btn active" id="btnModeA" onclick="selectMode('multi')">🔘 Opció múltiple</button>
     <button class="mode-btn" id="btnModeB" onclick="selectMode('open')">✍️ Resposta oberta</button>
   </div>
-  <button class="btn-primary" onclick="startPractice()">Comença a practicar →</button>
+  <button class="btn-primary" id="startNumericPractice" onclick="startPractice()">Comença a practicar →</button>
   <button type="button" id="miTopicExamLaunch" class="theory-page-link mi-topic-exam-launch" onclick="miTopicExam.showOffers(this.dataset.topic)" hidden>📝 Examen del tema</button>
 </div>
 
@@ -2943,6 +2944,11 @@ function setNavContext(title,showBack=false,showSense=false){
 }
 function showHome(){setNavContext('Sentit Numèric · 2n ESO',false,true);renderHome();showScreen('screenHome')}
 function goBack(){
+  if(currentScreen==='screenExercise'&&activePercentCoverage()){
+    if(document.getElementById('screenExercise').classList.contains('mi-percent-summary'))showHome();
+    else showPercentCoverageSummary();
+    return;
+  }
   if(currentScreen==='screenExercise'){if(['racionals','fraccionsSentit','operacionsRacionals','aproximacions','proporcionalitat','percentatges','recomptes'].includes(TOPICS[state.currentTopic]?.id))showCongrats();else selectTopic(state.currentTopic);return}
   if(currentScreen==='screenIntro'||currentScreen==='screenExam'||currentScreen==='screenApp'){showHome();return}
   showHome();
@@ -3002,6 +3008,9 @@ function selectTopic(i){
   const examLaunch=document.getElementById('miTopicExamLaunch');
   examLaunch.hidden=t.course!=='2n'||t.exam2n!==true;
   examLaunch.dataset.topic=t.id;
+  const percentSummary=t.id==='percentatges'?(percentCoverage??MIPercentCoverage2ESO.resume()).summary():null;
+  document.getElementById('startNumericPractice').textContent=percentSummary?.finished?'Veure el resum →':
+    percentSummary&&(percentSummary.solved||percentSummary.errors)?'Continua practicant →':'Comença a practicar →';
   document.getElementById('rationalDifficultyControl').hidden=t.id!=='racionals';
   showScreen('screenIntro');
 }
@@ -3023,21 +3032,31 @@ function updatePercentCoverageBar(session){
   }
   const {solved,total}=session.summary();
   fill.style.width=100*solved/total+'%';
-  bar.setAttribute('role','progressbar');bar.setAttribute('aria-label','Exercicis diferents resolts');
+  bar.setAttribute('role','progressbar');bar.setAttribute('aria-label','Progrés de Percentatges');
   bar.setAttribute('aria-valuemin','0');bar.setAttribute('aria-valuemax',total);bar.setAttribute('aria-valuenow',solved);
 }
 function showPercentCoverageSummary(){
   const session=activePercentCoverage(),summary=session.summary();
   const title=summary.finished?'Has completat el tema':'Resum de la pràctica';
-  const action=summary.finished?'':'<button class="btn-primary" onclick="showExercise()">Continua practicant</button>';
+  document.getElementById('screenExercise').classList.add('mi-percent-summary');
+  updatePercentCoverageBar(session);
+  setNavContext('Percentatges',true,true);showScreen('screenExercise');
+  const action=summary.finished?'<button class="btn-secondary" onclick="startPractice(true)">Torna a practicar</button>':
+    '<button class="btn-primary" onclick="showExercise()">Continua practicant</button>';
   document.getElementById('feedbackArea').innerHTML='<div class="congrats"><h2 tabindex="-1">'+title+'</h2><p>'+
-    summary.solved+' de '+summary.total+' exercicis diferents resolts · '+summary.errors+' errors</p>'+
-    action+'<button class="btn-secondary" onclick="showHome()">Torna al menú</button></div>';
+    summary.mastered+' de '+summary.tasks+' tasques superades</p><p>'+
+    summary.solved+' de '+summary.total+' encerts · '+summary.errors+(summary.errors===1?' error':' errors')+'</p>'+
+    action+'<button class="btn-secondary" onclick="showHome()">'+(summary.finished?'Torna al menú':'Surt de la pràctica')+'</button></div>';
   for(const id of ['btnNext','btnChangeTopic'])document.getElementById(id).style.display='none';
   document.querySelector('#feedbackArea h2').focus();
 }
 // Una entrada per inici de pràctica; els exercicis següents no generen esdeveniments.
-function startPractice(){percentCoverage=TOPICS[state.currentTopic]?.id==='percentatges'?MIPercentCoverage2ESO.create():null;window.MIAnalytics?.start();state.exCount=0;state.correctStreak=0;state.rationalSolved=0;state.rationalAnswered=0;state.rationalDifficultyPoints=0;state.fractionsSolved=0;state.fractionsAnswered=0;state.fractionsDifficultyPoints=0;state.operationsSolved=0;state.operationsAnswered=0;state.operationsDifficultyPoints=0;fractionsMeaningFamilyBag=[];operationsRationalFamilyBags={};operationsRationalLastFamily=null;resetVariationSession();showExercise();}
+function startPractice(restartPercent=false){
+  if(TOPICS[state.currentTopic]?.id==='percentatges'){
+    percentCoverage=restartPercent?MIPercentCoverage2ESO.restart():(percentCoverage??MIPercentCoverage2ESO.resume());
+    if(percentCoverage.summary().finished){showPercentCoverageSummary();return;}
+  }
+  window.MIAnalytics?.start();state.exCount=0;state.correctStreak=0;state.rationalSolved=0;state.rationalAnswered=0;state.rationalDifficultyPoints=0;state.fractionsSolved=0;state.fractionsAnswered=0;state.fractionsDifficultyPoints=0;state.operationsSolved=0;state.operationsAnswered=0;state.operationsDifficultyPoints=0;fractionsMeaningFamilyBag=[];operationsRationalFamilyBags={};operationsRationalLastFamily=null;resetVariationSession();showExercise();}
 
 /* ── PRÀCTICA ──────────────────────────────────────────────── */
 let operationsRationalFamilyBags={},operationsRationalLastFamily=null;
@@ -3088,6 +3107,7 @@ function getExerciseForMode(){
 function showExercise(){
   const coverage=activePercentCoverage();
   if(coverage?.summary().finished){showPercentCoverageSummary();return;}
+  document.getElementById('screenExercise').classList.remove('mi-percent-summary');
   state.answered=false;window.MIAnalytics?.shown();currentEx=getExerciseForMode();state.exCount++;
   updatePercentCoverageBar(coverage);
   const topicId=TOPICS[state.currentTopic].id,rational=topicId==='racionals',fractions=topicId==='fraccionsSentit',operations=topicId==='operacionsRacionals',progressive=rational||fractions||operations,goal=state.level===1?10:20;
