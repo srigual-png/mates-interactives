@@ -8,6 +8,7 @@
 <script src="../assets/js/espacial-simetria-axial-domini-3eso.js"></script>
 <script src="../assets/js/espacial-simetria-central-domini-3eso.js"></script>
 <script src="../assets/js/espacial-mosaics-domini-3eso.js"></script>
+<script src="../assets/js/espacial-transformacions-domini-3eso.js"></script>
 <link rel="stylesheet" href="../assets/css/practica-domini-3eso.css">
 <link rel="stylesheet" href="../assets/css/dificultat-mi.css">
 <script src="../assets/js/validacio-respostes.js"></script>
@@ -1802,7 +1803,7 @@ const TOPICS=[
   {id:'simetriaAxial',course:'3r',exam3r:true,adaptivePractice:true,icon:'🪞',name:'Simetria axial',short:'Eixos de simetria · punts simètrics · rectes x=k i y=k · propietats',theoryKey:'simetriaAxial',gen:genSimetriaAxialVariat},
   {id:'simetriaCentral',course:'3r',exam3r:true,adaptivePractice:true,icon:'🎯',name:'Simetria central i composicions',short:'Centre de simetria · gir de 180° · transformacions encadenades · ordre',theoryKey:'simetriaCentral',gen:genSimetriaCentralVariat},
   {id:'mosaics',course:'3r',exam3r:true,adaptivePractice:true,icon:'🧩',name:'Mosaics i recobriments',short:'Tesel·lacions · 360° al vèrtex · polígons regulars · patrons i justificació',theoryKey:'mosaics',gen:genMosaicsVariat},
-  {id:'transformacionsCoord',course:'3r',exam3r:true,icon:'📍',name:'Transformacions i coordenades',short:'Regles analítiques · preimatges · identificació de moviments · composició',theoryKey:'transformacionsCoord',gen:genTransformacionsCoordVariat},
+  {id:'transformacionsCoord',course:'3r',exam3r:true,adaptivePractice:true,icon:'📍',name:'Transformacions i coordenades',short:'Regles analítiques · preimatges · identificació de moviments · composició',theoryKey:'transformacionsCoord',gen:genTransformacionsCoordVariat},
   {id:'geoAlgebra',course:'3r',exam3r:true,icon:'🔢',name:'Geometria i àlgebra',short:'Models d’àrees · identitats notables · factorització · perímetres i expressions',theoryKey:'geoAlgebra',gen:genGeoAlgebraVariat},
   {id:'visualitzacio',course:'3r',exam3r:true,icon:'📊',name:'Visualització i modelització',short:'Interseccions · nombres figurats · paràboles · hipèrboles · patrons',theoryKey:'visualitzacio',gen:genVisualitzacioVariat},
   {id:'ampliacioA',course:'ext',exam3r:false,icon:'⭐',name:'Ampliació A · Transformacions combinades',short:'Composicions de 2 i 3 moviments · inverses · equivalències',theoryKey:'ampliacioA',gen:genAmpliacioAVariat},
@@ -1966,7 +1967,7 @@ function showTab(id,btn){
 function selectLevel(l){state.level=l;document.getElementById('btnLvl1').classList.toggle('active',l===1);document.getElementById('btnLvl2').classList.toggle('active',l===2)}
 function selectMode(m){state.mode=m;document.getElementById('btnModeA').classList.toggle('active',m==='multi');document.getElementById('btnModeB').classList.toggle('active',m==='open')}
 const mastery3Sessions=new Map();
-const mastery3Banks={translacions:window.MIEspacialMasteryTranslacions3ESO,girs:window.MIEspacialMasteryGirs3ESO,simetriaAxial:window.MIEspacialMasterySimetriaAxial3ESO,simetriaCentral:window.MIEspacialMasterySimetriaCentral3ESO,mosaics:window.MIEspacialMasteryMosaics3ESO};
+const mastery3Banks={translacions:window.MIEspacialMasteryTranslacions3ESO,girs:window.MIEspacialMasteryGirs3ESO,simetriaAxial:window.MIEspacialMasterySimetriaAxial3ESO,simetriaCentral:window.MIEspacialMasterySimetriaCentral3ESO,mosaics:window.MIEspacialMasteryMosaics3ESO,transformacionsCoord:window.MIEspacialMasteryTransformacions3ESO};
 const mastery3Bank=()=>mastery3Banks[TOPICS[state.currentTopic]?.id];
 function activeMastery3(){return mastery3Bank()?mastery3Sessions.get(TOPICS[state.currentTopic].id):null;}
 function updateMastery3Bar(session){
