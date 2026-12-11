@@ -11,6 +11,7 @@
 <script src="../assets/js/espacial-cossos-domini-2eso.js"></script>
 <script src="../assets/js/espacial-visual3d-domini-2eso.js"></script>
 <script src="../assets/js/espacial-coordenades-domini-2eso.js"></script>
+<script src="../assets/js/espacial-modelitzacio-domini-2eso.js"></script>
 <style>
 #screenExercise.mi-espacial-mastery #streakLabel,
 #screenExercise.mi-espacial-mastery #miTaskContext,
@@ -2028,7 +2029,7 @@ function showTab(id,btn){
 }
 function selectLevel(l){state.level=l;document.getElementById('btnLvl1').classList.toggle('active',l===1);document.getElementById('btnLvl2').classList.toggle('active',l===2)}
 function selectMode(m){state.mode=m;document.getElementById('btnModeA').classList.toggle('active',m==='multi');document.getElementById('btnModeB').classList.toggle('active',m==='open')}
-const espacialMasteryBanks2ESO={semblanca:window.MIEspacialMasterySemblanca2ESO,tales:window.MIEspacialMasteryTales2ESO,pitagores:window.MIEspacialMasteryPitagores2ESO,cossos:window.MIEspacialMasteryCossos2ESO,visual3d:window.MIEspacialMasteryVisual3d2ESO,coordenades:window.MIEspacialMasteryCoordenades2ESO};
+const espacialMasteryBanks2ESO={semblanca:window.MIEspacialMasterySemblanca2ESO,tales:window.MIEspacialMasteryTales2ESO,pitagores:window.MIEspacialMasteryPitagores2ESO,cossos:window.MIEspacialMasteryCossos2ESO,visual3d:window.MIEspacialMasteryVisual3d2ESO,coordenades:window.MIEspacialMasteryCoordenades2ESO,modelitzacio:window.MIEspacialMasteryModelitzacio2ESO};
 const espacialMasterySessions2ESO=new Map();
 function espacialMasteryBank(id){return Object.hasOwn(espacialMasteryBanks2ESO,id)?espacialMasteryBanks2ESO[id]:null;}
 function getEspacialMastery(id,restart=false){
