@@ -12,6 +12,7 @@
 <script src="../assets/js/estocastic-poligons-domini-1eso.js"></script>
 <script src="../assets/js/estocastic-mitjana-domini-1eso.js"></script>
 <script src="../assets/js/estocastic-mediana-domini-1eso.js"></script>
+<script src="../assets/js/estocastic-moda-domini-1eso.js"></script>
 <link rel="stylesheet" href="../assets/css/dificultat-mi.css">
 <script src="../assets/js/validacio-respostes.js"></script>
 <meta charset="utf-8"/>
@@ -2728,7 +2729,8 @@ const stochasticMasteryBanks={
   sectors:window.MIEstocMasterySectors,
   poligons:window.MIEstocMasteryPoligons,
   mitjana:window.MIEstocMasteryMitjana,
-  mediana:window.MIEstocMasteryMediana
+  mediana:window.MIEstocMasteryMediana,
+  moda:window.MIEstocMasteryModa
 };
 const stochasticMasterySessions=new Map();
 for(const t of TOPICS)if(stochasticMasteryBanks[t.id])t.adaptivePractice=true;
