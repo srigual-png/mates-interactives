@@ -109,10 +109,22 @@ async function main() {
         nextEx();
       }
       check(naturalSession.summary().finished&&state.done.includes('naturals')&&element('sEx').classList.contains('mi-numeric-summary'),'Resum i compleció de Naturals');
-      run('decimal_sys',1,[true,true,false,false,...repeat(8,true)],false,8);
-      result(10,2,'83,3');
-      run('decimal_sys',1,[true,true,false,false,...repeat(10,true)],true,10);
-      result(12,2,'85,7','Objectiu completat: 10 punts de progrés.');
+      selTopic(TOPICS.findIndex(t=>t.id==='decimal_sys'));
+      selLv(1);selMode('multi');startP();
+      const decimalSession=activeNumericMastery();
+      check(decimalSession.summary().total===21&&decimalSession.summary().solved===0,'Inventari real del sistema decimal');
+      for(let i=0;i<21;i++){
+        const expected=i<12?1:i<18?2:3;
+        check(currentEx.coverageLevel===expected,'Progressió del sistema decimal');
+        if(i===1){
+          processPracticeAnswer(false,'Resposta de prova');
+          check(decimalSession.summary().solved===1&&decimalSession.summary().errors===1,'Un error no esborra els encerts de Decimal');
+          nextEx();
+          check(currentEx.coverageLevel===expected,'Un error no obre el nivell següent a Decimal');
+        }
+        processPracticeAnswer(true,currentEx.correct);nextEx();
+      }
+      check(decimalSession.summary().finished&&state.done.includes('decimal_sys'),'Compleció del sistema decimal');
       run('ops',1,repeat(10,true),true);
       result(10,0,'100','Objectiu completat: 10 encerts acumulats.');
       run('divis',2,[true,false,true],false);
@@ -133,7 +145,7 @@ async function main() {
       checkOpen();
       check(state.answered&&element('openInput').classList.contains('ok'),'Resposta oberta correcta via interfície');
       check(openSession.summary().solved===1&&openSession.summary().errors===0,'Registre de resposta oberta correcta');
-      return {legacyTopics:topics.length,modalities:topics.length*2,masteryTopics:1,openAnswerUi:true};
+      return {legacyTopics:topics.length,modalities:topics.length*2,masteryTopics:2,openAnswerUi:true};
     });
     if(process.env.MI_RESULT_SCREENSHOTS){
       await page.screenshot({fullPage:true,path:resolve(process.env.MI_RESULT_SCREENSHOTS,'resultat-10-de-12.png')});

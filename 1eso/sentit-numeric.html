@@ -14,6 +14,7 @@
 <script src="../assets/js/proporcionalitat-1eso.js"></script>
 <script src="../assets/js/percentatges-1eso.js"></script>
 <script src="../assets/js/practica-sistema-decimal-1eso.js"></script>
+<script src="../assets/js/numeric-sistema-decimal-domini-1eso.js"></script>
 <link rel="stylesheet" href="../assets/css/dificultat-mi.css">
 <script src="../assets/js/validacio-respostes.js"></script>
 <meta charset="UTF-8">
@@ -3458,7 +3459,7 @@ function resetVariationBagForTopic(topicId){
 }
 // Una entrada per inici de pràctica; els exercicis següents no generen esdeveniments.
 // Cada tema passa al nou model quan té un banc propi. La resta de pràctiques encara fan servir el model anterior.
-const numericMasteryBanks={naturals:window.MINumericMasteryNaturals};
+const numericMasteryBanks={naturals:window.MINumericMasteryNaturals,decimal_sys:window.MINumericMasteryDecimal};
 const numericMasterySessions=new Map();
 function activeNumericMastery(){return numericMasterySessions.get(TOPICS[state.currentTopic]?.id);}
 function showNumericMasterySummary(){
@@ -3840,7 +3841,7 @@ function processPracticeAnswer(isOk,studentAnswer,message){
       fb.innerHTML='<div class="fb ok"><h4>✅ Correcte!</h4>'+(finished?'Has completat tots els casos.':'Molt bé, segueix així.')+'</div>';
     }else{
       registerError(ex,studentAnswer,'practice');
-      fb.innerHTML='<div class="fb ko"><h4>❌ No és correcte</h4>Resposta correcta: <b>'+escHtml(ex.correct)+'</b>'+
+      fb.innerHTML='<div class="fb ko"><h4>❌ No és correcte</h4>'+ (message?'<p>'+escHtml(message)+'</p>':'') +'Resposta correcta: <b>'+escHtml(ex.correct)+'</b>'+
         miReviewHtml(ex)+'<b>📘 Resolució:</b><div class="solbox">'+solSteps(ex.solution)+'</div>'+
         miTheoryLinkHtml(ex.topicId,undefined,ex.theoryAnchor)+'</div>';
     }
