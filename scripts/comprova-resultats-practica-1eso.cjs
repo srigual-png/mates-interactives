@@ -215,6 +215,17 @@ async function main() {
       }
       check(fractionsSession.summary().finished&&state.done.includes('fraccions'),'Compleció de Fraccions');
 
+      selTopic(TOPICS.findIndex(t=>t.id==='proporcionalitat'));
+      selLv(1);selMode('multi');startP();
+      const propSession=activeNumericMastery();
+      check(propSession.summary().total===27,'Inventari de Proporcionalitat directa');
+      for(let i=0;i<27;i++){
+        const expected=i<9?1:i<18?2:3;
+        check(currentEx.coverageLevel===expected,'Progressió de Proporcionalitat directa');
+        processPracticeAnswer(true,currentEx.correct);nextEx();
+      }
+      check(propSession.summary().finished&&state.done.includes('proporcionalitat'),'Compleció de Proporcionalitat directa');
+
       // Cas determinista: una resposta oberta real entra pel camp i pel corrector de la interfície.
       const openSession=startNaturalMastery(true);
       check(element('openWrap').style.display==='block','Camp de resposta oberta visible');
@@ -222,7 +233,7 @@ async function main() {
       checkOpen();
       check(state.answered&&element('openInput').classList.contains('ok'),'Resposta oberta correcta via interfície');
       check(openSession.summary().solved===1&&openSession.summary().errors===0,'Registre de resposta oberta correcta');
-      return {legacyTopics:topics.length,modalities:topics.length*2,masteryTopics:10,openAnswerUi:true};
+      return {legacyTopics:topics.length,modalities:topics.length*2,masteryTopics:11,openAnswerUi:true};
     });
     if(process.env.MI_RESULT_SCREENSHOTS){
       await page.screenshot({fullPage:true,path:resolve(process.env.MI_RESULT_SCREENSHOTS,'resultat-10-de-12.png')});
