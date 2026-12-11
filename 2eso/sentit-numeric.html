@@ -12,6 +12,7 @@
 <script src="../assets/js/numeric-potencies-domini-2eso.js"></script>
 <script src="../assets/js/numeric-aproximacions-domini-2eso.js"></script>
 <script src="../assets/js/numeric-proporcionalitat-domini-2eso.js"></script>
+<script src="../assets/js/numeric-recomptes-domini-2eso.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sentit Numèric | Matemàtiques 2n d'ESO</title>
@@ -3031,7 +3032,7 @@ function selectLevel(l){state.level=l;document.getElementById('btnLvl1').classLi
 function selectMode(m){state.mode=m;document.getElementById('btnModeA').classList.toggle('active',m==='multi');document.getElementById('btnModeB').classList.toggle('active',m==='open')}
 let percentCoverage=null;
 function activePercentCoverage(){return TOPICS[state.currentTopic]?.id==='percentatges'?percentCoverage:null;}
-const numericMasteryBanks2ESO={racionals:window.MINumericMasteryRacionals2ESO,fraccionsSentit:window.MINumericMasteryFraccionsSentit2ESO,operacionsRacionals:window.MINumericMasteryOperacionsRacionals2ESO,potencies:window.MINumericMasteryPotencies2ESO,aproximacions:window.MINumericMasteryAproximacions2ESO,proporcionalitat:window.MINumericMasteryProporcionalitat2ESO};
+const numericMasteryBanks2ESO={racionals:window.MINumericMasteryRacionals2ESO,fraccionsSentit:window.MINumericMasteryFraccionsSentit2ESO,operacionsRacionals:window.MINumericMasteryOperacionsRacionals2ESO,potencies:window.MINumericMasteryPotencies2ESO,aproximacions:window.MINumericMasteryAproximacions2ESO,proporcionalitat:window.MINumericMasteryProporcionalitat2ESO,recomptes:window.MINumericMasteryRecomptes2ESO};
 const numericMasterySessions2ESO=new Map();
 function numericMasteryBank(id){
   if(id==='racionals'&&document.getElementById('rationalTaskDifficulty').value!=='0')return null;
