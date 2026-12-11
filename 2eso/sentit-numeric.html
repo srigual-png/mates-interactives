@@ -7,6 +7,7 @@
 <script src="../assets/js/practica-percentatges-2eso.js"></script>
 <script src="../assets/js/practica-domini-mi.js"></script>
 <script src="../assets/js/numeric-racionals-domini-2eso.js"></script>
+<script src="../assets/js/numeric-fraccions-sentit-domini-2eso.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sentit Numèric | Matemàtiques 2n d'ESO</title>
@@ -2987,7 +2988,7 @@ function selectTopic(i){
 
   state.currentTopic=i;
   const t=TOPICS[i],th=TEORIA[t.theoryKey];
-  document.getElementById('screenIntro').classList.toggle('mi-percent-coverage',['percentatges','racionals'].includes(t.id));
+  document.getElementById('screenIntro').classList.toggle('mi-percent-coverage',t.id==='percentatges'||Boolean(numericMasteryBank(t.id)));
   setNavContext(t.name,true,true);
   const extTag=t.course==='amp2n'?'<span class="extension-chip">Ampliació 2n</span>':t.course==='3r'?'<span class="extension-chip">Prepara 3r</span>':'';
   let theory='<div class="theory-box"><h3>'+th.title+' '+extTag+'</h3><div>'+th.text+'</div>'+th.formulas.map(x=>'<div class="formula">'+x+'</div>').join('')+(th.history?'<div class="history-box">'+th.history+'</div>':'')+'</div>';
@@ -3010,7 +3011,7 @@ function selectTopic(i){
   const examLaunch=document.getElementById('miTopicExamLaunch');
   examLaunch.hidden=t.course!=='2n'||t.exam2n!==true;
   examLaunch.dataset.topic=t.id;
-  const percentSummary=t.id==='percentatges'?(percentCoverage??MIPercentCoverage2ESO.resume()).summary():t.id==='racionals'&&numericRationalProgressive()?(rationalCoverage??MINumericMasteryRacionals2ESO.create()).summary():null;
+  const percentSummary=t.id==='percentatges'?(percentCoverage??MIPercentCoverage2ESO.resume()).summary():numericMasterySession(t.id)?.summary();
   document.getElementById('startNumericPractice').textContent=percentSummary?.finished?'Veure el resum →':
     percentSummary&&(percentSummary.solved||percentSummary.errors)?'Continua practicant →':'Comença a practicar →';
   document.getElementById('rationalDifficultyControl').hidden=t.id!=='racionals';
@@ -3025,10 +3026,20 @@ function selectLevel(l){state.level=l;document.getElementById('btnLvl1').classLi
 function selectMode(m){state.mode=m;document.getElementById('btnModeA').classList.toggle('active',m==='multi');document.getElementById('btnModeB').classList.toggle('active',m==='open')}
 let percentCoverage=null;
 function activePercentCoverage(){return TOPICS[state.currentTopic]?.id==='percentatges'?percentCoverage:null;}
-let rationalCoverage=null;
-function numericRationalProgressive(){return document.getElementById('rationalTaskDifficulty').value==='0';}
+const numericMasteryBanks2ESO={racionals:window.MINumericMasteryRacionals2ESO,fraccionsSentit:window.MINumericMasteryFraccionsSentit2ESO};
+const numericMasterySessions2ESO=new Map();
+function numericMasteryBank(id){
+  if(id==='racionals'&&document.getElementById('rationalTaskDifficulty').value!=='0')return null;
+  return Object.hasOwn(numericMasteryBanks2ESO,id)?numericMasteryBanks2ESO[id]:null;
+}
+function numericMasterySession(id,restart=false){
+  const bank=numericMasteryBank(id);if(!bank)return null;
+  if(restart||!numericMasterySessions2ESO.has(id))numericMasterySessions2ESO.set(id,restart?bank.restart():bank.create());
+  return numericMasterySessions2ESO.get(id);
+}
 function activeNumericCoverage(){
-  return activePercentCoverage()||(TOPICS[state.currentTopic]?.id==='racionals'&&numericRationalProgressive()?rationalCoverage:null);
+  const id=TOPICS[state.currentTopic]?.id;
+  return activePercentCoverage()||(numericMasteryBank(id)?numericMasterySessions2ESO.get(id):null);
 }
 const escapeMasteryText=s=>String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 function updatePercentCoverageBar(session){
@@ -3060,10 +3071,8 @@ function showPercentCoverageSummary(){
 }
 // Una entrada per inici de pràctica; els exercicis següents no generen esdeveniments.
 function startPractice(restartPercent=false){
-  if(TOPICS[state.currentTopic]?.id==='racionals'&&numericRationalProgressive()){
-    rationalCoverage=restartPercent?MINumericMasteryRacionals2ESO.restart():(rationalCoverage??MINumericMasteryRacionals2ESO.create());
-    if(rationalCoverage.summary().finished){showPercentCoverageSummary();return;}
-  }
+  const mastery=numericMasterySession(TOPICS[state.currentTopic]?.id,restartPercent);
+  if(mastery?.summary().finished){showPercentCoverageSummary();return;}
   if(TOPICS[state.currentTopic]?.id==='percentatges'){
     percentCoverage=restartPercent?MIPercentCoverage2ESO.restart():(percentCoverage??MIPercentCoverage2ESO.resume());
     if(percentCoverage.summary().finished){showPercentCoverageSummary();return;}
@@ -3081,7 +3090,7 @@ function nextOperationsRationalFamily(level,allowOpen){
 }
 function getExerciseForMode(){
   const coverage=activeNumericCoverage();
-  if(coverage)return coverage===rationalCoverage?coverage.exercise():coverage.exercise(genPercentatges2ESO,state.mode==='open',exactRational);
+  if(coverage)return coverage===percentCoverage?coverage.exercise(genPercentatges2ESO,state.mode==='open',exactRational):coverage.exercise();
   const topic=TOPICS[state.currentTopic];
   const selectedDifficulty=topic.id==='racionals'?Number(document.getElementById('rationalTaskDifficulty').value):topic.id==='operacionsRacionals'?Number(window.MIDifficultyModes?.getPracticeLevel?.()||0):0;
   const requiredPoints=state.level===1?[0,3,6]:[0,6,12];
@@ -3138,7 +3147,7 @@ function showExercise(){
     setTimeout(()=>inp.focus(),60);
   }else{
     document.getElementById('openWrap').style.display='none';
-    document.getElementById('optionsGrid').innerHTML=currentEx.options.map((o,i)=>'<button class="opt-btn" onclick="selectAnswer('+i+',this)">'+(currentEx.coverageCase&&currentEx.topicId==='racionals'?escapeMasteryText(o):o)+'</button>').join('');
+    document.getElementById('optionsGrid').innerHTML=currentEx.options.map((o,i)=>'<button class="opt-btn" onclick="selectAnswer('+i+',this)">'+(currentEx.coverageCase?escapeMasteryText(o):o)+'</button>').join('');
   }
   document.getElementById('feedbackArea').innerHTML='';const next=document.getElementById('btnNext'),leave=document.getElementById('btnChangeTopic');next.textContent='Següent exercici →';leave.textContent='← Canviar de tema';next.style.display='none';leave.style.display='none';
   setNavContext(TOPICS[state.currentTopic].name,true,true);showScreen('screenExercise');
@@ -3210,7 +3219,7 @@ function processAnswer(ok,studentAnswer){
     if(!coverage&&!progressive&&state.correctStreak>=goal)markTopicDone();
   }else{
     state.correctStreak=Math.max(0,state.correctStreak-1);registerError(currentEx,studentAnswer,'practice');
-    document.getElementById('feedbackArea').innerHTML='<div class="feedback-box ko"><h4>❌ No és correcte</h4><div>La teva resposta: <b style="color:var(--error)">'+String(studentAnswer??'—')+'</b></div><div>Resposta correcta: <b style="color:var(--success)">'+(currentEx.topicId==='racionals'&&currentEx.type===10?'Una resposta possible: ':'')+(coverage===rationalCoverage&&coverage?escapeMasteryText(currentEx.correct):currentEx.correct)+'</b></div>'+miReviewHtml(currentEx)+'<button class="sol-btn" onclick="toggleSolution(this)">📘 Veure explicació</button><div class="solution-box" id="solBox">'+currentEx.solution.map((x,i)=>'<div class="step"><b>Pas '+(i+1)+':</b> <span class="highlight">'+x+'</span></div>').join('')+'</div>'+miTheoryLinkHtml(currentEx.topicId,undefined,currentEx.topicId==='operacionsRacionals'?currentEx:currentEx.type)+'</div>';
+    document.getElementById('feedbackArea').innerHTML='<div class="feedback-box ko"><h4>❌ No és correcte</h4><div>La teva resposta: <b style="color:var(--error)">'+String(studentAnswer??'—')+'</b></div><div>Resposta correcta: <b style="color:var(--success)">'+(currentEx.topicId==='racionals'&&currentEx.type===10?'Una resposta possible: ':'')+(currentEx.coverageCase?escapeMasteryText(currentEx.correct):currentEx.correct)+'</b></div>'+miReviewHtml(currentEx)+'<button class="sol-btn" onclick="toggleSolution(this)">📘 Veure explicació</button><div class="solution-box" id="solBox">'+currentEx.solution.map((x,i)=>'<div class="step"><b>Pas '+(i+1)+':</b> <span class="highlight">'+x+'</span></div>').join('')+'</div>'+miTheoryLinkHtml(currentEx.topicId,undefined,currentEx.topicId==='operacionsRacionals'?currentEx:currentEx.type)+'</div>';
   }
   if(!coverage&&progressive&&(state.level===1?solvedCount(topicId)>=goal:answeredCount(topicId)>=goal))markTopicDone();
   if(coverage){

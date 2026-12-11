@@ -41,7 +41,12 @@ const {chromium}=require('playwright');
       const familyLevels=MIDifficulty.fractionsMeaningFamilySpecs.reduce((a,f)=>(a[f.level-1]++,a),[0,0,0]);check(JSON.stringify(familyLevels)==='[6,5,4]','Recompte familiar N1/N2/N3 6/5/4');
       return {coverage,families:families.size,familyLevels,generatorVariants:17*250};
     });
+    // La pràctica per domini es prova a comprova-domini-fraccions-sentit-2eso.
+    // Verifiquem aquí, aïlladament, que el recorregut d'emergència sense banc conserva el comportament anterior.
     const practice=await page.evaluate(()=>{
+      const bank=numericMasteryBanks2ESO.fraccionsSentit;
+      delete numericMasteryBanks2ESO.fraccionsSentit;
+      try{
       const i=TOPICS.findIndex(t=>t.id==='fraccionsSentit');state.currentTopic=i;
       const samples=[];
       for(const support of [1,2])for(const mode of ['multi','open'])for(let level=1;level<=3;level++){
@@ -61,6 +66,7 @@ const {chromium}=require('playwright');
       state.level=2;state.mode='multi';state.done=state.done.filter(x=>x!=='fraccionsSentit');startPractice();for(let n=0;n<20;n++){state.answered=false;processAnswer(n%2===0,currentEx.correct)}nextExercise();
       const autonomous={answered:state.fractionsAnswered,solved:state.fractionsSolved,completed:document.querySelector('#feedbackArea .congrats')?.textContent.includes('20 respostes')||false};
       return {samples:samples.length,familyCoverage,before,errorProgress,completed:completed.includes('Bloc superat'),reset,voluntaryExit:voluntaryExit.includes('Resum de la pràctica')&&voluntaryExit.includes('Encerts: 1'),autonomous};
+      }finally{numericMasteryBanks2ESO.fraccionsSentit=bank;}
     });
     assert.equal(practice.samples,360);assert.deepEqual(practice.errorProgress,{solved:9,answered:10,points:8});assert(practice.completed);assert.deepEqual(practice.reset,{solved:0,answered:0,points:0,correctStreak:0});assert(practice.voluntaryExit);assert.deepEqual(practice.autonomous,{answered:20,solved:10,completed:true});
     for(const f of practice.familyCoverage){const expected=({1:6,2:5,3:4})[f.level]-(f.mode==='open'&&f.level!==3?1:0);assert.equal(f.count,expected,`diversitat familiar ${f.support}/${f.mode}/N${f.level}`)}
