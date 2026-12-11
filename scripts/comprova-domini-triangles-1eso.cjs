@@ -103,7 +103,7 @@ const url=pathToFileURL(path.resolve(__dirname,'../1eso/sentit-espacial.html')).
       check(where.getAttribute('aria-valuemax')==='18'&&where.getAttribute('aria-valuenow')==='0','Angles independent');
       selectTopic(TOPICS.findIndex(t=>t.id==='poligons'));startPractice();
       check(where.getAttribute('aria-valuemax')==='27'&&where.getAttribute('aria-valuenow')==='0','Polígons independent');
-      selectTopic(TOPICS.findIndex(t=>t.id==='quadrilaters'));startPractice();
+      selectTopic(TOPICS.findIndex(t=>t.id==='coordenades'));startPractice();
       check(!where.hasAttribute('role')&&!currentEx.coverageTask,'altres temes no modificats');
       return {visual,refs:[...refs]};
     });
