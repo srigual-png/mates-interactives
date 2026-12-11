@@ -6,6 +6,7 @@
 <script src="../assets/js/mesura-volum-domini-3eso.js"></script>
 <script src="../assets/js/mesura-precisio-domini-3eso.js"></script>
 <script src="../assets/js/mesura-arees-domini-3eso.js"></script>
+<script src="../assets/js/mesura-semblanca-domini-3eso.js"></script>
 <link rel="stylesheet" href="../assets/css/practica-domini-3eso.css">
 <link rel="stylesheet" href="../assets/css/dificultat-mi.css">
 <script src="../assets/js/validacio-respostes.js"></script>
@@ -2124,7 +2125,7 @@ const TOPICS=[
   {id:'volum',course:'3r',exam3r:true,adaptivePractice:true,icon:'🧊',name:'Volum i capacitat',short:'Unitats cúbiques, litres, equivalències i problemes de dipòsits',theoryKey:'volum',gen:genVolumCapacitat3ESO},
   {id:'precisio',course:'3r',exam3r:true,adaptivePractice:true,icon:'📐',name:'Mesura i precisió',short:'Magnituds, unitats, instruments, resolució, abast i lectura coherent',theoryKey:'precisio',gen:genMesuraPrecisio3ESO},
   {id:'arees',course:'3r',exam3r:true,adaptivePractice:true,icon:'🧩',name:'Àrees i figures compostes',short:'Descomposició, superfícies no immediates, buits i mesures auxiliars',theoryKey:'arees',gen:genAreesCompostes3ESO},
-  {id:'semblanca',course:'3r',exam3r:true,icon:'🔍',name:'Semblança i mesures',short:'Raó k aplicada a longituds, perímetres, àrees i volums',theoryKey:'semblanca',gen:genSemblancaMesures3ESO},
+  {id:'semblanca',course:'3r',exam3r:true,adaptivePractice:true,icon:'🔍',name:'Semblança i mesures',short:'Raó k aplicada a longituds, perímetres, àrees i volums',theoryKey:'semblanca',gen:genSemblancaMesures3ESO},
   {id:'tales',course:'3r',exam3r:true,icon:'📏',name:'Tales i mesures indirectes',short:'Triangles semblants, ombres, miralls, altures i distàncies inaccessibles',theoryKey:'tales',gen:genTalesMesures3ESO},
   {id:'pitagores',course:'3r',exam3r:true,icon:'📐',name:'Pitàgores i mesures indirectes',short:'Diagonals, escales, rampes, cables i longituds no accessibles directament',theoryKey:'pitagores',gen:genPitagoresMesures3ESO},
   {id:'piramides',course:'3r',exam3r:true,icon:'🔺',name:'Piràmides i cons',short:'Àrees, apotemes, generatrius i volums amb càlculs en diversos passos',theoryKey:'piramides',gen:genPiramidesCons3ESO},
@@ -2449,7 +2450,7 @@ function selectTopic(i){
 function selectLevel(l){state.level=l;document.getElementById('btnLvl1').classList.toggle('active',l===1);document.getElementById('btnLvl2').classList.toggle('active',l===2);}
 function selectMode(m){state.mode=m;document.getElementById('btnModeA').classList.toggle('active',m==='multi');document.getElementById('btnModeB').classList.toggle('active',m==='open');}
 const mastery3Sessions=new Map();
-const mastery3Banks={volum:window.MIMesuraMasteryVolum3ESO,precisio:window.MIMesuraMasteryPrecisio3ESO,arees:window.MIMesuraMasteryArees3ESO};
+const mastery3Banks={volum:window.MIMesuraMasteryVolum3ESO,precisio:window.MIMesuraMasteryPrecisio3ESO,arees:window.MIMesuraMasteryArees3ESO,semblanca:window.MIMesuraMasterySemblanca3ESO};
 const mastery3Bank=()=>mastery3Banks[TOPICS[state.currentTopic]?.id];
 function activeMastery3(){return mastery3Bank()?mastery3Sessions.get(TOPICS[state.currentTopic].id):null;}
 function updateMastery3Bar(session){
