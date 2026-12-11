@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const {chromium}=require(process.env.MI_PLAYWRIGHT||'playwright');
 const origin='https://srigual-png.github.io/mates-interactives/';
 const root=path.join(__dirname,'..'), pagePath='3eso/sentit-espacial.html', topic=process.env.MI_TOPIC||'translacions';
-const [total,low]={translacions:[21,9],girs:[21,9],simetriaAxial:[21,9],simetriaCentral:[21,9],mosaics:[21,9]}[topic];
+const [total,low]={translacions:[21,9],girs:[21,9],simetriaAxial:[21,9],simetriaCentral:[21,9],mosaics:[21,9],transformacionsCoord:[21,9]}[topic];
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.MI_BROWSER_EXECUTABLE,args:['--no-sandbox']});
  try{
