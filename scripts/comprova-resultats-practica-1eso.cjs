@@ -23,7 +23,7 @@ async function main() {
     const cases = await page.evaluate(() => {
       const check=(value,message)=>{if(!value)throw Error(message);};
       const element=id=>document.getElementById(id);
-      const topics=['naturals','decimal_sys','ops','potencies','jerarquia','divis'];
+      const topics=['naturals','decimal_sys','ops','potencies','jerarquia','divis'].filter(id=>!Object.hasOwn(numericMasteryBanks,id));
       const repeat=(n,value)=>Array(n).fill(value);
       const historical=JSON.stringify(state.errors.naturals[0]);
       function start(id,level){
@@ -81,15 +81,34 @@ async function main() {
         run(id,1,[],false);
         result(0,0,'');
       }
-      for(const id of topics.slice(2)){
+      for(const id of topics.filter(id=>!['naturals','decimal_sys'].includes(id))){
         run(id,1,[true,true,false,false,...repeat(8,true)],true,8);
         result(10,2,'83,3','Objectiu completat: 10 encerts acumulats.');
       }
-      run('naturals',1,[false,true,true,false,true,true,false,true,true,true],true);
-      result(7,3,'70','Objectiu completat: 10 preguntes contestades.');
-      run('naturals',1,repeat(9,true),false);
-      check(state.exCount===10,'Desena pregunta mostrada però pendent');
-      result(9,0,'100');
+      function startNaturalMastery(restart=false){
+        selTopic(TOPICS.findIndex(t=>t.id==='naturals'));
+        selLv(1);selMode('open');startP(restart);
+        return activeNumericMastery();
+      }
+      const naturalSession=startNaturalMastery();
+      check(naturalSession.summary().total===33&&naturalSession.summary().solved===0,'Inventari real de Naturals');
+      let lastLevel=0;
+      for(let i=0;i<33;i++){
+        const expected=i<12?1:i<27?2:3;
+        check(currentEx.coverageLevel===expected&&currentEx.coverageLevel>=lastLevel,'Progressió de Naturals');
+        lastLevel=currentEx.coverageLevel;
+        if(i===1){
+          processPracticeAnswer(false,'Resposta de prova');
+          check(naturalSession.summary().solved===1&&naturalSession.summary().errors===1,'Un error no esborra els encerts');
+          nextEx();
+          check(currentEx.coverageLevel===expected,'Un error no obre el nivell següent');
+        }
+        processPracticeAnswer(true,currentEx.correct);
+        processPracticeAnswer(true,'Resposta duplicada');
+        check(naturalSession.summary().solved===i+1,'Un cas només compta una vegada');
+        nextEx();
+      }
+      check(naturalSession.summary().finished&&state.done.includes('naturals')&&element('sEx').classList.contains('mi-numeric-summary'),'Resum i compleció de Naturals');
       run('decimal_sys',1,[true,true,false,false,...repeat(8,true)],false,8);
       result(10,2,'83,3');
       run('decimal_sys',1,[true,true,false,false,...repeat(10,true)],true,10);
@@ -108,17 +127,13 @@ async function main() {
       result(10,2,'83,3','Objectiu completat: 10 encerts acumulats.');
 
       // Cas determinista: una resposta oberta real entra pel camp i pel corrector de la interfície.
-      const naturalFamilies=adaptivePracticeFamilies.naturals;
-      adaptivePracticeFamilies.naturals=[[1]];
-      let openSession;
-      try{openSession=start('naturals',1);}finally{adaptivePracticeFamilies.naturals=naturalFamilies;}
-      check(currentEx.type===1,'Cas obert conegut de nombres naturals');
+      const openSession=startNaturalMastery(true);
       check(element('openWrap').style.display==='block','Camp de resposta oberta visible');
       element('openInput').value=String(currentEx.correct);
       checkOpen();
       check(state.answered&&element('openInput').classList.contains('ok'),'Resposta oberta correcta via interfície');
-      check(openSession.correct===1&&openSession.incorrect===0,'Registre de resposta oberta correcta');
-      return {topics:topics.length,modalities:topics.length*2,openAnswerUi:true};
+      check(openSession.summary().solved===1&&openSession.summary().errors===0,'Registre de resposta oberta correcta');
+      return {legacyTopics:topics.length,modalities:topics.length*2,masteryTopics:1,openAnswerUi:true};
     });
     if(process.env.MI_RESULT_SCREENSHOTS){
       await page.screenshot({fullPage:true,path:resolve(process.env.MI_RESULT_SCREENSHOTS,'resultat-10-de-12.png')});
