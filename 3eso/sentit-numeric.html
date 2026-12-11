@@ -8,6 +8,7 @@
 <script src="../assets/js/numeric-generatriu-domini-3eso.js"></script>
 <script src="../assets/js/numeric-reals-domini-3eso.js"></script>
 <script src="../assets/js/numeric-aproximacions-domini-3eso.js"></script>
+<script src="../assets/js/numeric-potencies-domini-3eso.js"></script>
 <link rel="stylesheet" href="../assets/css/practica-domini-3eso.css">
 <link rel="stylesheet" href="../assets/css/dificultat-mi.css">
 <script src="../assets/js/validacio-respostes.js"></script>
@@ -2146,7 +2147,7 @@ const TOPICS=[
   {id:'generatriu3r',course:'3r',exam3r:true,adaptivePractice:true,icon:'🔁',name:'Bloc 2 · Decimals i fracció generatriu',short:'Exactes · periòdics purs i mixtos · generatriu · procediment complet',theoryKey:'generatriu3r',gen:genGeneratriu3Variat},
   {id:'reals3r',course:'3r',exam3r:true,adaptivePractice:true,icon:'📍',name:'Bloc 3 · Nombres reals i intervals',short:'Racionals i irracionals · recta real · intervals i semirectes',theoryKey:'reals3r',gen:genReals3Variat},
   {id:'aproximacions3r',course:'3r',exam3r:true,adaptivePractice:true,icon:'🎯',name:'Bloc 4 · Aproximacions i precisió',short:'Excés i defecte · arrodoniment · precisió · error absolut · validació',theoryKey:'aproximacions3r',gen:genAproximacions3Variat},
-  {id:'potencies3r',course:'3r',exam3r:true,icon:'⚡',name:'Bloc 5 · Potències d’exponent enter',short:'Exponent zero i negatiu · propietats · bases enteres i racionals',theoryKey:'potencies3r',gen:genPotencies3Variat},
+  {id:'potencies3r',course:'3r',exam3r:true,adaptivePractice:true,icon:'⚡',name:'Bloc 5 · Potències d’exponent enter',short:'Exponent zero i negatiu · propietats · bases enteres i racionals',theoryKey:'potencies3r',gen:genPotencies3Variat},
   {id:'notacio3r',course:'3r',exam3r:true,icon:'🔬',name:'Bloc 6 · Notació científica i ordre de magnitud',short:'Nombres grans i petits · normalització · operacions · ordre de magnitud',theoryKey:'notacio3r',gen:genNotacio3Variat},
   {id:'proporcionalitat3r',course:'3r',exam3r:true,adaptivePractice:true,icon:'🔄',name:'Bloc 7 · Proporcionalitat directa i inversa',short:'Directa · inversa · no proporcional · constants · problemes · repartiments',theoryKey:'proporcionalitat3r',gen:genProporcionalitat3Variat},
   {id:'recomptes3r',course:'3r',exam3r:true,icon:'🌳',name:'Bloc 8 · Recompte i combinatòria',short:'Recompte sistemàtic · arbres · principis additiu i multiplicatiu · restriccions',theoryKey:'recomptes3r',gen:genRecomptes3Variat},
@@ -2330,7 +2331,7 @@ function selectLevel(l){state.level=l;document.getElementById('btnLvl1').classLi
 function selectMode(m){state.mode=m;document.getElementById('btnModeA').classList.toggle('active',m==='multi');document.getElementById('btnModeB').classList.toggle('active',m==='open')}
 // Una entrada per inici de pràctica; els exercicis següents no generen esdeveniments.
 const mastery3Sessions=new Map();
-const mastery3Banks={...window.MINumericMastery3ESO,racionals3r:window.MINumericMasteryRacionals3ESO,generatriu3r:window.MINumericMasteryGeneratriu3ESO,reals3r:window.MINumericMasteryReals3ESO,aproximacions3r:window.MINumericMasteryAproximacions3ESO};
+const mastery3Banks={...window.MINumericMastery3ESO,racionals3r:window.MINumericMasteryRacionals3ESO,generatriu3r:window.MINumericMasteryGeneratriu3ESO,reals3r:window.MINumericMasteryReals3ESO,aproximacions3r:window.MINumericMasteryAproximacions3ESO,potencies3r:window.MINumericMasteryPotencies3ESO};
 const mastery3Bank=()=>mastery3Banks[TOPICS[state.currentTopic]?.id];
 function activeMastery3(){return mastery3Bank()?mastery3Sessions.get(TOPICS[state.currentTopic].id):null;}
 function updateMastery3Bar(session){
