@@ -16,6 +16,7 @@
 <script src="../assets/js/practica-sistema-decimal-1eso.js"></script>
 <script src="../assets/js/numeric-sistema-decimal-domini-1eso.js"></script>
 <script src="../assets/js/numeric-operacions-domini-1eso.js"></script>
+<script src="../assets/js/numeric-potencies-domini-1eso.js"></script>
 <link rel="stylesheet" href="../assets/css/dificultat-mi.css">
 <script src="../assets/js/validacio-respostes.js"></script>
 <meta charset="UTF-8">
@@ -3460,7 +3461,7 @@ function resetVariationBagForTopic(topicId){
 }
 // Una entrada per inici de pràctica; els exercicis següents no generen esdeveniments.
 // Cada tema passa al nou model quan té un banc propi. La resta de pràctiques encara fan servir el model anterior.
-const numericMasteryBanks={naturals:window.MINumericMasteryNaturals,decimal_sys:window.MINumericMasteryDecimal,ops:window.MINumericMasteryOps};
+const numericMasteryBanks={naturals:window.MINumericMasteryNaturals,decimal_sys:window.MINumericMasteryDecimal,ops:window.MINumericMasteryOps,potencies:window.MINumericMasteryPotencies};
 const numericMasterySessions=new Map();
 function activeNumericMastery(){return numericMasterySessions.get(TOPICS[state.currentTopic]?.id);}
 function showNumericMasterySummary(){
