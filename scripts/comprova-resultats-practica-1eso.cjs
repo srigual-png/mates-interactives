@@ -135,6 +135,16 @@ async function main() {
         processPracticeAnswer(true,currentEx.correct);nextEx();
       }
       check(opsSession.summary().finished&&state.done.includes('ops'),'Compleció d’Operacions bàsiques');
+      selTopic(TOPICS.findIndex(t=>t.id==='potencies'));
+      selLv(1);selMode('multi');startP();
+      const powersSession=activeNumericMastery();
+      check(powersSession.summary().total===30&&powersSession.summary().solved===0,'Inventari real de Potències i arrels');
+      for(let i=0;i<30;i++){
+        const expected=i<12?1:i<24?2:3;
+        check(currentEx.coverageLevel===expected,'Progressió de Potències i arrels');
+        processPracticeAnswer(true,currentEx.correct);nextEx();
+      }
+      check(powersSession.summary().finished&&state.done.includes('potencies'),'Compleció de Potències i arrels');
       run('divis',2,[true,false,true],false);
       result(2,1,'66,7');
       check(state.exCount===4,'Pregunta pendent exclosa');
@@ -153,7 +163,7 @@ async function main() {
       checkOpen();
       check(state.answered&&element('openInput').classList.contains('ok'),'Resposta oberta correcta via interfície');
       check(openSession.summary().solved===1&&openSession.summary().errors===0,'Registre de resposta oberta correcta');
-      return {legacyTopics:topics.length,modalities:topics.length*2,masteryTopics:3,openAnswerUi:true};
+      return {legacyTopics:topics.length,modalities:topics.length*2,masteryTopics:4,openAnswerUi:true};
     });
     if(process.env.MI_RESULT_SCREENSHOTS){
       await page.screenshot({fullPage:true,path:resolve(process.env.MI_RESULT_SCREENSHOTS,'resultat-10-de-12.png')});
