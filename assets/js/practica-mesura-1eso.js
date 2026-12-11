@@ -110,59 +110,109 @@
     'seleccionar-unitat-mesura','seleccionar-unitat-temporal','identificar-magnitud-plana',
     'comparar-resolucio-instruments','comparar-mesures-amb-incertesa'
   ]);
+  const target=3;
   const pick=(list,random)=>list[Math.floor(random()*list.length)];
-  function create(topic,make,patterns=[],random=Math.random){
+  const storageKey=topic=>'mi.1eso.mesura.domini.v1.'+topic;
+  const variantKey=ex=>ex.question.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
+  function browserStorage(){try{return root.localStorage;}catch{return null;}}
+  function clear(topic,storage=browserStorage()){
+    try{storage?.removeItem(storageKey(topic));}catch{}
+  }
+  function create(topic,make,patterns=[],random=Math.random,storage=null){
     const groups=topic==='problemes'?contextGroups(patterns):families[topic];
     if(!groups)return null;
     const tasks=groups.flatMap(([family,level,types])=>
       (splits[topic+'/'+family]||(topic==='problemes'?contextSplits[family]:null)||[types])
         .map((sources,i)=>({id:topic+'/'+family+'/'+(i+1),family,level,sources})));
-    const remaining=tasks.map(task=>({task,key:random()})).sort((a,b)=>a.key-b.key).map(x=>x.task);
-    const attempts=new Map(),history=new Map(),seenFamilies=new Map();
-    let errors=0,lastTask=null,current=null,answered=false,rendered=null;
+    const byType=new Map(patterns.map(p=>[p.type,p]));
+    let saved;
+    try{saved=JSON.parse(storage?.getItem(storageKey(topic))||'null');}catch{}
+    const credits=new Map(tasks.map(t=>[t.id,new Set(
+      (Array.isArray(saved?.credits?.[t.id])?saved.credits[t.id]:[])
+        .filter(key=>typeof key==='string'&&key.length&&key.length<=2000).slice(0,target)
+    )]));
+    const count=t=>credits.get(t.id).size;
+    const attempts=new Map(tasks.map(t=>{
+      const n=saved?.attempts?.[t.id];
+      return [t.id,Number.isSafeInteger(n)&&n>=count(t)?n:count(t)];
+    }));
+    const history=new Map(tasks.map(t=>{
+      const h=saved?.history?.[t.id];
+      return [t.id,typeof h?.key==='string'&&Number.isInteger(h.index)?h:null];
+    }));
+    let errors=Number.isSafeInteger(saved?.errors)&&saved.errors>=0?saved.errors:0;
+    let lastTask=tasks.find(t=>t.id===saved?.lastTask);
+    let current=null,rendered=null,draw=null;
+    function save(){
+      try{
+        storage?.setItem(storageKey(topic),JSON.stringify({
+          credits:Object.fromEntries(tasks.map(t=>[t.id,[...credits.get(t.id)]])),
+          attempts:Object.fromEntries(attempts),history:Object.fromEntries(history),
+          lastTask:lastTask.id,errors
+        }));
+      }catch{ /* La pràctica es pot continuar encara que el navegador no permeti desar. */ }
+    }
     function next(){
-      if(current&&!answered)return current;
+      const remaining=tasks.filter(t=>count(t)<target);
       if(!remaining.length)return null;
       const level=Math.min(...remaining.map(t=>t.level));
       let candidates=remaining.filter(t=>t.level===level);
       if(candidates.length>1)candidates=candidates.filter(t=>t!==lastTask);
-      const n=Math.min(...candidates.map(t=>attempts.get(t.id)||0));
-      candidates=candidates.filter(t=>(attempts.get(t.id)||0)===n);
-      if(lastTask&&candidates.some(t=>t.family!==lastTask.family))candidates=candidates.filter(t=>t.family!==lastTask.family);
-      current=candidates.sort((a,b)=>(seenFamilies.get(a.family)||0)-(seenFamilies.get(b.family)||0))[0];
-      answered=false;rendered=null;
-      return current;
+      const n=Math.min(...candidates.map(t=>attempts.get(t.id)));
+      candidates=candidates.filter(t=>attempts.get(t.id)===n);
+      const otherFamily=candidates.filter(t=>t.family!==lastTask?.family);
+      return pick(otherFamily.length?otherFamily:candidates,random);
+    }
+    function generate(source){
+      if(topic==='problemes')return byType.get(source).make();
+      if(!Array.isArray(source))return make(source);
+      const [type,field,accepted]=source;
+      for(let i=0;i<120;i++){
+        const ex=make(type);
+        if(accepted.includes(ex.reasoningData?.[field]))return ex;
+      }
+      throw Error('No s’ha pogut generar el subtipus de la tasca.');
     }
     function exercise(){
+      if(rendered)return rendered;
       const task=next();
       if(!task)return null;
-      if(rendered)return rendered;
-      const prior=history.get(task.id),sources=task.sources;
-      const alternate=sources.filter(src=>src!==prior?.source);
-      const source=pick(alternate.length?alternate:sources,random);
-      const q=()=>{
-        if(topic==='problemes')return patterns.find(p=>p.type===source).make();
-        if(!Array.isArray(source))return make(source);
-        const [type,field,accepted]=source;
-        for(let i=0;i<120;i++){const trial=make(type);if(accepted.includes(trial.reasoningData?.[field]))return trial;}
-        throw Error('No s’ha pogut generar una variant de la tasca.');
-      };
-      let ex=q();
-      for(let i=0;i<24&&prior?.question===ex.question;i++)ex=q();
-      history.set(task.id,{source,question:ex.question});
-      return rendered={...ex,coverageTask:task.id,coverageFamily:task.family,coverageLevel:task.level,coverageOptions:keepOptions.has(task.family)};
+      const prior=history.get(task.id),earned=credits.get(task.id);
+      const indices=task.sources.map((_,i)=>i);
+      const alternate=indices.filter(i=>i!==prior?.index);
+      let candidate=null,fallback=null;
+      for(let i=0;i<160;i++){
+        const index=pick(i<20&&alternate.length?alternate:indices,random);
+        const ex=generate(task.sources[index]),key=variantKey(ex);
+        if(earned.has(key))continue;
+        if(key===prior?.key){fallback??={ex,key,index};continue;}
+        candidate={ex,key,index};
+        break;
+      }
+      // Amb un banc petit, es pot repetir una variant fallada, però mai
+      // una variant ja encertada ni comptar només l'ordre de les opcions.
+      candidate??=fallback;
+      if(!candidate)throw Error('No hi ha una variant nova de '+task.id);
+      current=task;
+      draw={key:candidate.key,index:candidate.index};
+      return rendered={...candidate.ex,coverageTask:task.id,coverageFamily:task.family,coverageLevel:task.level,coverageOptions:keepOptions.has(task.family)};
     }
     function answer(ok){
-      if(!current||answered)return;
-      answered=true;lastTask=current;
-      attempts.set(current.id,(attempts.get(current.id)||0)+1);
-      seenFamilies.set(current.family,(seenFamilies.get(current.family)||0)+1);
-      if(ok)remaining.splice(remaining.indexOf(current),1);
+      if(!current||!draw)return;
+      lastTask=current;
+      attempts.set(current.id,attempts.get(current.id)+1);
+      history.set(current.id,draw);
+      if(ok)credits.get(current.id).add(draw.key);
       else errors++;
+      current=null;rendered=null;draw=null;
+      save();
     }
-    return Object.freeze({exercise,answer,inventory:()=>tasks.slice(),summary:()=>({
-      total:tasks.length,solved:tasks.length-remaining.length,errors,finished:remaining.length===0
-    })});
+    function summary(){
+      const mastered=tasks.filter(t=>count(t)===target).length;
+      return {total:tasks.length*target,solved:tasks.reduce((n,t)=>n+count(t),0),
+        tasks:tasks.length,mastered,errors,finished:mastered===tasks.length};
+    }
+    return Object.freeze({exercise,answer,inventory:()=>tasks.slice(),summary});
   }
   function contextGroups(patterns){
     const map=new Map();
@@ -172,5 +222,5 @@
     }
     return [...map.values()];
   }
-  root.MIMesuraCoverage1ESO=Object.freeze({create,has:id=>id==='problemes'||Object.hasOwn(families,id)});
+  root.MIMesuraCoverage1ESO=Object.freeze({create,variantKey,browserStorage,clear,has:id=>id==='problemes'||Object.hasOwn(families,id)});
 })(window);

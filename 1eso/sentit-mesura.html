@@ -86,6 +86,7 @@
   .btn-check{margin-top:10px;background:#3aa76d;color:#fff;border:none;border-radius:10px;padding:11px 18px;font-size:.9rem;font-weight:650;cursor:pointer;width:100%}
   .mi-mesura-coverage #miTaskContext,
   #screenIntro.mi-mesura-coverage .mi-difficulty-control{display:none}
+  #screenExercise.mi-mesura-summary :is(#exNum,#exQuestion,#guideSteps,#optionsGrid,#openWrap){display:none}
   .mi-mesura-coverage #streakBar{height:8px;background:var(--border);border-radius:8px;overflow:hidden}
   .mi-mesura-coverage .streak-coverage-fill{height:100%;background:var(--success);transition:width .2s}
   @media (prefers-reduced-motion: reduce){.mi-mesura-coverage .streak-coverage-fill{transition:none}}
@@ -406,7 +407,7 @@ button:focus-visible,a:focus-visible,[onclick]:focus-visible{
 <button class="mode-btn active" id="btnModeA" onclick="selectMode('multi')">🔘 Opció múltiple</button>
 <button class="mode-btn" id="btnModeB" onclick="selectMode('open')">✍️ Resposta oberta</button>
 </div>
-<button class="btn-primary" onclick="startPractice()">Comença a practicar →</button>
+<button class="btn-primary" id="startMesuraPractice" onclick="startPractice()">Comença a practicar →</button>
 <button type="button" id="miTopicExamLaunch" class="theory-page-link mi-topic-exam-launch" onclick="miTopicExam.showOffers(this.dataset.topic)" hidden>📝 Examen del tema</button>
 </div>
 <div class="screen" id="screenExercise">
@@ -2209,6 +2210,9 @@ function selectTopic(i){
   var examLaunch=document.getElementById('miTopicExamLaunch');
   examLaunch.hidden=t.course!=='1r'||t.exam1r!==true||typeof t.gen!=='function';
   examLaunch.dataset.topic=t.id;
+  const summary=getMesuraSession(t)?.summary();
+  document.getElementById('startMesuraPractice').textContent=summary?.finished?'Veure el resum →':
+    summary&&(summary.solved||summary.errors)?'Continua practicant →':'Comença a practicar →';
   document.getElementById('btnLvl1').classList.add('active');
   document.getElementById('btnLvl2').classList.remove('active');
   document.getElementById('btnModeA').classList.toggle('active',ST.mode==='multi');
@@ -2299,7 +2303,8 @@ function checkOpen(){
 }
 
 let mesuraCoverage=null;
-function setupMesuraCoverage(t){
+const mesuraSessions=new Map();
+function setupMesuraCoverage(t,storage=null){
   if(!t.adaptivePractice)return null;
   const raw={metric:genMetricRaw,conversions:genConversionsRaw,temps:genTempsRaw,perimetres:genPerimetresRaw,arees:genAreesRaw,mesurament:genMesuramentPrecisioRaw,estimacio:genEstimacio};
   const make=source=>{
@@ -2310,22 +2315,37 @@ function setupMesuraCoverage(t){
     const ex=make();
     return {make,type:ex.type,family:ex.contextualFamily||ex.familyId,level:miTaskDifficulty.getDifficulty(t,ex)};
   }):[];
-  return MIMesuraCoverage1ESO.create(t.id,make,patterns);
+  return MIMesuraCoverage1ESO.create(t.id,make,patterns,Math.random,storage);
+}
+function getMesuraSession(t,restart=false){
+  if(!t.adaptivePractice)return null;
+  if(restart){
+    MIMesuraCoverage1ESO.clear(t.id);
+    mesuraSessions.delete(t.id);
+  }
+  if(!mesuraSessions.has(t.id))mesuraSessions.set(t.id,setupMesuraCoverage(t,MIMesuraCoverage1ESO.browserStorage()));
+  return mesuraSessions.get(t.id);
 }
 function showMesuraCoverageSummary(){
-  const {solved,total,errors,finished}=mesuraCoverage.summary();
-  const action=finished?'':'<button class="btn-primary" onclick="showExercise()">Continua practicant</button>';
+  const {solved,total,tasks,mastered,errors,finished}=mesuraCoverage.summary();
+  document.getElementById('screenExercise').classList.add('mi-mesura-summary');
+  renderStreakBar();
+  showScreen('screenExercise');
+  const action=finished?'<button class="btn-secondary" onclick="startPractice(true)">Torna a practicar</button>':
+    '<button class="btn-primary" onclick="showExercise()">Continua practicant</button>';
   document.getElementById('feedbackArea').innerHTML='<div class="congrats"><h2 tabindex="-1">'+
-    (finished?'Has completat el tema':'Resum de la pràctica')+'</h2><p>'+solved+' de '+total+
-    ' exercicis diferents resolts · '+errors+' errors</p>'+action+
-    '<button class="btn-secondary" onclick="showHome()">Torna al menú</button></div>';
+    (finished?'Has completat el tema':'Resum de la pràctica')+'</h2><p>'+mastered+' de '+tasks+
+    ' tasques superades</p><p>'+solved+' de '+total+' encerts · '+errors+(errors===1?' error':' errors')+'</p>'+action+
+    '<button class="btn-secondary" onclick="showHome()">'+(finished?'Torna al menú':'Surt de la pràctica')+'</button></div>';
   for(const id of ['btnNext','btnChangeTopic'])document.getElementById(id).style.display='none';
   document.querySelector('#feedbackArea h2').focus();
 }
-function startPractice(){window.MIAnalytics?.start();
+function startPractice(restart=false){
   ST.exCount=0;ST.streak=0;
   const t=TOPICS[ST.currentTopic];
-  mesuraCoverage=setupMesuraCoverage(t);
+  mesuraCoverage=getMesuraSession(t,restart);
+  if(mesuraCoverage?.summary().finished){showMesuraCoverageSummary();return;}
+  window.MIAnalytics?.start();
   resetVarietyKey(t.id);
   if(t.id==='estimacio'){bossaEstimacio=[];lastEstimacioType=null;}
   showExercise();
@@ -2337,7 +2357,7 @@ function renderStreakBar(needed){
   if(mesuraCoverage){
     const {solved,total}=mesuraCoverage.summary();
     bar.innerHTML='<div class="streak-coverage-fill" style="width:'+100*solved/total+'%"></div>';
-    bar.setAttribute('role','progressbar');bar.setAttribute('aria-label','Exercicis diferents resolts');
+    bar.setAttribute('role','progressbar');bar.setAttribute('aria-label','Progrés del tema');
     bar.setAttribute('aria-valuemin','0');bar.setAttribute('aria-valuemax',total);bar.setAttribute('aria-valuenow',solved);
     return;
   }
@@ -2351,6 +2371,7 @@ function renderStreakBar(needed){
 
 function showExercise(){
   if(mesuraCoverage?.summary().finished){showMesuraCoverageSummary();return;}
+  document.getElementById('screenExercise').classList.remove('mi-mesura-summary');
   ST.answered=false;window.MIAnalytics?.shown();
   const t=TOPICS[ST.currentTopic];
   curEx=decorateExercise(t,mesuraCoverage?mesuraCoverage.exercise():t.gen()); ST.exCount++;
@@ -2461,7 +2482,13 @@ function showCongrats(){
   document.getElementById('btnNext').style.display='none';
 }
 
-function goBack(){showHome();}
+function goBack(){
+  const exercise=document.getElementById('screenExercise');
+  if(mesuraCoverage&&exercise.classList.contains('active')&&!exercise.classList.contains('mi-mesura-summary')){
+    showMesuraCoverageSummary();return;
+  }
+  showHome();
+}
 
 // ── ERRORS GUARDATS ────────────────────────────
 function showErrorSummary(){
