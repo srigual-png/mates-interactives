@@ -44,6 +44,8 @@ on:
       - 'scripts/comprova-domini-fraccions-sentit-2eso.cjs'
       - 'scripts/comprova-domini-operacions-racionals-2eso.cjs'
       - 'scripts/comprova-domini-potencies-2eso.cjs'
+      - 'scripts/comprova-domini-aproximacions-2eso.cjs'
+      - 'assets/js/numeric-aproximacions-domini-2eso.js'
       - 'assets/js/numeric-potencies-domini-2eso.js'
       - 'assets/js/numeric-operacions-racionals-domini-2eso.js'
       - 'assets/js/numeric-fraccions-sentit-domini-2eso.js'
@@ -138,6 +140,7 @@ jobs:
       - name: Verificar pràctica, exàmens, teoria i mòbil del Lot 2
         run: |
           node scripts/comprova-numeric-aproximacions-2eso.cjs
+          node scripts/comprova-domini-aproximacions-2eso.cjs --browser
           node scripts/comprova-numeric-proporcionalitat-2eso.cjs
           node scripts/comprova-numeric-percentatges-2eso.cjs
           node scripts/comprova-numeric-recomptes-2eso.cjs
