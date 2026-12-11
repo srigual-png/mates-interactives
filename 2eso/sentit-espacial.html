@@ -4,6 +4,13 @@
 <script src="../assets/js/dificultat-mi.js"></script>
 <link rel="stylesheet" href="../assets/css/dificultat-mi.css">
 <script src="../assets/js/validacio-respostes.js"></script>
+<script src="../assets/js/practica-domini-mi.js"></script>
+<script src="../assets/js/espacial-semblanca-domini-2eso.js"></script>
+<style>
+#screenExercise.mi-espacial-mastery #streakLabel,
+#screenExercise.mi-espacial-mastery #miTaskContext,
+#screenExercise.mi-espacial-summary :is(#exNum,#exQuestion,#guideSteps,#optionsGrid,#openWrap){display:none}
+</style>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sentit Espacial | Matemàtiques 2n d'ESO</title>
@@ -349,7 +356,7 @@ button:focus-visible,a:focus-visible,[onclick]:focus-visible{outline:3px solid c
     <button class="mode-btn active" id="btnModeA" onclick="selectMode('multi')">🔘 Opció múltiple</button>
     <button class="mode-btn" id="btnModeB" onclick="selectMode('open')">✍️ Resposta oberta</button>
   </div>
-  <button class="btn-primary" onclick="startPractice()">Comença a practicar →</button>
+  <button class="btn-primary" id="startEspacialPractice" onclick="startPractice()">Comença a practicar →</button>
   <button type="button" id="miTopicExamLaunch" class="theory-page-link mi-topic-exam-launch" onclick="miTopicExam.start(this.dataset.topic)" hidden>📝 Examen del tema</button>
 </div>
 
@@ -1872,9 +1879,10 @@ const THEORY_PAGES={
 };
 
 // Enllaç contextual de repàs que apareix després d'una resposta incorrecta.
-function miTheoryLinkHtml(topicId,label){
+function miTheoryLinkHtml(topicId,label,anchor){
   var href=THEORY_PAGES[topicId];
   if(!href)return '';
+  if(/^[a-z0-9-]+$/.test(anchor||''))href+='#'+anchor;
   return '<a class="theory-page-link mi-review-theory-link" href="'+href+'" style="margin:12px 0 0">📚 '+(label||'Repassar la teoria d\'aquest tema')+'</a>';
 }
 
@@ -1948,7 +1956,7 @@ function setNavContext(title,showBack=false,showSense=false){
 }
 function showHome(){setNavContext('Sentit Espacial · 2n ESO',false,true);renderHome();showScreen('screenHome')}
 function goBack(){
-  if(currentScreen==='screenExercise'){selectTopic(state.currentTopic);return}
+  if(currentScreen==='screenExercise'){const session=activeEspacialMastery();if(session){if(document.getElementById('screenExercise').classList.contains('mi-espacial-summary')){selectTopic(state.currentTopic);return;}showEspacialMasterySummary();return;}selectTopic(state.currentTopic);return}
   if(currentScreen==='screenIntro'||currentScreen==='screenExam'||currentScreen==='screenApp'){showHome();return}
   showHome();
 }
@@ -2015,10 +2023,51 @@ function showTab(id,btn){
 }
 function selectLevel(l){state.level=l;document.getElementById('btnLvl1').classList.toggle('active',l===1);document.getElementById('btnLvl2').classList.toggle('active',l===2)}
 function selectMode(m){state.mode=m;document.getElementById('btnModeA').classList.toggle('active',m==='multi');document.getElementById('btnModeB').classList.toggle('active',m==='open')}
-function startPractice(){window.MIAnalytics?.start();state.exCount=0;state.correctStreak=0;resetVariationSession();showExercise()}
+const espacialMasteryBanks2ESO={semblanca:window.MIEspacialMasterySemblanca2ESO};
+const espacialMasterySessions2ESO=new Map();
+function espacialMasteryBank(id){return Object.hasOwn(espacialMasteryBanks2ESO,id)?espacialMasteryBanks2ESO[id]:null;}
+function getEspacialMastery(id,restart=false){
+  const bank=espacialMasteryBank(id);if(!bank)return null;
+  if(restart||!espacialMasterySessions2ESO.has(id))espacialMasterySessions2ESO.set(id,restart?bank.restart():bank.create());
+  return espacialMasterySessions2ESO.get(id);
+}
+function activeEspacialMastery(){return espacialMasterySessions2ESO.get(TOPICS[state.currentTopic]?.id)||null;}
+function espacialMasteryBar(session){
+  const screen=document.getElementById('screenExercise');
+  screen.classList.toggle?.('mi-espacial-mastery',!!session);
+  const fill=document.getElementById('streakFill'),bar=fill.parentElement;
+  if(!bar)return;
+  if(!session){for(const attr of ['role','aria-label','aria-valuemin','aria-valuemax','aria-valuenow'])bar.removeAttribute(attr);return;}
+  const {solved,total}=session.summary();
+  fill.style.width=100*solved/total+'%';
+  for(const [attr,value] of Object.entries({role:'progressbar','aria-label':'Progrés del tema','aria-valuemin':0,'aria-valuemax':total,'aria-valuenow':solved}))
+    bar.setAttribute(attr,value);
+}
+function showEspacialMasterySummary(){
+  const session=activeEspacialMastery(),summary=session.summary();
+  document.getElementById('screenExercise').classList.add('mi-espacial-summary');
+  espacialMasteryBar(session);
+  const title=summary.finished?'Has completat el tema':'Resum de la pràctica';
+  const action=summary.finished?'<button class="btn-secondary" onclick="startPractice(true)">Torna a practicar</button>':
+    '<button class="btn-primary" onclick="showExercise()">Continua practicant</button>';
+  document.getElementById('feedbackArea').innerHTML='<div class="congrats"><h2 tabindex="-1">'+title+'</h2><p>'+
+    summary.mastered+' de '+summary.tasks+' tasques superades</p><p>'+
+    summary.solved+' de '+summary.total+' encerts · '+summary.errors+(summary.errors===1?' error':' errors')+'</p>'+
+    action+'<button class="btn-secondary" onclick="showHome()">'+(summary.finished?'Torna al menú':'Surt de la pràctica')+'</button></div>';
+  for(const id of ['btnNext','btnChangeTopic'])document.getElementById(id).style.display='none';
+  showScreen('screenExercise');
+  document.querySelector('#feedbackArea h2')?.focus();
+}
+const espacialEscape=s=>String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function startPractice(restart=false){
+  const session=getEspacialMastery(TOPICS[state.currentTopic]?.id,restart);
+  if(session?.summary().finished){showEspacialMasterySummary();return;}
+  window.MIAnalytics?.start();state.exCount=0;state.correctStreak=0;resetVariationSession();showExercise();
+}
 
 /* ── PRÀCTICA ──────────────────────────────────────────────── */
 function getExerciseForMode(){
+  const session=activeEspacialMastery();if(session)return session.exercise();
   let ex=TOPICS[state.currentTopic].gen();
   if(state.mode==='open'){
     let tries=0;
@@ -2027,11 +2076,15 @@ function getExerciseForMode(){
   return ex;
 }
 function showExercise(){
+  const session=activeEspacialMastery();
+  if(session?.summary().finished){showEspacialMasterySummary();return;}
+  document.getElementById('screenExercise').classList.remove?.('mi-espacial-summary');
   state.answered=false;window.MIAnalytics?.shown();currentEx=getExerciseForMode();state.exCount++;
   const goal=state.level===1?10:20;
   document.getElementById('streakFill').style.width=Math.min(100,state.correctStreak/goal*100)+'%';
   document.getElementById('streakLabel').textContent=state.correctStreak+'/'+goal;
-  document.getElementById('exNum').textContent='Exercici '+state.exCount+' · '+TOPICS[state.currentTopic].name+' · Tipus '+currentEx.type;
+  espacialMasteryBar(session);
+  document.getElementById('exNum').textContent=session?TOPICS[state.currentTopic].name:'Exercici '+state.exCount+' · '+TOPICS[state.currentTopic].name+' · Tipus '+currentEx.type;
   document.getElementById('exQuestion').innerHTML='<div class="q-text">'+currentEx.question+'</div>';
   const gs=document.getElementById('guideSteps');
   if(state.level===1){gs.style.display='block';gs.innerHTML='<h4>💡 Pistes:</h4>'+currentEx.guide.map(x=>'• '+x).join('<br>')}else gs.style.display='none';
@@ -2042,7 +2095,7 @@ function showExercise(){
     setTimeout(()=>inp.focus(),60);
   }else{
     document.getElementById('openWrap').style.display='none';
-    document.getElementById('optionsGrid').innerHTML=currentEx.options.map((o,i)=>'<button class="opt-btn" onclick="selectAnswer('+i+',this)">'+o+'</button>').join('');
+    document.getElementById('optionsGrid').innerHTML=currentEx.options.map((o,i)=>'<button class="opt-btn" onclick="selectAnswer('+i+',this)">'+(session?espacialEscape(o):o)+'</button>').join('');
   }
   document.getElementById('feedbackArea').innerHTML='';document.getElementById('btnNext').style.display='none';document.getElementById('btnChangeTopic').style.display='none';
   setNavContext(TOPICS[state.currentTopic].name,true,true);showScreen('screenExercise');
@@ -2060,24 +2113,38 @@ function selectAnswer(idx,btn){
 }
 function checkOpen(){
   if(state.answered)return;const inp=document.getElementById('openInput'),val=inp.value.trim();if(!val)return;
-  const ok=openOk(currentEx.correct,currentEx.alts,val,currentEx);inp.disabled=true;inp.className='open-input '+(ok?'ok':'ko');processAnswer(ok,val);
+  const ok=currentEx.coverageOpenCheck?currentEx.coverageOpenCheck(val):openOk(currentEx.correct,currentEx.alts,val,currentEx);inp.disabled=true;inp.className='open-input '+(ok?'ok':'ko');processAnswer(ok,val);
 }
 function processAnswer(ok,studentAnswer){
+  const session=activeEspacialMastery();
+  if(session){
+    if(state.answered)return;
+    session.answer(ok);if(session.summary().finished)markTopicDone();
+    studentAnswer=espacialEscape(studentAnswer);
+  }
   window.MIAnalytics?.answer(ok);state.answered=true;const goal=state.level===1?10:20;
   if(ok){
     state.correctStreak++;
     document.getElementById('feedbackArea').innerHTML='<div class="feedback-box ok"><h4>✅ Correcte!</h4>Molt bé. La resposta és correcta.</div>';
-    if(state.correctStreak>=goal)markTopicDone();
+    if(!session&&state.correctStreak>=goal)markTopicDone();
   }else{
     state.correctStreak=Math.max(0,state.correctStreak-1);registerError(currentEx,studentAnswer,'practice');
-    document.getElementById('feedbackArea').innerHTML='<div class="feedback-box ko"><h4>❌ No és correcte</h4><div>La teva resposta: <b style="color:var(--error)">'+String(studentAnswer??'—')+'</b></div><div>Resposta correcta: <b style="color:var(--success)">'+currentEx.correct+'</b></div>'+miReviewHtml(currentEx)+'<button class="sol-btn" onclick="toggleSolution(this)">📘 Veure explicació</button><div class="solution-box" id="solBox">'+currentEx.solution.map((x,i)=>'<div class="step"><b>Pas '+(i+1)+':</b> <span class="highlight">'+x+'</span></div>').join('')+'</div>'+miTheoryLinkHtml(currentEx.topicId)+'</div>';
+    document.getElementById('feedbackArea').innerHTML='<div class="feedback-box ko"><h4>❌ No és correcte</h4><div>La teva resposta: <b style="color:var(--error)">'+String(studentAnswer??'—')+'</b></div><div>Resposta correcta: <b style="color:var(--success)">'+(session?espacialEscape(currentEx.correct):currentEx.correct)+'</b></div>'+miReviewHtml(currentEx)+'<button class="sol-btn" onclick="toggleSolution(this)">📘 Veure explicació</button><div class="solution-box" id="solBox">'+currentEx.solution.map((x,i)=>'<div class="step"><b>Pas '+(i+1)+':</b> <span class="highlight">'+x+'</span></div>').join('')+'</div>'+miTheoryLinkHtml(currentEx.topicId,undefined,currentEx.familyAnchor)+'</div>';
   }
+  const next=document.getElementById('btnNext'),leave=document.getElementById('btnChangeTopic');
+  if(session){
+    espacialMasteryBar(session);const done=session.summary().finished;
+    next.textContent=done?'Veure el resum →':'Següent exercici →';next.style.display='block';
+    leave.textContent='Veure el resum';leave.style.display=done?'none':'block';leave.onclick=showEspacialMasterySummary;
+    setTimeout(()=>next.focus({preventScroll:true}),40);return;
+  }
+  next.textContent='Següent exercici →';leave.textContent='← Canviar de tema';leave.onclick=showHome;
   document.getElementById('streakFill').style.width=Math.min(100,state.correctStreak/goal*100)+'%';document.getElementById('streakLabel').textContent=state.correctStreak+'/'+goal;
   const nextBtn=document.getElementById('btnNext');nextBtn.style.display='block';if(state.exCount>=3)document.getElementById('btnChangeTopic').style.display='block';setTimeout(function(){try{nextBtn.focus({preventScroll:true});}catch(e){nextBtn.focus();}},40);
 }
 function toggleSolution(btn){const box=document.getElementById('solBox');box.classList.toggle('show');btn.textContent=box.classList.contains('show')?'Amaga explicació':'📘 Veure explicació'}
 function markTopicDone(){window.MIAnalytics?.complete();const id=TOPICS[state.currentTopic].id;if(!state.done.includes(id))state.done.push(id);saveState();}
-function nextExercise(){const goal=state.level===1?10:20;if(state.correctStreak>=goal&&state.done.includes(TOPICS[state.currentTopic].id)){showCongrats()}else showExercise()}
+function nextExercise(){const session=activeEspacialMastery();if(session){if(state.answered)showExercise();return;}const goal=state.level===1?10:20;if(state.correctStreak>=goal&&state.done.includes(TOPICS[state.currentTopic].id)){showCongrats()}else showExercise()}
 function showCongrats(){
   document.getElementById('feedbackArea').innerHTML='<div class="congrats"><div class="trophy">🏆</div><h2>Bloc superat!</h2><p>Has completat <b>'+TOPICS[state.currentTopic].name+'</b>.</p><button class="btn-primary" onclick="showHome()">Tornar al Sentit Espacial</button></div>';
   document.getElementById('btnNext').style.display='none';document.getElementById('btnChangeTopic').style.display='none';
