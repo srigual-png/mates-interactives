@@ -27,6 +27,8 @@ on:
       - 'scripts/run-mesura-2eso-integracio.cjs'
       - 'scripts/comprova-domini-unitats-2eso.cjs'
       - 'scripts/comprova-domini-escales-2eso.cjs'
+      - 'scripts/comprova-domini-pitagores-mesura-2eso.cjs'
+      - 'assets/js/mesura-pitagores-domini-2eso.js'
       - 'assets/js/mesura-escales-domini-2eso.js'
       - 'assets/js/mesura-unitats-domini-2eso.js'
       - 'assets/js/practica-domini-mi.js'
@@ -129,6 +131,7 @@ jobs:
           npx playwright install --with-deps chromium
           node scripts/comprova-domini-unitats-2eso.cjs --browser
           node scripts/comprova-domini-escales-2eso.cjs --browser
+          node scripts/comprova-domini-pitagores-mesura-2eso.cjs --browser
       - name: Resum de cobertura
         if: always()
         shell: bash
