@@ -1998,6 +1998,8 @@ function selectTopic(i){
   if(!TOPICS[i])return;
   state.currentTopic=i;
   const t=TOPICS[i],th=TEORIA[t.theoryKey];
+  const manualDifficulty=document.getElementById('miPracticeDifficulty')?.closest('label');
+  if(manualDifficulty)manualDifficulty.style.display=t.adaptivePractice?'none':'';
   setNavContext(t.name,true,true);
   const extTag=t.course==='3r'?'<span class="extension-chip">Prepara 3r</span>':'';
   let theory='<div class="theory-box"><h3>'+th.title+' '+extTag+'</h3><div>'+th.text+'</div>'+th.formulas.map(x=>'<div class="formula">'+x+'</div>').join('')+'</div>';
@@ -2031,6 +2033,7 @@ function selectLevel(l){state.level=l;document.getElementById('btnLvl1').classLi
 function selectMode(m){state.mode=m;document.getElementById('btnModeA').classList.toggle('active',m==='multi');document.getElementById('btnModeB').classList.toggle('active',m==='open')}
 const espacialMasteryBanks2ESO={semblanca:window.MIEspacialMasterySemblanca2ESO,tales:window.MIEspacialMasteryTales2ESO,pitagores:window.MIEspacialMasteryPitagores2ESO,cossos:window.MIEspacialMasteryCossos2ESO,visual3d:window.MIEspacialMasteryVisual3d2ESO,coordenades:window.MIEspacialMasteryCoordenades2ESO,modelitzacio:window.MIEspacialMasteryModelitzacio2ESO};
 const espacialMasterySessions2ESO=new Map();
+for(const topic of TOPICS)if(espacialMasteryBanks2ESO[topic.id])topic.adaptivePractice=true;
 function espacialMasteryBank(id){return Object.hasOwn(espacialMasteryBanks2ESO,id)?espacialMasteryBanks2ESO[id]:null;}
 function getEspacialMastery(id,restart=false){
   const bank=espacialMasteryBank(id);if(!bank)return null;
@@ -2306,7 +2309,7 @@ function applyDeepLink(){
 
 /* ── INICI ─────────────────────────────────────────────────── */
 miTaskDifficulty.bindBanks({algebraOpen:typeof ALG_OPEN_PATTERNS!=='undefined'?ALG_OPEN_PATTERNS:null,numericProblems:typeof AMP_CATS!=='undefined'?AMP_CATS:null,measureProblems:typeof MEASURE_PROBLEM_PATTERNS!=='undefined'?MEASURE_PROBLEM_PATTERNS:null,spatialOpen:typeof SP_OPEN_PATTERNS!=='undefined'?SP_OPEN_PATTERNS:null,stochasticOpen:typeof ST_OPEN_PATTERNS!=='undefined'?ST_OPEN_PATTERNS:null});
-miTaskDifficulty.bindDisplay({showName:'showExercise',current:()=>typeof curEx!=='undefined'?curEx:currentEx,state:()=>typeof ST!=='undefined'?ST:state});
+miTaskDifficulty.bindDisplay({showName:'showExercise',current:()=>typeof curEx!=='undefined'?curEx:currentEx,useAssignedDifficulty:q=>!!q.coverageCase,state:()=>typeof ST!=='undefined'?ST:state});
 loadState();
 if(!applyDeepLink())renderHome();
 </script>

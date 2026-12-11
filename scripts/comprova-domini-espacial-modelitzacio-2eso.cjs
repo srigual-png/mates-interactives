@@ -88,9 +88,10 @@ async function browserTests(){
       await page.locator(mode==='open'?'#btnModeB':'#btnModeA').click();
       await page.locator('#startEspacialPractice').click();
       assert.equal(await page.locator('#streakLabel').isVisible(),false);
+      assert.equal(await page.locator('#miPracticeDifficulty').isVisible(),false);
       assert.equal(await page.locator('#guideSteps').isVisible(),level===1);
     };
-    const quiz=()=>page.evaluate(()=>({l:currentEx.coverageLevel,key:currentEx.coverageCase,type:currentEx.type,
+    const quiz=()=>page.evaluate(()=>({l:currentEx.coverageLevel,assigned:currentEx.taskDifficulty,key:currentEx.coverageCase,type:currentEx.type,
       correct:currentEx.correct,index:currentEx.options.indexOf(currentEx.correct),option:currentEx.options,anchor:currentEx.familyAnchor}));
     const progress=page.getByRole('progressbar',{name:'Progrés del tema'});
     const answer=async(q,ok)=>{
@@ -99,10 +100,10 @@ async function browserTests(){
       else{const input=page.locator('#openInput');await input.fill(q.option[i]);await page.locator('#openWrap button.btn-check').click();}
       await page.locator('#feedbackArea .feedback-box.'+(ok?'ok':'ko')).waitFor({state:'visible',timeout:3300});
     };
-    await page.goto(url);await start();
+    await page.goto(url+'?difficulty=3');await start();
     assert.equal(await progress.getAttribute('aria-valuemax'),'27');
     for(let i=0;i<27;i++){
-      let q=await quiz();assert.equal(q.l,i<9?1:i<24?2:3);
+      let q=await quiz();assert.equal(q.l,i<9?1:i<24?2:3);assert.equal(q.assigned,q.l);
       assert.equal(Number(await progress.getAttribute('aria-valuenow')),i);
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'La pregunta no ha de sobreeixir');
       if(i===1){
@@ -133,6 +134,7 @@ async function browserTests(){
       assert.equal(await page.evaluate(()=>state.examQs.length),20);
       assert.ok(await page.evaluate(()=>state.examQs.every(q=>!q.coverageCase)));
       await page.goto(url);await page.evaluate(()=>selectTopic(TOPICS.findIndex(t=>t.id==='semblanca3r')));
+      assert.ok(await page.locator('#miPracticeDifficulty').isVisible());
       await page.locator('#startEspacialPractice').click();
       assert.ok(await page.locator('#streakLabel').isVisible());
       assert.equal(await page.getByRole('progressbar',{name:'Progrés del tema'}).count(),0);
