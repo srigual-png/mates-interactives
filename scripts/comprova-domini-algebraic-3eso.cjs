@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const {chromium}=require(process.env.MI_PLAYWRIGHT||'playwright');
 const origin='https://srigual-png.github.io/mates-interactives/';
 const root=path.join(__dirname,'..'), pagePath='3eso/sentit-algebraic.html', topic=process.env.MI_TOPIC||'patrons';
-const [total,low]={patrons:[21,9],expressions:[21,12],identitats:[21,9],factoritzacio:[18,9],equacions2:[21,9],sistemes:[21,9],funcions:[21,9]}[topic];
+const [total,low]={patrons:[21,9],expressions:[21,12],identitats:[21,9],factoritzacio:[18,9],equacions2:[21,9],sistemes:[21,9],funcions:[21,9],funcions8:[21,9]}[topic];
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.MI_BROWSER_EXECUTABLE,args:['--no-sandbox']});
  try{
