@@ -121,7 +121,7 @@ async function browserTests(){
       await page.locator('#miExamStartBtn').click();
       assert.equal(await page.evaluate(()=>state.examQs.length),20);
       assert.ok(await page.evaluate(()=>state.examQs.every(q=>!q.coverageCase)));
-      await page.goto(url);await page.evaluate(()=>selectTopic(TOPICS.findIndex(t=>t.id==='escales')));
+      await page.goto(url);await page.evaluate(()=>selectTopic(TOPICS.findIndex(t=>t.id==='semblanca3r')));
       await page.locator('#startMesuraPractice').click();
       assert.ok(await page.locator('#streakLabel').isVisible());
       assert.equal(await page.getByRole('progressbar',{name:'Progrés del tema'}).count(),0);
