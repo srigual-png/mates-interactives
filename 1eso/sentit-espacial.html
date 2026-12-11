@@ -5,6 +5,7 @@
 <script src="../assets/js/espacial-1eso-families.js"></script>
 <script src="../assets/js/practica-domini-mi.js"></script>
 <script src="../assets/js/practica-elements-1eso.js"></script>
+<script src="../assets/js/practica-angles-1eso.js"></script>
 <script src="../assets/js/dificultat-mi.js"></script>
 <link rel="stylesheet" href="../assets/css/dificultat-mi.css">
 <script src="../assets/js/validacio-respostes.js"></script>
@@ -2569,7 +2570,7 @@ function registerError(ex,studentAnswer,source='practice'){
 
 // ── STREAK BAR ─────────────────────────────────────────────────────────
 function renderStreakBar(){
-  const bar=document.getElementById('streakBar'),session=activeElementsMastery();
+  const bar=document.getElementById('streakBar'),session=activeSpatialMastery();
   document.getElementById('screenExercise').classList.toggle('mi-elements-mastery',!!session);
   if(session){
     const {solved,total}=session.summary();
@@ -2820,6 +2821,14 @@ function miTheoryLinkHtml(topicId,label,exercise){
     }
     if(anchor)href+='#'+anchor;
   }
+  if(topicId==='angles'&&exercise?.coverageCase){
+    const anchors={
+      'classificar-amplitud-angle':'tipus','angle-que-falta':'sumes',
+      'oposats-pel-vertex':'oposats','completar-volta-amb-tres-angles':'sumes',
+      'relacions-angles-paral-leles':'paralleles','angle-interior-regular':'regulars'
+    };
+    if(anchors[exercise.familyId])href+='#'+anchors[exercise.familyId];
+  }
   return '<a class="theory-page-link mi-review-theory-link" href="'+href+'" style="margin:12px 0 0">📚 '+(label||"Repassar la teoria d\'aquest tema")+'</a>';
 }
 
@@ -2890,7 +2899,7 @@ function selectTopic(i){
   const examLaunch=document.getElementById('miTopicExamLaunch');
   examLaunch.hidden=!(t.course==='1r' && t.exam1r===true);
   examLaunch.dataset.topic=t.id;
-  const summary=t.id==='elements'?getElementsMastery().summary():null;
+  const summary=getSpatialMastery(t.id)?.summary();
   document.getElementById('screenIntro').classList.toggle('mi-elements-mastery',!!summary);
   document.getElementById('startSpatialPractice').textContent=summary?.finished?'Veure el resum →':
     summary&&(summary.solved||summary.errors)?'Continua practicant →':'Comença a practicar →';
@@ -3036,14 +3045,19 @@ function generateVariedPracticeExercise(t){
   return ex;
 }
 
-let elementsMastery=null;
-function getElementsMastery(restart=false){
-  if(restart)elementsMastery=MIElementsMastery.restart();
-  return elementsMastery??=MIElementsMastery.create();
+const spatialMasteryBanks={elements:window.MIElementsMastery,angles:window.MIAnglesMastery};
+const spatialMasterySessions=new Map();
+function getSpatialMastery(id,restart=false){
+  const bank=Object.hasOwn(spatialMasteryBanks,id)?spatialMasteryBanks[id]:null;
+  if(!bank)return null;
+  if(restart||!spatialMasterySessions.has(id)){
+    spatialMasterySessions.set(id,restart?bank.restart():bank.create());
+  }
+  return spatialMasterySessions.get(id);
 }
-function activeElementsMastery(){return TOPICS[state.currentTopic]?.id==='elements'?elementsMastery:null;}
-function showElementsSummary(){
-  const session=activeElementsMastery();
+function activeSpatialMastery(){return spatialMasterySessions.get(TOPICS[state.currentTopic]?.id);}
+function showSpatialMasterySummary(){
+  const session=activeSpatialMastery();
   const {solved,total,tasks,mastered,errors,finished}=session.summary();
   const screen=document.getElementById('screenExercise');
   screen.classList.add('mi-elements-summary');
@@ -3058,8 +3072,8 @@ function showElementsSummary(){
   document.querySelector('#feedbackArea h2').focus();
 }
 function startPractice(restart=false){
-  if(TOPICS[state.currentTopic]?.id==='elements'&&getElementsMastery(restart).summary().finished){
-    showElementsSummary();return;
+  if(getSpatialMastery(TOPICS[state.currentTopic]?.id,restart)?.summary().finished){
+    showSpatialMasterySummary();return;
   }
   window.MIAnalytics?.start();
   state.exCount=0;
@@ -3075,8 +3089,8 @@ function startPractice(restart=false){
 // ── EXERCICIS ──────────────────────────────────────────────────────────
 
 function showExercise(){
-  const mastery=activeElementsMastery();
-  if(mastery?.summary().finished){showElementsSummary();return;}
+  const mastery=activeSpatialMastery();
+  if(mastery?.summary().finished){showSpatialMasterySummary();return;}
   document.getElementById('screenExercise').classList.remove('mi-elements-summary');
   selectMode(state.mode);
   state.answered=false;window.MIAnalytics?.shown();
@@ -3147,7 +3161,7 @@ function showExercise(){
   const next=document.getElementById('btnNext'),leave=document.getElementById('btnChangeTopic');
   next.textContent='Següent exercici →';next.style.display='none';
   leave.textContent=mastery?'Veure el resum':'← Canviar de tema';leave.style.display='none';
-  leave.onclick=mastery?showElementsSummary:showHome;
+  leave.onclick=mastery?showSpatialMasterySummary:showHome;
 
   renderStreakBar();
 
@@ -3183,7 +3197,7 @@ function checkOpen(){
 function processPracticeAnswer(isCorrect,studentAnswer){
   if(state.answered)return;
   window.MIAnalytics?.answer(isCorrect);state.answered=true;
-  const mastery=activeElementsMastery();
+  const mastery=activeSpatialMastery();
   if(mastery){
     mastery.answer(isCorrect);
     if(mastery.summary().finished)markTopicDone();
@@ -3248,7 +3262,7 @@ function markTopicDone(){window.MIAnalytics?.complete();const id=TOPICS[state.cu
 
 
 function nextExercise(){
-  if(activeElementsMastery()){if(state.answered)showExercise();return;}
+  if(activeSpatialMastery()){if(state.answered)showExercise();return;}
 
   const needed=
     state.level===1
@@ -3318,8 +3332,8 @@ function showCongrats(){
 
 function goBack(){
   const active=document.querySelector('.screen.active');
-  if(active?.id==='screenExercise'&&activeElementsMastery()&&!active.classList.contains('mi-elements-summary')){
-    showElementsSummary();return;
+  if(active?.id==='screenExercise'&&activeSpatialMastery()&&!active.classList.contains('mi-elements-summary')){
+    showSpatialMasterySummary();return;
   }
   if(active && (active.id==='screenOpenProblem'||active.id==='screenOpenResult')){startSpatialProblems();return;}
   if(active && active.id==='screenOpenHome'){spExitOpen();return;}

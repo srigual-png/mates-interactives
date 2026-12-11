@@ -35,7 +35,12 @@ for (const input of files) {
     const id = idMatch && (idMatch[1] || idMatch[2] || idMatch[3]);
     const label = input + ': inline script #' + block + (id ? ' (id="' + id + '")' : '') + ', starts at line ' + line;
     try {
-      new vm.Script(match[2], { filename: label });
+      // Les dades estructurades són JSON, no JavaScript executable.
+      if (/(?:^|\s)type\s*=\s*(?:"application\/ld\+json"|'application\/ld\+json'|application\/ld\+json(?=\s|$))/i.test(attrs)) {
+        JSON.parse(match[2]);
+      } else {
+        new vm.Script(match[2], { filename: label });
+      }
     } catch (error) {
       console.error('JavaScript syntax error in ' + label + ': ' + error.message);
       failed = true;
