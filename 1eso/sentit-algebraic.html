@@ -7,6 +7,9 @@
 <script src="../assets/js/algebraic-equacions-domini-1eso.js"></script>
 <script src="../assets/js/algebraic-simplificacio-domini-1eso.js"></script>
 <script src="../assets/js/algebraic-computacional-domini-1eso.js"></script>
+<script src="../assets/js/algebraic-traduccio-domini-1eso.js"></script>
+<script src="../assets/js/algebraic-patrons-domini-1eso.js"></script>
+<script src="../assets/js/algebraic-monomis-domini-1eso.js"></script>
 <script src="../assets/js/dificultat-mi.js"></script>
 <link rel="stylesheet" href="../assets/css/dificultat-mi.css">
 <script src="../assets/js/validacio-respostes.js"></script>
@@ -2283,7 +2286,10 @@ function selectMode(m){state.mode=m;document.getElementById('btnModeA').classLis
 const algebraMasteryBanks={
   equacions:window.MIAlgebraMasteryEquacions,
   simplificacio:window.MIAlgebraMasterySimplificacio,
-  computacional:window.MIAlgebraMasteryComputacional
+  computacional:window.MIAlgebraMasteryComputacional,
+  traduccio:window.MIAlgebraMasteryTraduccio,
+  patrons:window.MIAlgebraMasteryPatrons,
+  monomis:window.MIAlgebraMasteryMonomis
 };
 const algebraMasterySessions=new Map();
 for(const t of TOPICS)if(algebraMasteryBanks[t.id])t.adaptivePractice=true;
