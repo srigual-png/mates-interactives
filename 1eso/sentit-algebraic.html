@@ -3,6 +3,10 @@
 <html lang="ca">
 <head>
 <script src="../assets/js/algebraic-1eso-families.js"></script>
+<script src="../assets/js/practica-domini-mi.js"></script>
+<script src="../assets/js/algebraic-equacions-domini-1eso.js"></script>
+<script src="../assets/js/algebraic-simplificacio-domini-1eso.js"></script>
+<script src="../assets/js/algebraic-computacional-domini-1eso.js"></script>
 <script src="../assets/js/dificultat-mi.js"></script>
 <link rel="stylesheet" href="../assets/css/dificultat-mi.css">
 <script src="../assets/js/validacio-respostes.js"></script>
@@ -429,6 +433,14 @@ button:focus-visible,a:focus-visible,[onclick]:focus-visible{
 <button class="btn-primary" onclick="startPractice()">Comença a practicar →</button>
 <button type="button" id="miTopicExamLaunch" class="theory-page-link mi-topic-exam-launch" onclick="miTopicExam.showOffers(this.dataset.topic)" hidden>📝 Examen del tema</button>
 </div>
+<style>
+  #screenIntro.mi-algebra-mastery .mi-difficulty-control,
+  #screenExercise.mi-algebra-mastery :is(#streakLabel,#miTaskContext),
+  #screenExercise.mi-algebra-summary :is(#exNum,#exQuestion,#guideSteps,#optionsGrid,#openWrap) {display:none!important}
+  #screenExercise.mi-algebra-mastery .streak-bar-wrap {height:8px}
+  #screenExercise.mi-algebra-mastery svg {display:block;width:min(100%,310px);height:auto;margin:12px auto 0}
+  @media (prefers-reduced-motion: reduce){#screenExercise.mi-algebra-mastery #streakFill{transition:none}}
+</style>
 <!-- EXERCICI -->
 <div class="screen" id="screenExercise">
 <div class="ex-header">
@@ -464,7 +476,7 @@ button:focus-visible,a:focus-visible,[onclick]:focus-visible{
 </div>
 <div id="feedbackArea"></div>
 <button class="btn-primary" id="btnNext" onclick="nextExercise()" style="display:none">Següent exercici →</button>
-<button class="btn-secondary" id="btnChangeTopic" onclick="showHome()" style="display:none">← Canviar de tema</button>
+<button class="btn-secondary" id="btnChangeTopic" onclick="leaveAlgebraPractice()" style="display:none">← Canviar de tema</button>
 </div>
 <!-- EXAMEN -->
 <div class="screen" id="screenExam">
@@ -2203,15 +2215,18 @@ var MI_THEORY_PAGES={
   simplificacio2:'teoria/algebraic/simplificacio-avancada-ampliacio-2n-eso.html',
   equacions2:'teoria/algebraic/equacions-avancades-ampliacio-2n-eso.html'
 };
-function miTheoryLinkHtml(topicId,label){
+function miTheoryLinkHtml(topicId,label,anchor){
   var href=MI_THEORY_PAGES[topicId];
   if(!href)return '';
-  return '<a class="theory-page-link mi-review-theory-link" href="'+href+'" style="margin:12px 0 0">📚 '+(label||"Repassar la teoria d\'aquest tema")+'</a>';
+  const contextual=typeof anchor==='string' && /^[a-z0-9-]+$/.test(anchor);
+  if(contextual)href+='#'+anchor;
+  return '<a class="theory-page-link mi-review-theory-link" href="'+href+'"'+(contextual?' target="_blank" rel="noopener"':'')+' style="margin:12px 0 0">📚 '+(label||"Repassar la teoria d\'aquest tema")+'</a>';
 }
 
 function selectTopic(i){
   state.currentTopic=i;state.level=1;state.mode='multi';state.exCount=0;state.correctStreak=0;
   const t=TOPICS[i];const th=TEORIA[t.theoryKey];
+  document.getElementById('screenIntro').classList.toggle('mi-algebra-mastery',t.adaptivePractice===true);
   resetVariationSession(t.id);
   document.getElementById('navBack').style.display='block';
   document.getElementById('navTitle').textContent=t.name;
@@ -2264,18 +2279,65 @@ function selectTopic(i){
 
 function selectLevel(l){state.level=l;document.getElementById('btnLvl1').classList.toggle('active',l===1);document.getElementById('btnLvl2').classList.toggle('active',l===2);}
 function selectMode(m){state.mode=m;document.getElementById('btnModeA').classList.toggle('active',m==='multi');document.getElementById('btnModeB').classList.toggle('active',m==='open');}
-function startPractice(){window.MIAnalytics?.start();state.exCount=0;state.correctStreak=0;showExercise();}
+// El domini afecta només la pràctica de tema. Ni els generadors previs ni l’examen canvien.
+const algebraMasteryBanks={
+  equacions:window.MIAlgebraMasteryEquacions,
+  simplificacio:window.MIAlgebraMasterySimplificacio,
+  computacional:window.MIAlgebraMasteryComputacional
+};
+const algebraMasterySessions=new Map();
+for(const t of TOPICS)if(algebraMasteryBanks[t.id])t.adaptivePractice=true;
+function activeAlgebraMastery(){return algebraMasterySessions.get(TOPICS[state.currentTopic]?.id);}
+function renderAlgebraPracticeBar(){
+  const session=activeAlgebraMastery(),screen=document.getElementById('screenExercise');
+  screen.classList.toggle('mi-algebra-mastery',!!session);
+  const fill=document.getElementById('streakFill'),track=fill.parentElement;
+  if(session){
+    const {solved,total}=session.summary();
+    fill.style.width=(100*solved/total)+'%';
+    for(const [name,value] of Object.entries({role:'progressbar','aria-label':'Progrés del tema','aria-valuemin':'0','aria-valuemax':total,'aria-valuenow':solved}))track.setAttribute(name,value);
+  }else{
+    for(const name of ['role','aria-label','aria-valuemin','aria-valuemax','aria-valuenow'])track.removeAttribute(name);
+    const goal=state.level===1?10:20;
+    fill.style.width=Math.min(100,(state.correctStreak/goal*100))+'%';
+    document.getElementById('streakLabel').textContent=state.correctStreak+'/'+goal;
+  }
+}
+function showAlgebraMasterySummary(){
+  const {solved,total,mastered,tasks,errors,finished}=activeAlgebraMastery().summary();
+  document.getElementById('screenExercise').classList.add('mi-algebra-summary');
+  renderAlgebraPracticeBar();
+  document.getElementById('feedbackArea').innerHTML='<div class="congrats"><h2 tabindex="-1">'+
+    (finished?'Has completat el tema':'Resum de la pràctica')+'</h2><p>'+mastered+' de '+tasks+
+    ' tasques superades</p><p>'+solved+' de '+total+' encerts · '+errors+(errors===1?' error':' errors')+'</p>'+
+    (finished?'<button class="btn-secondary" onclick="startPractice(true)">Torna a practicar</button>':
+      '<button class="btn-primary" onclick="showExercise()">Continua practicant</button>')+
+    '<button class="btn-secondary" onclick="showHome()">'+(finished?'Torna al menú':'Surt de la pràctica')+'</button></div>';
+  for(const id of ['btnNext','btnChangeTopic'])document.getElementById(id).style.display='none';
+  showScreen('screenExercise');
+  document.querySelector('#feedbackArea h2').focus();
+}
+function leaveAlgebraPractice(){if(activeAlgebraMastery())showAlgebraMasterySummary();else showHome();}
+function startPractice(restart=false){
+  const id=TOPICS[state.currentTopic].id,bank=algebraMasteryBanks[id];
+  if(bank&&(restart||!algebraMasterySessions.has(id))){
+    algebraMasterySessions.set(id,restart?bank.restart():bank.create());
+  }
+  if(activeAlgebraMastery()?.summary().finished){showAlgebraMasterySummary();return;}
+  window.MIAnalytics?.start();state.exCount=0;state.correctStreak=0;showExercise();
+}
 
 function showExercise(){
+  const topic=TOPICS[state.currentTopic],session=activeAlgebraMastery();
+  if(session?.summary().finished){showAlgebraMasterySummary();return;}
   state.answered=false;window.MIAnalytics?.shown();
-  const topic=TOPICS[state.currentTopic];
-  currentEx=(state.mode==='open'&&topic.course==='1r')?(algIntegratedOpenExercise(topic.id)||topic.gen()):topic.gen();
+  document.getElementById('screenExercise').classList.remove('mi-algebra-summary');
+  currentEx=session?MIFirstAlgebraicFamilies.decorate(topic,session.exercise()):
+    (state.mode==='open'&&topic.course==='1r')?(algIntegratedOpenExercise(topic.id)||topic.gen()):topic.gen();
   state.exCount++;
-  const goal=state.level===1?10:20;
-  document.getElementById('streakFill').style.width=Math.min(100,(state.correctStreak/goal*100))+'%';
-  document.getElementById('streakLabel').textContent=state.correctStreak+'/'+goal;
-  document.getElementById('exNum').textContent='Exercici '+state.exCount+' · Tema: '+TOPICS[state.currentTopic].name;
-  document.getElementById('exQuestion').innerHTML='<span class="q-text">'+currentEx.question+'</span>';
+  renderAlgebraPracticeBar();
+  document.getElementById('exNum').textContent=session?topic.name:'Exercici '+state.exCount+' · Tema: '+topic.name;
+  document.getElementById('exQuestion').innerHTML='<span class="q-text">'+currentEx.question+'</span>'+(session&&currentEx.svg?currentEx.svg:'');
   const gs=document.getElementById('guideSteps');
   if(state.level===1){gs.style.display='block';gs.innerHTML='<h4>💡 Pistes:</h4>'+currentEx.guide.map(s=>'• '+s).join('<br>');}
   else gs.style.display='none';
@@ -2283,15 +2345,17 @@ function showExercise(){
     document.getElementById('optionsGrid').innerHTML='';
     document.getElementById('openWrap').style.display='block';
     const inp=document.getElementById('openInput');inp.value='';inp.className='open-input';inp.disabled=false;
-    document.getElementById('openHint').textContent='Escriu la resposta final. S’accepten formes equivalents habituals d’escriptura.';
+    document.getElementById('openHint').textContent=currentEx.coverageHint||'Escriu la resposta final. S’accepten formes equivalents habituals d’escriptura.';
     setTimeout(()=>inp.focus(),80);
   } else {
     document.getElementById('openWrap').style.display='none';
     document.getElementById('optionsGrid').innerHTML=currentEx.options.map((o,i)=>'<button class="opt-btn" onclick="selectAnswer('+i+',this)">'+o+'</button>').join('');
   }
   document.getElementById('feedbackArea').innerHTML='';
-  document.getElementById('btnNext').style.display='none';
-  document.getElementById('btnChangeTopic').style.display='none';
+  const next=document.getElementById('btnNext'),leave=document.getElementById('btnChangeTopic');
+  next.style.display='none';next.textContent='Següent exercici →';
+  leave.style.display=session?'block':'none';
+  leave.textContent=session?'Veure el resum':'← Canviar de tema';
   showScreen('screenExercise');
 }
 
@@ -2300,7 +2364,7 @@ function checkOpen(){
   const inp=document.getElementById('openInput');
   const val=inp.value.trim();
   if(!val)return;
-  const ok=typeof currentEx._openAnswerCheck==='function'?MIValidation.grade(currentEx,val,()=>currentEx._openAnswerCheck(val)):openOk(currentEx.correct,currentEx.alts,val,currentEx);
+  const ok=typeof currentEx.masteryOpenCheck==='function'?currentEx.masteryOpenCheck(val):typeof currentEx._openAnswerCheck==='function'?MIValidation.grade(currentEx,val,()=>currentEx._openAnswerCheck(val)):openOk(currentEx.correct,currentEx.alts,val,currentEx);
   inp.className='open-input '+(ok?'ok':'ko');
   inp.disabled=true;
   processAnswer(ok,val);
@@ -2317,31 +2381,40 @@ function selectAnswer(idx,btn){
 
 function processAnswer(ok,studentAnswer){
   window.MIAnalytics?.answer(ok);state.answered=true;
-  const goal=state.level===1?10:20;
+  const session=activeAlgebraMastery(),goal=state.level===1?10:20;
+  if(session){
+    session.answer(ok);
+    if(session.summary().finished)markTopicDone();
+  }
   if(ok){
-    state.correctStreak++;
-    document.getElementById('feedbackArea').innerHTML='<div class="feedback-box ok"><h4>✅ Correcte!</h4>Molt bé, segueix així.</div>';
-    if(state.correctStreak>=goal)markTopicDone();
+    if(!session)state.correctStreak++;
+    document.getElementById('feedbackArea').innerHTML='<div class="feedback-box ok"><h4>✅ Correcte!</h4>'+
+      (session?.summary().finished?'Has completat tots els casos.':'Molt bé, segueix així.')+'</div>';
+    if(!session&&state.correctStreak>=goal)markTopicDone();
   } else {
-    state.correctStreak=Math.max(0,state.correctStreak-1);
+    if(!session)state.correctStreak=Math.max(0,state.correctStreak-1);
     registerError(currentEx,studentAnswer,'practice');
     document.getElementById('feedbackArea').innerHTML='<div class="feedback-box ko"><h4>❌ No és correcte</h4>'
       +'La resposta correcta és: <b>'+currentEx.correct+'</b><br>'
       +miReviewHtml(currentEx)
       +'<button class="sol-btn" onclick="toggleSolution(this)">Veure solució pas a pas</button>'
       +'<div class="solution-box" id="solBox">'+currentEx.solution.map((s,i)=>'<div class="step"><b>Pas '+(i+1)+':</b> <span class="highlight">'+s+'</span></div>').join('')+'</div>'
-      +miTheoryLinkHtml(currentEx.topicId)+'</div>';
+      +miTheoryLinkHtml(currentEx.topicId,undefined,session?currentEx.theoryAnchor:undefined)+'</div>';
   }
-  document.getElementById('streakFill').style.width=Math.min(100,(state.correctStreak/goal*100))+'%';
-  document.getElementById('streakLabel').textContent=state.correctStreak+'/'+goal;
-  document.getElementById('btnNext').style.display='block';
-  if(state.exCount>=3)document.getElementById('btnChangeTopic').style.display='block';
+  renderAlgebraPracticeBar();
+  const next=document.getElementById('btnNext');
+  next.style.display='block';
+  if(session?.summary().finished){
+    next.textContent='Veure el resum →';
+    document.getElementById('btnChangeTopic').style.display='none';
+  }else if(!session&&state.exCount>=3)document.getElementById('btnChangeTopic').style.display='block';
   setTimeout(()=>{const b=document.getElementById('btnNext');if(b&&b.style.display!=='none')b.focus();},40);
 }
 
 function toggleSolution(btn){const box=document.getElementById('solBox');box.classList.toggle('show');btn.textContent=box.classList.contains('show')?'Amagar solució':'Veure solució pas a pas';}
 function markTopicDone(){window.MIAnalytics?.complete();const id=TOPICS[state.currentTopic].id;if(!state.done.includes(id))state.done.push(id);saveState();}
 function nextExercise(){
+  if(activeAlgebraMastery()){if(state.answered)showExercise();return;}
   const goal=state.level===1?10:20;
   if(state.correctStreak>=goal&&state.done.includes(TOPICS[state.currentTopic].id)){showCongrats();return;}
   showExercise();
@@ -2361,6 +2434,7 @@ function goBack(){
   const id=active?active.id:'';
   if(id==='screenOpenProblem'||id==='screenOpenResult'){algRenderOpenHome();return;}
   if(id==='screenOpenHome'){algExitOpenProblems();return;}
+  if(id==='screenExercise'&&activeAlgebraMastery()&&!active.classList.contains('mi-algebra-summary')){showAlgebraMasterySummary();return;}
   showHome();
 }
 
@@ -2697,7 +2771,7 @@ function initPage(){
 }
 
 miTaskDifficulty.bindBanks({algebraOpen:typeof ALG_OPEN_PATTERNS!=='undefined'?ALG_OPEN_PATTERNS:null,numericProblems:typeof AMP_CATS!=='undefined'?AMP_CATS:null,measureProblems:typeof MEASURE_PROBLEM_PATTERNS!=='undefined'?MEASURE_PROBLEM_PATTERNS:null,spatialOpen:typeof SP_OPEN_PATTERNS!=='undefined'?SP_OPEN_PATTERNS:null,stochasticOpen:typeof ST_OPEN_PATTERNS!=='undefined'?ST_OPEN_PATTERNS:null});
-miTaskDifficulty.bindDisplay({showName:'showExercise',current:()=>typeof curEx!=='undefined'?curEx:currentEx,state:()=>typeof ST!=='undefined'?ST:state});
+miTaskDifficulty.bindDisplay({showName:'showExercise',useAssignedDifficulty:q=>!!q.coverageCase,current:()=>typeof curEx!=='undefined'?curEx:currentEx,state:()=>typeof ST!=='undefined'?ST:state});
 loadState();initPage();
 </script>
 <!-- ===================================================== -->
