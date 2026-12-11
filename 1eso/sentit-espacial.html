@@ -6,6 +6,7 @@
 <script src="../assets/js/practica-domini-mi.js"></script>
 <script src="../assets/js/practica-elements-1eso.js"></script>
 <script src="../assets/js/practica-angles-1eso.js"></script>
+<script src="../assets/js/practica-poligons-1eso.js"></script>
 <script src="../assets/js/dificultat-mi.js"></script>
 <link rel="stylesheet" href="../assets/css/dificultat-mi.css">
 <script src="../assets/js/validacio-respostes.js"></script>
@@ -2829,6 +2830,16 @@ function miTheoryLinkHtml(topicId,label,exercise){
     };
     if(anchors[exercise.familyId])href+='#'+anchors[exercise.familyId];
   }
+  if(topicId==='poligons'&&exercise?.coverageCase){
+    const anchors={
+      'nom-i-costats-poligon':'noms','elements-poligon':'definicio',
+      'regularitat-poligons':'regularitat','convexitat-poligons':'regularitat',
+      'diagonals-des-dun-vertex':'diagonals','triangulacio-des-dun-vertex':'diagonals',
+      'suma-angles-interiors':'angles','angle-interior-regular':'angles',
+      'repartir-volta-poligon-regular':'construccio'
+    };
+    if(anchors[exercise.familyId])href+='#'+anchors[exercise.familyId];
+  }
   return '<a class="theory-page-link mi-review-theory-link" href="'+href+'" style="margin:12px 0 0">📚 '+(label||"Repassar la teoria d\'aquest tema")+'</a>';
 }
 
@@ -3045,7 +3056,7 @@ function generateVariedPracticeExercise(t){
   return ex;
 }
 
-const spatialMasteryBanks={elements:window.MIElementsMastery,angles:window.MIAnglesMastery};
+const spatialMasteryBanks={elements:window.MIElementsMastery,angles:window.MIAnglesMastery,poligons:window.MIPoligonsMastery};
 const spatialMasterySessions=new Map();
 function getSpatialMastery(id,restart=false){
   const bank=Object.hasOwn(spatialMasteryBanks,id)?spatialMasteryBanks[id]:null;
