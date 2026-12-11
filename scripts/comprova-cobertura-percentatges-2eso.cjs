@@ -106,7 +106,8 @@ async function run(){
     const exam=await page.evaluate(()=>{const s=miTopicExam.getSession();return {size:s.questions.length,level:s.level,pilot:s.questions.some(q=>q.coverageTask)}});
     assert.deepEqual(exam,{size:12,level:2,pilot:false});
     await page.goto(pageUrl+'?topic=racionals&practice=1');
-    assert(await page.locator('#streakLabel').isVisible());
+    assert(!await page.locator('#streakLabel').isVisible());
+    assert.equal(await page.getByRole('progressbar',{name:'Progrés del tema'}).getAttribute('aria-valuemax'),'45');
     assert(!await page.getByRole('progressbar',{name:'Progrés de Percentatges'}).isVisible());
     assert.deepEqual(errors,[]);
     console.log(`Percentatges: ${pilot.length} tasques i 36 encerts; reintents, represa i canvi de nivell en els 4 modes; examen intacte.`);

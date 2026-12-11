@@ -9,10 +9,11 @@
   const norm=x=>String(x).trim().toLowerCase().replace(/\s+/g,' ').replace(/[−–]/g,'-');
   function mix(a){const out=a.slice();for(let i=out.length-1;i>0;i--){const j=r(0,i);[out[i],out[j]]=[out[j],out[i]];}return out;}
   function parse(raw){
-    const s=norm(raw).replace(/ /g,'').replace(',','.'),m=s.match(/^([+-]?\d+)\/([+-]?\d+)$/);
+    const s=norm(raw).replace(/ /g,'').replace(',','.');if(s.length>36)return null;
+    const m=s.match(/^([+-]?\d+)\/([+-]?\d+)$/);
     if(m){let n=BigInt(m[1]),d=BigInt(m[2]);return !d?null:d<0n?[-n,-d]:[n,d];}
     const p=s.match(/^([+-]?)(\d+)(?:\.(\d+))?(%)?$/);
-    if(!p||s.length>36)return null;
+    if(!p)return null;
     const tail=p[3]||'',d=10n**BigInt(tail.length)*(p[4]?100n:1n);
     return [BigInt(p[2]+tail)*(p[1]==='-'?-1n:1n),d];
   }
@@ -145,9 +146,13 @@
     const sign=kind===1?-1:1;
     const n=kind===2?cb-x:ca+sign*x,den=kind===2?b-x+y:a+sign*x-sign*y;
     const direction=sign===1?'d’A a B':'de B a A',other=sign===1?'de B a A':'d’A a B';
-    return num(17,'Dos grups A i B tenen '+(a+b)+' persones en total i '+(ca+cb)+' són ciclistes. '+x+' ciclistes passen '+direction+' i '+y+' no ciclistes passen '+other+'. Després són ciclistes 1/3 d’A i 1/2 de B. Quina fracció irreductible de '+(kind===2?'B':'A')+' era ciclista abans?',
+    const result=num(17,'Dos grups A i B tenen '+(a+b)+' persones en total i '+(ca+cb)+' són ciclistes. '+x+' ciclistes passen '+direction+' i '+y+' no ciclistes passen '+other+'. Després són ciclistes 1/3 d’A i 1/2 de B. Quina fracció irreductible de '+(kind===2?'B':'A')+' era ciclista abans?',
       n,den,'Calcula les mides finals amb la proporció conjunta. Després desfés el sentit dels traspassos.','fraction',
       {transfer:{a,b,ca,cb,x,y,kind}});
+    result.solution=['Si A acaba amb u persones, u/3 + ('+(a+b)+' − u)/2 = '+(ca+cb)+'. En resulta u = '+a+'.',
+      'A acaba amb '+a+' persones i '+ca+' ciclistes. B acaba amb '+b+' persones i '+cb+' ciclistes.',
+      'Desfent els traspassos, el grup demanat tenia '+n+' ciclistes de '+den+' membres: '+result.correct+'.'];
+    return result;
   }
   function constrained(kind){
     const c=[[15,2,5,11,'1/3','75%'],[20,3,6,14,'0,3','70%'],[35,2,9,15,'9/35','3/7']][kind];

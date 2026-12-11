@@ -108,7 +108,7 @@ async function browserTests(){
     const answer=async(q,ok)=>{
       const i=ok?q.index:(q.index+1)%q.option.length;
       if(mode==='multi')await page.locator('#optionsGrid .opt-btn').nth(i).click();
-      else{const input=page.locator('#openInput');await input.fill(q.option[i]);await page.evaluate(()=>checkOpen());}
+      else{const input=page.locator('#openInput');await input.fill(q.option[i]);await page.locator('#openWrap button.btn-check').click();}
       await page.locator('#feedbackArea .feedback-box.'+(ok?'ok':'ko')).waitFor({state:'visible',timeout:3300});
     };
     await page.goto(url);await start();
