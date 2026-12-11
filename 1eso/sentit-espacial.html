@@ -7,6 +7,7 @@
 <script src="../assets/js/practica-elements-1eso.js"></script>
 <script src="../assets/js/practica-angles-1eso.js"></script>
 <script src="../assets/js/practica-poligons-1eso.js"></script>
+<script src="../assets/js/practica-triangles-1eso.js"></script>
 <script src="../assets/js/dificultat-mi.js"></script>
 <link rel="stylesheet" href="../assets/css/dificultat-mi.css">
 <script src="../assets/js/validacio-respostes.js"></script>
@@ -2840,6 +2841,15 @@ function miTheoryLinkHtml(topicId,label,exercise){
     };
     if(anchors[exercise.familyId])href+='#'+anchors[exercise.familyId];
   }
+  if(topicId==='triangles'&&exercise?.coverageCase){
+    const anchors={
+      'classificar-costats-triangle':'classificacio','classificar-angles-triangle':'classificacio',
+      'angle-que-falta':'angles','desigualtat-triangular':'desigualtat','angles-base-isosceles':'isosceles',
+      'mediatriu-segment':'rectes','bisectriu-angle':'rectes','mediana-triangle':'rectes',
+      'altura-triangle':'rectes','centres-rectes-notables-triangle':'centres'
+    };
+    if(anchors[exercise.familyId])href+='#'+anchors[exercise.familyId];
+  }
   return '<a class="theory-page-link mi-review-theory-link" href="'+href+'" style="margin:12px 0 0">📚 '+(label||"Repassar la teoria d\'aquest tema")+'</a>';
 }
 
@@ -3056,7 +3066,7 @@ function generateVariedPracticeExercise(t){
   return ex;
 }
 
-const spatialMasteryBanks={elements:window.MIElementsMastery,angles:window.MIAnglesMastery,poligons:window.MIPoligonsMastery};
+const spatialMasteryBanks={elements:window.MIElementsMastery,angles:window.MIAnglesMastery,poligons:window.MIPoligonsMastery,triangles:window.MITrianglesMastery};
 const spatialMasterySessions=new Map();
 function getSpatialMastery(id,restart=false){
   const bank=Object.hasOwn(spatialMasteryBanks,id)?spatialMasteryBanks[id]:null;
