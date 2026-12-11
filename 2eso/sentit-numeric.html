@@ -3034,6 +3034,7 @@ let percentCoverage=null;
 function activePercentCoverage(){return TOPICS[state.currentTopic]?.id==='percentatges'?percentCoverage:null;}
 const numericMasteryBanks2ESO={racionals:window.MINumericMasteryRacionals2ESO,fraccionsSentit:window.MINumericMasteryFraccionsSentit2ESO,operacionsRacionals:window.MINumericMasteryOperacionsRacionals2ESO,potencies:window.MINumericMasteryPotencies2ESO,aproximacions:window.MINumericMasteryAproximacions2ESO,proporcionalitat:window.MINumericMasteryProporcionalitat2ESO,recomptes:window.MINumericMasteryRecomptes2ESO};
 const numericMasterySessions2ESO=new Map();
+for(const topic of TOPICS)if(numericMasteryBanks2ESO[topic.id]&&!['racionals','operacionsRacionals'].includes(topic.id))topic.adaptivePractice=true;
 function numericMasteryBank(id){
   if(id==='racionals'&&document.getElementById('rationalTaskDifficulty').value!=='0')return null;
   if(id==='operacionsRacionals'&&Number(window.MIDifficultyModes?.getPracticeLevel?.()||0)>0)return null;
@@ -3424,7 +3425,7 @@ function applyDeepLink(){
 
 /* ── INICI ─────────────────────────────────────────────────── */
 miTaskDifficulty.bindBanks({algebraOpen:typeof ALG_OPEN_PATTERNS!=='undefined'?ALG_OPEN_PATTERNS:null,numericProblems:typeof AMP_CATS!=='undefined'?AMP_CATS:null,measureProblems:typeof MEASURE_PROBLEM_PATTERNS!=='undefined'?MEASURE_PROBLEM_PATTERNS:null,spatialOpen:typeof SP_OPEN_PATTERNS!=='undefined'?SP_OPEN_PATTERNS:null,stochasticOpen:typeof ST_OPEN_PATTERNS!=='undefined'?ST_OPEN_PATTERNS:null});
-miTaskDifficulty.bindDisplay({showName:'showExercise',current:()=>typeof curEx!=='undefined'?curEx:currentEx,state:()=>typeof ST!=='undefined'?ST:state});
+miTaskDifficulty.bindDisplay({showName:'showExercise',current:()=>typeof curEx!=='undefined'?curEx:currentEx,useAssignedDifficulty:q=>!!q.coverageCase,state:()=>typeof ST!=='undefined'?ST:state});
 loadState();
 if(!applyDeepLink())renderHome();
 </script>
