@@ -11,6 +11,7 @@
 <script src="../assets/js/algebraic-equacions2-domini-3eso.js"></script>
 <script src="../assets/js/algebraic-sistemes-domini-3eso.js"></script>
 <script src="../assets/js/algebraic-funcions-domini-3eso.js"></script>
+<script src="../assets/js/algebraic-funcions8-domini-3eso.js"></script>
 <link rel="stylesheet" href="../assets/css/practica-domini-3eso.css">
 <link rel="stylesheet" href="../assets/css/dificultat-mi.css">
 <script src="../assets/js/validacio-respostes.js"></script>
@@ -2765,7 +2766,7 @@ const TOPICS=[
   {id:'equacions2',course:'3r',exam3r:true,adaptivePractice:true,icon:'⚖️',name:'Equacions de segon grau',short:'Incompletes, completes, factorització, fórmula general, comprovació i problemes',theoryKey:'equacions2',gen:genEquacions2Grau3ESO},
   {id:'sistemes',course:'3r',exam3r:true,adaptivePractice:true,icon:'🔀',name:'Sistemes d’equacions',short:'Substitució, igualació, reducció, interpretació gràfica i problemes',theoryKey:'sistemes',gen:genSistemes3ESO},
   {id:'funcions',course:'3r',exam3r:true,adaptivePractice:true,icon:'🔗',name:'Concepte de funció i representacions',short:'Variables, taules, fórmules, punts, gràfics, domini i recorregut',theoryKey:'funcions',gen:genFuncions3ESO},
-  {id:'funcions8',course:'3r',exam3r:true,icon:'📈',name:'Funcions lineals, afins i proporcionalitat inversa',short:'Pendent, ordenada a l’origen, proporcionalitat directa i inversa, rectes i models',theoryKey:'funcions8',gen:genFuncions8_3ESO},
+  {id:'funcions8',course:'3r',exam3r:true,adaptivePractice:true,icon:'📈',name:'Funcions lineals, afins i proporcionalitat inversa',short:'Pendent, ordenada a l’origen, proporcionalitat directa i inversa, rectes i models',theoryKey:'funcions8',gen:genFuncions8_3ESO},
   {id:'quadratica',course:'3r',exam3r:true,icon:'〰️',name:'Funció quadràtica i paràbola',short:'Paràboles, vèrtex, eix de simetria, obertura, zeros, talls i extrems',theoryKey:'quadratica',gen:genQuadratica3ESO},
   {id:'inequacionsA',course:'4t',exam3r:false,ampliacio:true,icon:'↔️',name:'A · Inequacions i intervals',short:'⭐ Ampliació · Desigualtats, intervals, canvi de signe i problemes',theoryKey:'inequacionsA',gen:genInequacionsA},
   {id:'discriminantB',course:'4t',exam3r:false,ampliacio:true,icon:'Δ',name:'B · Equacions avançades i discriminant',short:'⭐ Ampliació · Discriminant, nombre d’arrels, arrel doble i connexió amb la paràbola',theoryKey:'discriminantB',gen:genDiscriminantB},
@@ -3114,7 +3115,7 @@ function selectTopic(i){
 function selectLevel(l){state.level=l;document.getElementById('btnLvl1').classList.toggle('active',l===1);document.getElementById('btnLvl2').classList.toggle('active',l===2);}
 function selectMode(m){state.mode=m;document.getElementById('btnModeA').classList.toggle('active',m==='multi');document.getElementById('btnModeB').classList.toggle('active',m==='open');}
 const mastery3Sessions=new Map();
-const mastery3Banks={patrons:window.MIAlgebraicMasteryPatrons3ESO,expressions:window.MIAlgebraicMasteryExpressions3ESO,identitats:window.MIAlgebraicMasteryIdentitats3ESO,factoritzacio:window.MIAlgebraicMasteryFactoritzacio3ESO,equacions2:window.MIAlgebraicMasteryEquacions23ESO,sistemes:window.MIAlgebraicMasterySistemes3ESO,funcions:window.MIAlgebraicMasteryFuncions3ESO};
+const mastery3Banks={patrons:window.MIAlgebraicMasteryPatrons3ESO,expressions:window.MIAlgebraicMasteryExpressions3ESO,identitats:window.MIAlgebraicMasteryIdentitats3ESO,factoritzacio:window.MIAlgebraicMasteryFactoritzacio3ESO,equacions2:window.MIAlgebraicMasteryEquacions23ESO,sistemes:window.MIAlgebraicMasterySistemes3ESO,funcions:window.MIAlgebraicMasteryFuncions3ESO,funcions8:window.MIAlgebraicMasteryFuncions83ESO};
 const mastery3Bank=()=>mastery3Banks[TOPICS[state.currentTopic]?.id];
 function activeMastery3(){return mastery3Bank()?mastery3Sessions.get(TOPICS[state.currentTopic].id):null;}
 function updateMastery3Bar(session){
