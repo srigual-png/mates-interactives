@@ -617,6 +617,11 @@
             </div>
 
 
+            <a class="course-exams-link" id="courseExamLink" href="../examens.html?curs=4eso">
+                <span class="course-exams-link__title">📝 Exàmens de 4t d’ESO</span>
+                <span class="course-exams-link__detail">Individuals i combinats →</span>
+            </a>
+
             <!-- ====================================== -->
             <!-- SENTIT ESPACIAL -->
             <!-- ====================================== -->
@@ -889,6 +894,7 @@
     const currentText = document.getElementById('optionCurrentText');
     const changeButton = document.getElementById('optionChange');
     const senseLinks = document.querySelectorAll('[data-sense-link]');
+    const examLink = document.getElementById('courseExamLink');
 
     function readOptionFromUrl() {
         const value = new URLSearchParams(window.location.search).get('opcio');
@@ -946,6 +952,7 @@
 
         if (persist) saveOption(option);
         updateSenseLinks(option);
+        examLink.href='../examens.html?curs=4eso&opcio='+option;
 
         courseMap.classList.remove('is-locked');
         mapMessage.hidden = true;
@@ -957,6 +964,7 @@
     function unsetOption() {
         clearOption();
         resetSenseLinks();
+        examLink.href='../examens.html?curs=4eso';
 
         cards.forEach(card => {
             card.classList.remove('is-selected');

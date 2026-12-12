@@ -9,6 +9,7 @@ function expectedOffers(catalogue) {
   function offer(item, kind, query) {
     const url = new URL(item.page, catalogueUrl);
     url.search = new URLSearchParams(query);
+    if(item.scope==='B')url.searchParams.set('opcio','B');
     url.searchParams.sort();
     return {kind, item, url: url.href};
   }
@@ -47,6 +48,8 @@ async function checkLink(page, offer) {
       code: session.offer?.code,
       topic: session.topic.id,
       level: session.level,
+      counts: Object.fromEntries([...new Set(session.questions.map(q=>q.topicId))].map(id=>[id,session.questions.filter(q=>q.topicId===id).length])),
+      optionsOK: session.questions.every(q=>q.options.filter(o=>String(o)===String(q.correct)).length===1 && q.solution?.length),
       levels: session.questions.map(q =>
         window.miTopicExam.getDifficulty(session.topics.find(t => t.id === q.topicId) || session.topic, q)),
       topics: [...new Set(session.questions.map(q => q.topicId))].sort(),
@@ -61,8 +64,10 @@ async function checkLink(page, offer) {
   else assert.equal(result.code, item.code, 'paquet incorrecte');
   assert.equal(result.level, item.level, 'nivell de la sessió incorrecte');
   assert.equal(result.levels.length, 12, 'la prova no ha generat 12 preguntes');
-  assert(result.levels.every(level => level === item.level),
+  assert(result.optionsOK,'resposta correcta absent o duplicada, o falta la solució');
+  assert(result.levels.every(level => item.level ? level === item.level : [1,2,3].includes(level)),
     'nivell de les preguntes incorrecte: ' + result.levels.map(level => 'N' + level).join(', '));
+  if(kind==='paquet'&&item.name)assert(Math.max(...Object.values(result.counts))-Math.min(...Object.values(result.counts))<=1,'repartiment de temes desequilibrat');
   assert.deepEqual(result.topics, kind === 'paquet' ? item.topics.map(topic => topic.id).sort() : [item.id],
     'la prova no cobreix exactament els temes anunciats');
   assert.equal(result.prompts.length, 12, 'la pàgina no mostra 12 enunciats');
@@ -108,12 +113,38 @@ async function main() {
       const offer = declared.get(link.key);
       assert(offer, 'enllaç inesperat o duplicat: ' + link.href);
       declared.delete(link.key);
-      if (offer.kind !== 'mode') {
+      if (offer.kind !== 'mode' && offer.item.level !== 0) {
         assert.equal(link.badge.match(/(?:^|\s)N(\d+)(?:\s|$)/)?.[1], String(offer.item.level),
           'l’etiqueta visible no coincideix amb el nivell declarat: ' + link.href);
       }
+      if (offer.item.level === 0) assert.match(link.badge,/Nivells mixtos/);
       return {...offer, url: link.href};
     });
+    const base=offers.length;
+    const url4=new URL(catalogueUrl);url4.search='?curs=4eso&opcio=A';
+    await page.goto(url4.href);
+    const readLinks=()=>page.locator('#examCatalogResults article a').evaluateAll(as=>as.map(a=>a.href));
+    const inA=await readLinks();
+    assert.equal(inA.length,offers.filter(x=>x.item.course==='4eso'&&x.item.scope!=='B').length);
+    assert(inA.every(x=>new URL(x).searchParams.get('opcio')==='A'));
+    await page.locator('#examOption').selectOption('B');
+    const inB=await readLinks();
+    assert.equal(inB.length,offers.filter(x=>x.item.course==='4eso').length);
+    assert(inB.every(x=>new URL(x).searchParams.get('opcio')==='B'));
+    for (const [option,subset] of [['A',inA],['B',inB]]) {
+      const byRoute=new Map(offers.slice(0,base).filter(x=>x.item.course==='4eso').map(x=>{
+        const url=new URL(x.url);url.searchParams.delete('opcio');url.searchParams.sort();return [url.href,x];
+      }));
+      for(const href of subset){
+        const url=new URL(href);url.searchParams.delete('opcio');url.searchParams.sort();
+        const match=byRoute.get(url.href); assert(match,'oferta d’itinerari desconeguda');
+        if(option==='B'&&match.item.scope==='B')continue; // Ja duu opcio=B a l’enllaç base.
+        offers.push({...match,url:href});
+      }
+    }
+    const aOnly=new URL(offers.find(x=>x.item.scope==='B'&&x.kind==='individual').url);
+    aOnly.searchParams.set('opcio','A');await page.goto(aOnly.href);
+    assert.match(await page.locator('#miTopicExam h2').innerText(),/no està disponible/i);
     await page.close();
 
     const errors = [];

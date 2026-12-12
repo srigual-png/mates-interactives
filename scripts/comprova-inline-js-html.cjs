@@ -5,7 +5,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const files = process.argv.slice(2);
+const allowEmpty = process.argv.includes('--allow-empty');
+const files = process.argv.slice(2).filter(arg => arg !== '--allow-empty');
 if (!files.length) files.push('2eso/sentit-numeric.html');
 
 let failed = false;
@@ -46,7 +47,7 @@ for (const input of files) {
       failed = true;
     }
   }
-  if (!checked) {
+  if (!checked && !allowEmpty) {
     console.error('No inline <script> blocks found in "' + input + '".');
     failed = true;
   } else if (!failed) {

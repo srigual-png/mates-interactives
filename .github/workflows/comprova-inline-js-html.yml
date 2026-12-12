@@ -36,5 +36,5 @@ jobs:
           if [ "${#html_files[@]}" -eq 0 ]; then
             node scripts/comprova-inline-js-html.cjs 2eso/sentit-numeric.html
           else
-            node scripts/comprova-inline-js-html.cjs "${html_files[@]}"
+            node scripts/comprova-inline-js-html.cjs --allow-empty "${html_files[@]}"
           fi

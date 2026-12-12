@@ -102,6 +102,7 @@
       // Els dibuixos de quart són costosos: atura el banc quan ja cobreix
       // tots els tipus del generador i té prou preguntes de cada nivell.
       if ((spatialFourthYear || algebraFourthYear) && pool.length >= 40 &&
+          (!selectedLevel || pool.filter(item=>level(t,item)===selectedLevel).length >= 16) &&
           new Set(pool.map(item=>item.type)).size >= (algebraFourthYear ? ({equacions2g4t:11,funcionsRep4t:12,linealsQuad4t:12,inversaExp4t:12,analisiFunc4t:12}[t.id] || 10) : t.id==='geometriaFuncions4t'?11:t.id==='geometriaAnaliticaAmpD'?12:10) &&
           [1,2,3].every(d=>pool.filter(item=>level(t,item)===d).length >= (reviewed ? requestedPlan.slots[d-1] : 4))) break;
     }
@@ -138,15 +139,37 @@
     const promptKey=q=>isVisual?String(q.question||'').replace(/\s+/g,' ').trim():plain(q.question).replace(/\s+/g,' ').trim();
     const available=[],seen=new Set();
     for(const q of candidates){const key=promptKey(q);if(!key||seen.has(key))continue;seen.add(key);available.push(q);}
+    if(pack.level===0){
+      // A mixed package keeps each topic represented and shares its existing
+      // level mix, instead of taking only the easiest questions from each pool.
+      const lists=packTopics.map((topic,i)=>{
+        const quota=Math.floor(12/packTopics.length)+(i<12%packTopics.length?1:0);
+        const pool=available.filter(q=>q.topicId===topic.id);
+        const bins=[1,2,3].map(d=>pool.filter(q=>level(topic,q)===d));
+        const weights=bins.map(bin=>bin.length/Math.max(1,pool.length)*quota);
+        const selected=[],counts=[0,0,0];
+        for(let j=0;j<quota;j++){
+          const choices=bins.map((bin,d)=>({d,remaining:bin.length-counts[d],gap:weights[d]-counts[d]}))
+            .filter(x=>x.remaining>0)
+            .sort((a,b)=>(counts[a.d]>0)-(counts[b.d]>0)||b.gap-a.gap||a.d-b.d);
+          if(!choices.length)throw new Error('No hi ha prou preguntes úniques d’un tema del paquet.');
+          const d=choices[0].d;selected.push(bins[d][counts[d]++]);
+        }
+        return selected;
+      });
+      const questions=[];
+      while(lists.some(list=>list.length))for(const list of lists)if(list.length)questions.push(list.shift());
+      return {topics:packTopics,questions};
+    }
     const selected=[],topicCounts={},familyCounts={};
     while(selected.length<12&&available.length){
       available.sort((a,b)=>{
         const ta=topicCounts[a.topicId]||0,tb=topicCounts[b.topicId]||0;
         if(ta!==tb)return ta-tb;
-        const fa=String(a.familyId||a.type),fb=String(b.familyId||b.type);
+        const fa=pack.name?a.topicId+'/'+String(a.familyId||a.type):String(a.familyId||a.type),fb=pack.name?b.topicId+'/'+String(b.familyId||b.type):String(b.familyId||b.type);
         return (familyCounts[fa]||0)-(familyCounts[fb]||0);
       });
-      const q=available.shift(),family=String(q.familyId||q.type);
+      const q=available.shift(),family=pack.name?q.topicId+'/'+String(q.familyId||q.type):String(q.familyId||q.type);
       selected.push(q);topicCounts[q.topicId]=(topicCounts[q.topicId]||0)+1;familyCounts[family]=(familyCounts[family]||0)+1;
     }
     if(selected.length<12)throw new Error('Aquest paquet no ha generat 12 preguntes úniques.');
@@ -163,7 +186,7 @@
   const catalogSense=location.pathname.split('/').pop().replace(/^sentit-/,'').replace(/\.html$/,'');
   function catalogTopicsFor(topicId){return catalog.individuals.filter(o=>o.course===course&&o.sense===catalogSense&&o.id===topicId);}
   function catalogPackagesFor(topicId){return catalog.packages.filter(p=>p.course===course&&p.sense===catalogSense&&p.topics.some(t=>t.id===topicId));}
-  function catalogHref(params){const url=new URL(location.href);url.search='';url.hash='';for(const [key,value] of Object.entries(params))url.searchParams.set(key,String(value));return url.pathname+url.search;}
+  function catalogHref(params){const url=new URL(location.href);url.search='';url.hash='';for(const [key,value] of Object.entries(params))url.searchParams.set(key,String(value));if(fourthYear&&typeof MATH_OPTION!=='undefined'&&['A','B'].includes(MATH_OPTION))url.searchParams.set('opcio',MATH_OPTION);return url.pathname+url.search;}
   function button(label, action, disabled) {
     return '<button type="button" class="'+secondary+'" data-action="'+action+'" '+(disabled?'disabled':'')+'>'+label+'</button>';
   }
@@ -176,8 +199,8 @@
   }
   function render() {
     if(session.catalogOffer){
-      const levelName=['','N1 bàsic','N2 intermedi','N3 avançat'][session.level];
-      const packageNote=session.isPackage?'Prova combinada '+escape(session.offer.code)+' · '+levelName+'. Les 12 preguntes es reparteixen pels temes del paquet.':'Examen individual · '+levelName+'. Les 12 preguntes són d’aquest nivell.';
+      const levelName=['nivells mixtos','N1 bàsic','N2 intermedi','N3 avançat'][session.level];
+      const packageNote=session.isPackage?'Prova combinada '+escape(session.offer.code)+' · '+levelName+'. Les 12 preguntes es reparteixen pels temes del paquet.':'Examen individual · '+levelName+(session.level===0?'. Combina els nivells disponibles d’aquest tema.':'. Les 12 preguntes són d’aquest nivell.');
       const answered=session.answers.filter(a=>a!==null).length;
       body.innerHTML='<h2 tabindex="-1">'+escape(session.title)+'</h2><p role="status">'+answered+' de '+session.questions.length+' preguntes respostes</p><progress max="'+session.questions.length+'" value="'+answered+'" aria-label="Preguntes respostes"></progress><p>Selecciona una resposta. Pots canviar-la i revisar totes les preguntes abans de lliurar. Les solucions es mostraran en acabar.</p><p role="note">'+packageNote+'</p>'+session.questions.map((q,i)=>'<fieldset><legend>Pregunta '+(i+1)+' · '+escape(q.topicName||session.topic.name)+' · '+['','N1','N2','N3'][level(TOPICS.find(t=>t.id===q.topicId)||session.topic,q)]+'</legend><div class="'+(numeric?'exq':'ex-question')+'">'+(stochasticFourthYear||stochasticThirdYear||stochasticSecondYear||stochasticFirstYear||algebraFourthYear||algebraThirdYear||algebraSecondYear||algebraFirstYear||spatialFirstYear||spatialSecondYear||spatialThirdYear||spatialFourthYear?'<div class="q-text">'+q.question+'</div>':q.question)+'</div>'+q.options.map((o,j)=>'<label class="mi-topic-option"><input type="radio" name="topicQ'+i+'" data-question="'+i+'" value="'+j+'"><span>'+(q.fractionsAnswer?formatMcdOption(q,o):o)+'</span></label>').join('')+button('Deixar sense resposta','clear-'+i)+'</fieldset>').join('')+'<div class="mi-topic-exam-actions"><button type="button" class="'+primary+'" data-action="submit">Lliurar l’examen</button>'+links()+'</div>';
       return;
@@ -209,14 +232,15 @@
     } catch(error) { session=undefined;body.textContent=error.message;showScreen(screen.id); }
   }
   function unavailable(message) {
+    session=undefined;
     body.innerHTML='<h2 tabindex="-1">Aquesta oferta no està disponible</h2><p>'+escape(message)+'</p><a class="'+theoryClass+'" href="../examens.html">Obrir el catàleg tancat</a><button type="button" class="'+secondary+'" data-action="practice">← Tornar a la pràctica</button>';
     showScreen(screen.id);body.querySelector('h2').focus();
   }
   function showTopicOffers(id) {
     const t=topics.find(item=>item.id===id);if(!t)return unavailable('No s’ha trobat aquest tema.');
     const individuals=catalogTopicsFor(id).sort((a,b)=>a.level-b.level),packages=catalogPackagesFor(id).sort((a,b)=>a.level-b.level||a.code.localeCompare(b.code));
-    const individualLinks=individuals.map(o=>'<a class="'+primary+'" href="'+escape(catalogHref({examen:'tema',[advanced?'topic':'tema']:id,nivell:o.level}))+'">Examen individual · N'+o.level+' · '+['','Bàsic','Intermedi','Avançat'][o.level]+'</a>').join('');
-    const packageLinks=packages.map(p=>'<a class="'+secondary+'" href="'+escape(catalogHref({examen:'paquet',paquet:p.code}))+'">Paquet '+escape(p.code)+' · N'+p.level+' · '+['','Bàsic','Intermedi','Avançat'][p.level]+'</a>').join('');
+    const individualLinks=individuals.map(o=>'<a class="'+primary+'" href="'+escape(catalogHref({examen:'tema',[advanced?'topic':'tema']:id,nivell:o.level}))+'">Examen individual · '+(o.level?'N'+o.level+' · '+['','Bàsic','Intermedi','Avançat'][o.level]:'Nivells mixtos')+'</a>').join('');
+    const packageLinks=packages.map(p=>'<a class="'+secondary+'" href="'+escape(catalogHref({examen:'paquet',paquet:p.code}))+'">Paquet '+escape(p.code)+' · '+(p.level?'N'+p.level+' · '+['','Bàsic','Intermedi','Avançat'][p.level]:'Nivells mixtos')+'</a>').join('');
     body.innerHTML='<h2 tabindex="-1">Exàmens disponibles · '+escape(t.name)+'</h2><p>Tria una de les opcions del catàleg tancat.</p>'+(individualLinks?'<h3>Examen individual</h3><div class="mi-topic-exam-actions">'+individualLinks+'</div>':'')+(packageLinks?'<h3>Exàmens combinats</h3><div class="mi-topic-exam-actions">'+packageLinks+'</div>':'')+(!individualLinks&&!packageLinks?'<p>No hi ha cap examen disponible d’aquest tema.</p>':'')+'<a class="'+theoryClass+'" href="../examens.html?curs='+course+'">Veure tot el catàleg</a>';
     showScreen(screen.id);body.querySelector('h2').focus();
   }
@@ -224,7 +248,7 @@
     const t=topics.find(item=>item.id===id);if(!t)return unavailable('No s’ha trobat aquest tema.');
     const offer=catalogTopicsFor(id).find(item=>item.level===Number(selectedLevel));
     if(!offer)return unavailable('Aquest tema no té una oferta individual d’aquest nivell.');
-    try{presentOffer({topic:t,topics:[t],level:offer.level,title:'Examen individual · '+t.name+' · N'+offer.level,questions:build(t,offer.level),isPackage:false,offer,restart:()=>startIndividual(id,offer.level)});}
+    try{presentOffer({topic:t,topics:[t],level:offer.level,title:'Examen individual · '+t.name+(offer.level?' · N'+offer.level:' · Nivells mixtos'),questions:build(t,offer.level),isPackage:false,offer,restart:()=>startIndividual(id,offer.level)});}
     catch(error){unavailable(error.message);}
   }
   function startPackage(code) {
@@ -232,7 +256,7 @@
     if(!offer)return unavailable('Aquest paquet no forma part de l’oferta d’aquesta pàgina.');
     try{
       const built=buildPackage(offer);
-      presentOffer({topic:built.topics[0],topics:built.topics,level:offer.level,title:'Examen combinat · '+offer.code+' · N'+offer.level,questions:built.questions,isPackage:true,offer,restart:()=>startPackage(code)});
+      presentOffer({topic:built.topics[0],topics:built.topics,level:offer.level,title:'Examen combinat · '+(offer.name||offer.code)+(offer.level?' · N'+offer.level:' · Nivells mixtos'),questions:built.questions,isPackage:true,offer,restart:()=>startPackage(code)});
     }catch(error){unavailable(error.message);}
   }
   function start(id) {
@@ -244,7 +268,7 @@
   }
   body.addEventListener('change', event => {
     const input = event.target;
-    if (session.finished || !input.matches('input[data-question]')) return;
+    if (!session || session.finished || !input.matches('input[data-question]')) return;
     session.answers[Number(input.dataset.question)] = Number(input.value);
     const n = session.answers.filter(a=>a!==null).length;
     body.querySelector('[role="status"]').textContent=n+' de 12 preguntes respostes';
@@ -256,7 +280,8 @@
     if (action==='submit') finish();
     if (action==='restart') session.restart?session.restart():start(session.topic.id);
     if (action==='practice') {
-      if(session.isPackage){const params=new URLSearchParams({[advanced?'topic':'tema']:session.topics[0].id});location.href='?'+params;return;}
+      if(!session){const params=new URLSearchParams(location.search);params.delete('examen');params.delete('paquet');params.delete('nivell');location.href='?'+params;return;}
+      if(session.isPackage){const params=new URLSearchParams({[advanced?'topic':'tema']:session.topics[0].id});if(fourthYear&&typeof MATH_OPTION!=='undefined'&&['A','B'].includes(MATH_OPTION))params.set('opcio',MATH_OPTION);location.href='?'+params;return;}
       if (advanced) {
         const params=new URLSearchParams({topic:session.topic.id});
         if (fourthYear) { const option=new URLSearchParams(location.search).get('opcio'); if (option==='A'||option==='B') params.set('opcio',option); }
@@ -277,9 +302,9 @@
   if(params.get('examen')==='tema'){
     const id=params.get(advanced?'topic':'tema')||params.get('tema');
     const requestedLevel=params.get('nivell');
-    // A Espacial de 2n, els enllaços antics i els del cercador sense nivell obren la prova mixta.
-    if(!window.MI_EXAM_CATALOG||(spatialSecondYear&&requestedLevel===null))start(id);
-    else if(requestedLevel&&Number(requestedLevel))startIndividual(id,Number(requestedLevel));
+    // Espacial de 2n i tots els sentits de 3r/4t mantenen els enllaços previs del cercador.
+    if(!window.MI_EXAM_CATALOG||((spatialSecondYear||thirdYear||fourthYear)&&requestedLevel===null))start(id);
+    else if(requestedLevel&&(/^[123]$/.test(requestedLevel)||(requestedLevel==='0'&&(thirdYear||fourthYear))))startIndividual(id,Number(requestedLevel));
     else showTopicOffers(id);
   }
   if(params.get('examen')==='paquet'&&window.MI_EXAM_CATALOG)startPackage(params.get('paquet')||'');

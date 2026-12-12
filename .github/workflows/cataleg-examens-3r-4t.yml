@@ -1,0 +1,38 @@
+name: Catàleg d’exàmens de 3r i 4t
+on:
+  pull_request:
+    paths:
+      - 'examens.html'
+      - '3eso/index.html'
+      - '4eso/index.html'
+      - '3eso/sentit-*.html'
+      - '4eso/sentit-*.html'
+      - 'assets/js/examen-cataleg*.js'
+      - 'assets/js/examen-tema.js'
+      - 'scripts/valida-enllacos-cataleg-examens.cjs'
+      - 'scripts/comprova-examen-cataleg.cjs'
+      - '.github/workflows/cataleg-examens-3r-4t.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cataleg:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --no-save --no-package-lock --ignore-scripts playwright@1.56.1
+          npx playwright install chromium --only-shell
+      - name: Comprova la sintaxi i totes les ofertes del catàleg
+        run: |
+          node --check assets/js/examen-cataleg-34.js
+          node --check assets/js/examen-cataleg-ui.js
+          node --check assets/js/examen-tema.js
+          node scripts/comprova-inline-js-html.cjs --allow-empty examens.html {3,4}eso/index.html {3,4}eso/sentit-*.html
+          node scripts/valida-enllacos-cataleg-examens.cjs
+      - name: Comprova el recorregut a mòbil i a escriptori
+        run: node scripts/comprova-examen-cataleg.cjs
