@@ -9,6 +9,7 @@
 <script src="../assets/js/estocastic-estudismostreig-domini-4eso.js"></script>
 <script src="../assets/js/estocastic-nuvolsrelacio-domini-4eso.js"></script>
 <script src="../assets/js/estocastic-regressiopred-domini-4eso.js"></script>
+<script src="../assets/js/estocastic-espaimostral-domini-4eso.js"></script>
 <link rel="stylesheet" href="../assets/css/practica-domini-3eso.css">
 <style>
 #screenExercise.mi-domini #questionText table{border-collapse:collapse;margin:0 auto .8rem;font-size:.95rem}
@@ -884,7 +885,7 @@ const TOPICS=[
  {id:'estudisMostreig4t',adaptivePractice:true,name:'4. Estudis estadístics i mostreig',icon:'🔎',short:'Representativitat, biaixos, tipus de mostreig, estudis observacionals i lectura crítica.',theoryKey:'estudisMostreig4t',theoryPage:'teoria/estocastic/estudis-mostreig.html',gen:genEstudisMostreig4,scope:'AB',exam4t:true},
  {id:'nuvolsRelacio4t',adaptivePractice:true,name:'5. Núvols de punts i relació entre variables',icon:'🔵',short:'Direcció i intensitat de l’associació, forma del patró i valors atípics.',theoryKey:'nuvolsRelacio4t',theoryPage:'teoria/estocastic/nuvols-relacio.html',gen:genNuvolsRelacio4,scope:'AB',exam4t:true},
  {id:'regressioPrediccions4t',adaptivePractice:true,name:'6. Regressió lineal, prediccions i causalitat',icon:'📈',short:'Recta d’ajust, pendent, interpolació, extrapolació i límits de les prediccions.',theoryKey:'regressioPrediccions4t',theoryPage:'teoria/estocastic/regressio-lineal.html',gen:genRegressioPrediccions4,scope:'AB',exam4t:true},
- {id:'espaiMostralRecompte4t',name:'7. Atzar, espai mostral i tècniques de recompte',icon:'🎲',short:'Successos, regla de Laplace, recompte sistemàtic i principi multiplicatiu.',theoryKey:'espaiMostralRecompte4t',theoryPage:'teoria/estocastic/espai-mostral.html',gen:genEspaiMostralRecompte4,scope:'AB',exam4t:true},
+ {id:'espaiMostralRecompte4t',adaptivePractice:true,name:'7. Atzar, espai mostral i tècniques de recompte',icon:'🎲',short:'Successos, regla de Laplace, recompte sistemàtic i principi multiplicatiu.',theoryKey:'espaiMostralRecompte4t',theoryPage:'teoria/estocastic/espai-mostral.html',gen:genEspaiMostralRecompte4,scope:'AB',exam4t:true},
  {id:'experimentsCompostos4t',name:'8. Probabilitat en experiments compostos',icon:'🌳',short:'Dos passos, arbres, amb i sense reemplaçament i comparació de probabilitats.',theoryKey:'experimentsCompostos4t',theoryPage:'teoria/estocastic/experiments-compostos.html',gen:genExperimentsCompostos4,scope:'AB',exam4t:true},
  {id:'contingenciaBatx4t',name:'9. Taules de contingència',icon:'🧮',short:'Freqüències conjuntes i marginals, percentatges condicionats i lectura de dades bidimensionals.',theoryKey:'contingenciaBatx4t',theoryPage:'teoria/estocastic/contingencia.html',gen:genContingenciaBatx4,scope:'AB',exam4t:true},
  {id:'correlacioBatx4t',name:'10. Correlació i relació entre variables',icon:'📉',short:'Coeficient r, signe i intensitat, valors atípics, no-linealitat i causalitat.',theoryKey:'correlacioBatx4t',theoryPage:'teoria/estocastic/correlacio-regressio.html',gen:genCorrelacioBatx4,scope:'AB',exam4t:true},
@@ -1046,7 +1047,7 @@ function setLevel(n){state.level=n;syncSelectors()}
 function setMode(m){state.mode=m;syncSelectors()}
 function syncSelectors(){document.getElementById('level1').classList.toggle('active',state.level===1);document.getElementById('level2').classList.toggle('active',state.level===2);document.getElementById('modeMulti').classList.toggle('active',state.mode==='multi');document.getElementById('modeOpen').classList.toggle('active',state.mode==='open')}
 const mastery4Sessions=new Map();
-const mastery4Banks={dadesVariables4t:window.MIEstocasticDadesvariablesMastery4ESO,taulesRepresentacions4t:window.MIEstocasticTaulesrepMastery4ESO,comparacioDistribucions4t:window.MIEstocasticComparaciodistMastery4ESO,estudisMostreig4t:window.MIEstocasticEstudismostreigMastery4ESO,nuvolsRelacio4t:window.MIEstocasticNuvolsrelacioMastery4ESO,regressioPrediccions4t:window.MIEstocasticRegressiopredMastery4ESO};
+const mastery4Banks={dadesVariables4t:window.MIEstocasticDadesvariablesMastery4ESO,taulesRepresentacions4t:window.MIEstocasticTaulesrepMastery4ESO,comparacioDistribucions4t:window.MIEstocasticComparaciodistMastery4ESO,estudisMostreig4t:window.MIEstocasticEstudismostreigMastery4ESO,nuvolsRelacio4t:window.MIEstocasticNuvolsrelacioMastery4ESO,regressioPrediccions4t:window.MIEstocasticRegressiopredMastery4ESO,espaiMostralRecompte4t:window.MIEstocasticEspaimostralMastery4ESO};
 const mastery4Bank=()=>mastery4Banks[TOPICS[state.currentTopic]?.id];
 function activeMastery4(){return mastery4Bank()?mastery4Sessions.get(TOPICS[state.currentTopic].id):null;}
 function updateMastery4Bar(session){
