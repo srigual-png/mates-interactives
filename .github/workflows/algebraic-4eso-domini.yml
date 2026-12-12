@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        tema: [patrons4t, equacions2g4t, sistemes4t, inequacions4t, funcionsRep4t, linealsQuad4t]
+        tema: [patrons4t, equacions2g4t, sistemes4t, inequacions4t, funcionsRep4t, linealsQuad4t, inversaExp4t]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
