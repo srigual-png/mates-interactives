@@ -4,6 +4,7 @@
 <script src="../assets/js/dificultat-mi.js"></script>
 <script src="../assets/js/practica-domini-mi.js"></script>
 <script src="../assets/js/algebraic-patrons-domini-4eso.js"></script>
+<script src="../assets/js/algebraic-equacions2g-domini-4eso.js"></script>
 <link rel="stylesheet" href="../assets/css/practica-domini-3eso.css">
 <link rel="stylesheet" href="../assets/css/dificultat-mi.css">
 <script src="../assets/js/validacio-respostes.js"></script>
@@ -2131,7 +2132,7 @@ function resetVariationSession(){Object.values(variationMemory).forEach(m=>m.see
 /* ── TEMES ─────────────────────────────────────────────────── */
 const TOPICS=[
   {id:'patrons4t',adaptivePractice:true,course:'4t',exam4t:true,icon:'🧩',name:'Bloc 1 · Patrons, expressions i modelització algebraica',short:'Regularitats · terme general · expressions equivalents · variables · context → model · interpretació',theoryKey:'patrons4t',gen:genPatrons4Variat},
-  {id:'equacions2g4t',course:'4t',exam4t:true,icon:'²',name:'Bloc 2 · Equacions de segon grau i problemes',short:'Incompletes i completes · factorització · fórmula general · discriminant · modelització · interpretació',theoryKey:'equacions2g4t',gen:genEquacions2Grau4Variat},
+  {id:'equacions2g4t',adaptivePractice:true,course:'4t',exam4t:true,icon:'²',name:'Bloc 2 · Equacions de segon grau i problemes',short:'Incompletes i completes · factorització · fórmula general · discriminant · modelització · interpretació',theoryKey:'equacions2g4t',gen:genEquacions2Grau4Variat},
   {id:'sistemes4t',course:'4t',exam4t:true,icon:'🔗',name:'Bloc 3 · Sistemes d’equacions i interpretació gràfica',short:'Substitució · igualació · reducció · classificació · intersecció · problemes',theoryKey:'sistemes4t',gen:genSistemes4Variat},
   {id:'inequacions4t',course:'4t',exam4t:true,icon:'⚖️',name:'Bloc 4 · Inequacions i regions solució',short:'Una incògnita · intervals · dues variables · fronteres · regions solució',theoryKey:'inequacions4t',gen:genInequacions4Variat},
   {id:'funcionsRep4t',course:'4t',exam4t:true,icon:'📊',name:'Bloc 5 · Funcions i diferents representacions',short:'Situació · taula · gràfic · expressió · imatge · preimatge · domini · recorregut',theoryKey:'funcionsRep4t',gen:genFuncionsRep4Variat},
@@ -2346,7 +2347,7 @@ function showTab(id,btn){
 function selectLevel(l){state.level=l;document.getElementById('btnLvl1').classList.toggle('active',l===1);document.getElementById('btnLvl2').classList.toggle('active',l===2)}
 function selectMode(m){state.mode=m;document.getElementById('btnModeA').classList.toggle('active',m==='multi');document.getElementById('btnModeB').classList.toggle('active',m==='open')}
 const mastery4Sessions=new Map();
-const mastery4Banks={patrons4t:window.MIAlgebraicPatronsMastery4ESO};
+const mastery4Banks={patrons4t:window.MIAlgebraicPatronsMastery4ESO,equacions2g4t:window.MIAlgebraicEquacions2gMastery4ESO};
 const mastery4Bank=()=>isManagedPracticeTopic(TOPICS[state.currentTopic])?mastery4Banks[TOPICS[state.currentTopic]?.id]:null;
 function activeMastery4(){return mastery4Bank()?mastery4Sessions.get(TOPICS[state.currentTopic].id):null;}
 function updateMastery4Bar(session){
