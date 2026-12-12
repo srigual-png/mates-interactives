@@ -13,6 +13,7 @@
 <script src="../assets/js/espacial-regions-domini-4eso.js"></script>
 <script src="../assets/js/espacial-equacionsrecta-domini-4eso.js"></script>
 <script src="../assets/js/espacial-elementsrecta-domini-4eso.js"></script>
+<script src="../assets/js/espacial-posiciorectes-domini-4eso.js"></script>
 <link rel="stylesheet" href="../assets/css/practica-domini-3eso.css">
 <link rel="stylesheet" href="../assets/css/dificultat-mi.css">
 <script src="../assets/js/validacio-respostes.js"></script>
@@ -1881,7 +1882,7 @@ const TOPICS=[
   {id:'regions4t',adaptivePractice:true,course:'4t',scope:'AB',exam4t:true,icon:'🎯',name:'Bloc 8 · Zeros, interseccions i regions del pla',short:'Talls · zeros · interseccions · inequacions · fronteres · regions solució',theoryKey:'regions4t',gen:genRegions4Variat},
   {id:'rectesAmpA',adaptivePractice:true,course:'4t',scope:'B',bRequired:true,exam4t:true,isExtension:true,icon:'📏',name:'Ampliació A · Equacions de la recta',short:'Forma reduïda · punt-pendent · general · vectorial · rectes verticals i horitzontals · dos punts',theoryKey:'rectesAmpA',gen:genRectesAmpAVariat},
   {id:'elementsRectaAmpB',adaptivePractice:true,course:'4t',scope:'B',bRequired:true,exam4t:true,isExtension:true,icon:'🧭',name:'Ampliació B · Elements d’una recta',short:'Pendent · vector director · punts · talls amb els eixos · angle · paral·lelisme · perpendicularitat',theoryKey:'elementsRectaAmpB',gen:genElementsRectaAmpBVariat},
-  {id:'posicioRectesAmpC',course:'4t',scope:'B',bRequired:true,exam4t:true,isExtension:true,icon:'∥',name:'Ampliació C · Posició relativa de rectes',short:'Secants · paral·leles · coincidents · perpendiculars · punt d’intersecció · paràmetres',theoryKey:'posicioRectesAmpC',gen:genPosicioRectesAmpCVariat},
+  {id:'posicioRectesAmpC',adaptivePractice:true,course:'4t',scope:'B',bRequired:true,exam4t:true,isExtension:true,icon:'∥',name:'Ampliació C · Posició relativa de rectes',short:'Secants · paral·leles · coincidents · perpendiculars · punt d’intersecció · paràmetres',theoryKey:'posicioRectesAmpC',gen:genPosicioRectesAmpCVariat},
   {id:'geometriaAnaliticaAmpD',course:'4t',scope:'AMP',exam4t:false,isExtension:true,icon:'★',name:'Ampliació D · Geometria analítica · Prepara Batxillerat',short:'Problemes integrats · punts mitjans · vectors · rectes paral·leles i perpendiculars · interseccions',theoryKey:'geometriaAnaliticaAmpD',gen:genGeometriaAnaliticaAmpDVariat}
 ];
 window.miTaskDifficulty=MIDifficulty.attach({course:'4eso',sense:'espacial',topics:TOPICS,option:()=>typeof MATH_OPTION!=='undefined'?MATH_OPTION:null,examFilter:t=>typeof isExamTopic==='function'?isExamTopic(t):true});
@@ -2114,7 +2115,7 @@ function showTab(id,btn){
 function selectLevel(l){state.level=l;document.getElementById('btnLvl1').classList.toggle('active',l===1);document.getElementById('btnLvl2').classList.toggle('active',l===2)}
 function selectMode(m){state.mode=m;document.getElementById('btnModeA').classList.toggle('active',m==='multi');document.getElementById('btnModeB').classList.toggle('active',m==='open')}
 const mastery4Sessions=new Map();
-const mastery4Banks={figures4t:window.MIEspacialFiguresMastery4ESO,vectors4t:window.MIEspacialVectorsMastery4ESO,components4t:window.MIEspacialComponentsMastery4ESO,operacionsVectors4t:window.MIEspacialOperacionsvectorsMastery4ESO,coordenadesVectors4t:window.MIEspacialCoordenadesvectorsMastery4ESO,homotecies4t:window.MIEspacialHomoteciesMastery4ESO,geometriaFuncions4t:window.MIEspacialGeometriafuncionsMastery4ESO,regions4t:window.MIEspacialRegionsMastery4ESO,rectesAmpA:window.MIEspacialEquacionsrectaMastery4ESO,elementsRectaAmpB:window.MIEspacialElementsrectaMastery4ESO};
+const mastery4Banks={figures4t:window.MIEspacialFiguresMastery4ESO,vectors4t:window.MIEspacialVectorsMastery4ESO,components4t:window.MIEspacialComponentsMastery4ESO,operacionsVectors4t:window.MIEspacialOperacionsvectorsMastery4ESO,coordenadesVectors4t:window.MIEspacialCoordenadesvectorsMastery4ESO,homotecies4t:window.MIEspacialHomoteciesMastery4ESO,geometriaFuncions4t:window.MIEspacialGeometriafuncionsMastery4ESO,regions4t:window.MIEspacialRegionsMastery4ESO,rectesAmpA:window.MIEspacialEquacionsrectaMastery4ESO,elementsRectaAmpB:window.MIEspacialElementsrectaMastery4ESO,posicioRectesAmpC:window.MIEspacialPosiciorectesMastery4ESO};
 const mastery4Bank=()=>isManagedPracticeTopic(TOPICS[state.currentTopic])?mastery4Banks[TOPICS[state.currentTopic]?.id]:null;
 function activeMastery4(){return mastery4Bank()?mastery4Sessions.get(TOPICS[state.currentTopic].id):null;}
 function updateMastery4Bar(session){
