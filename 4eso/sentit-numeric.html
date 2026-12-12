@@ -5,6 +5,7 @@
 <script src="../assets/js/practica-domini-mi.js"></script>
 <script src="../assets/js/numeric-intervals-domini-4eso.js"></script>
 <script src="../assets/js/numeric-reals-domini-4eso.js"></script>
+<script src="../assets/js/numeric-irracionals-domini-4eso.js"></script>
 <link rel="stylesheet" href="../assets/css/practica-domini-3eso.css">
 <link rel="stylesheet" href="../assets/css/dificultat-mi.css">
 <script src="../assets/js/validacio-respostes.js"></script>
@@ -2002,7 +2003,7 @@ function resetVariationSession(){Object.values(variationMemory).forEach(m=>m.see
 /* ── TEMES ─────────────────────────────────────────────────── */
 const TOPICS=[
   {id:'reals4t',course:'4t',exam4t:true,adaptivePractice:true,icon:'🔢',name:'Bloc 1 · Conjunts numèrics i nombres reals',short:'ℕ, ℤ, ℚ i ℝ · irracionals · inclusions · classificació després de simplificar',theoryKey:'reals4t',gen:genReals4Variat},
-  {id:'irracionals4t',course:'4t',exam4t:true,icon:'📍',name:'Bloc 2 · Irracionals i recta real',short:'Arrels no exactes · acotació · aproximació · comparació · π · recta real',theoryKey:'irracionals4t',gen:genIrracionals4Variat},
+  {id:'irracionals4t',course:'4t',exam4t:true,adaptivePractice:true,icon:'📍',name:'Bloc 2 · Irracionals i recta real',short:'Arrels no exactes · acotació · aproximació · comparació · π · recta real',theoryKey:'irracionals4t',gen:genIrracionals4Variat},
   {id:'intervals4t',course:'4t',exam4t:true,adaptivePractice:true,icon:'↔️',name:'Bloc 3 · Intervals i representació',short:'Desigualtats · intervals oberts i tancats · semirectes · pertinença · recta real',theoryKey:'intervals4t',gen:genIntervals4Variat},
   {id:'errors4t',course:'4t',exam4t:true,icon:'🎯',name:'Bloc 4 · Aproximacions, precisió i errors',short:'Truncament i arrodoniment · excés i defecte · error absolut · error relatiu',theoryKey:'errors4t',gen:genErrors4Variat},
   {id:'operacions4t',course:'4t',exam4t:true,icon:'⚙️',name:'Bloc 5 · Operacions i problemes amb nombres reals',short:'Exacte i aproximat · propietats · estimació · arrodoniment final · validació',theoryKey:'operacions4t',gen:genOperacions4Variat},
@@ -2214,7 +2215,7 @@ function selectLevel(l){state.level=l;document.getElementById('btnLvl1').classLi
 function selectMode(m){state.mode=m;document.getElementById('btnModeA').classList.toggle('active',m==='multi');document.getElementById('btnModeB').classList.toggle('active',m==='open')}
 // Una entrada per inici de pràctica; els exercicis següents no generen esdeveniments.
 const mastery4Sessions=new Map();
-const mastery4Banks={intervals4t:window.MINumericIntervalsMastery4ESO,reals4t:window.MINumericRealsMastery4ESO};
+const mastery4Banks={intervals4t:window.MINumericIntervalsMastery4ESO,reals4t:window.MINumericRealsMastery4ESO,irracionals4t:window.MINumericIrracionalsMastery4ESO};
 const mastery4Bank=()=>mastery4Banks[TOPICS[state.currentTopic]?.id];
 function activeMastery4(){return mastery4Bank()?mastery4Sessions.get(TOPICS[state.currentTopic].id):null;}
 function updateMastery4Bar(session){
