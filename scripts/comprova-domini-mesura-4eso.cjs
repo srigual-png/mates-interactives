@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const {chromium}=require(process.env.MI_PLAYWRIGHT||'playwright');
 const origin='https://srigual-png.github.io/mates-interactives/';
 const root=path.join(__dirname,'..'), pagePath='4eso/sentit-mesura.html', topic=process.env.MI_TOPIC||'angles4t';
-const [total,low,midEnd=total]={angles4t:[18,9],radians4t:[12,6],pitagores4t:[12,6]}[topic];
+const [total,low,midEnd=total]={angles4t:[18,9],radians4t:[12,6],pitagores4t:[12,6],semblancaRaons4t:[12,6]}[topic];
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.MI_BROWSER_EXECUTABLE,args:['--no-sandbox']});
  try{
