@@ -9,6 +9,7 @@
 <script src="../assets/js/mesura-semblanca-domini-4eso.js"></script>
 <script src="../assets/js/mesura-trigraons-domini-4eso.js"></script>
 <script src="../assets/js/mesura-resoltriangles-domini-4eso.js"></script>
+<script src="../assets/js/mesura-indirectes-domini-4eso.js"></script>
 <link rel="stylesheet" href="../assets/css/practica-domini-3eso.css">
 <style>
 #screenExercise.mi-domini #exerciseNumber,
@@ -926,7 +927,7 @@ const TOPICS=[
  {id:'semblancaRaons4t',adaptivePractice:true,name:'4. Semblança i raons entre costats',icon:'📏',short:'Triangles semblants, costats homòlegs i descoberta de raons invariants.',theoryKey:'semblancaRaons4t',theoryPage:'teoria/mesura/semblanca-raons.html',gen:genSemblancaRaons4,scope:'AB',exam4t:true},
  {id:'trigRaons4t',adaptivePractice:true,name:'5. Sinus, cosinus i tangent',icon:'📊',short:'Identificar costats, escollir la raó adequada i calcular costats, angles i relacions trigonomètriques.',theoryKey:'trigRaons4t',theoryPage:'teoria/mesura/sinus-cosinus-tangent.html',gen:genTrigRaons4,scope:'B',exam4t:true},
  {id:'resolTriangles4t',adaptivePractice:true,name:'6. Resolució de triangles rectangles',icon:'🧭',short:'Trobar costats i angles, decidir l’estratègia i combinar trigonometria amb Pitàgores.',theoryKey:'resolTriangles4t',theoryPage:'teoria/mesura/resolucio-triangles.html',gen:genResolTriangles4,scope:'B',exam4t:true},
- {id:'mesuresIndirectes4t',name:'7. Mesures indirectes',icon:'🌍',short:'Altures, distàncies, angles d’elevació i depressió i situacions reals.',theoryKey:'mesuresIndirectes4t',theoryPage:'teoria/mesura/mesures-indirectes.html',gen:genMesuresIndirectes4,scope:'B',exam4t:true},
+ {id:'mesuresIndirectes4t',adaptivePractice:true,name:'7. Mesures indirectes',icon:'🌍',short:'Altures, distàncies, angles d’elevació i depressió i situacions reals.',theoryKey:'mesuresIndirectes4t',theoryPage:'teoria/mesura/mesures-indirectes.html',gen:genMesuresIndirectes4,scope:'B',exam4t:true},
  {id:'precisioError4t',name:'8. Estimació, error i precisió',icon:'🎯',short:'Error absolut i relatiu, arrodoniment, tolerància i comunicació coherent de resultats.',theoryKey:'precisioError4t',theoryPage:'teoria/mesura/estimacio-error-precisio.html',gen:genPrecisioError4,scope:'AB',exam4t:true},
  {id:'anglesNotablesAmpA',name:'Ampliació A · Angles notables i valors exactes',icon:'⭐',short:'30°, 45° i 60° · deducció geomètrica · valors exactes · radicals · radians equivalents.',theoryKey:'anglesNotablesAmpA',theoryPage:'teoria/mesura/ampliacio-angles-notables.html',gen:genAnglesNotablesAmpA,scope:'AB',exam4t:false,isExtension:true},
  {id:'identitatsAmpB',name:'Ampliació B · Identitats i raons deduïdes',icon:'🔗',short:'sin²+cos²=1 · tan=sin/cos · deduir raons · reconstruir triangles · identitats.',theoryKey:'identitatsAmpB',theoryPage:'teoria/mesura/ampliacio-identitats.html',gen:genIdentitatsAmpB,scope:'AB',exam4t:false,isExtension:true},
@@ -1093,7 +1094,7 @@ function setLevel(n){state.level=n;syncSelectors()}
 function setMode(m){state.mode=m;syncSelectors()}
 function syncSelectors(){document.getElementById('level1').classList.toggle('active',state.level===1);document.getElementById('level2').classList.toggle('active',state.level===2);document.getElementById('modeMulti').classList.toggle('active',state.mode==='multi');document.getElementById('modeOpen').classList.toggle('active',state.mode==='open')}
 const mastery4Sessions=new Map();
-const mastery4Banks={angles4t:window.MIMesuraAnglesMastery4ESO,radians4t:window.MIMesuraRadiansMastery4ESO,pitagores4t:window.MIMesuraPitagoresMastery4ESO,semblancaRaons4t:window.MIMesuraSemblancaMastery4ESO,trigRaons4t:window.MIMesuraTrigraonsMastery4ESO,resolTriangles4t:window.MIMesuraResoltrianglesMastery4ESO};
+const mastery4Banks={angles4t:window.MIMesuraAnglesMastery4ESO,radians4t:window.MIMesuraRadiansMastery4ESO,pitagores4t:window.MIMesuraPitagoresMastery4ESO,semblancaRaons4t:window.MIMesuraSemblancaMastery4ESO,trigRaons4t:window.MIMesuraTrigraonsMastery4ESO,resolTriangles4t:window.MIMesuraResoltrianglesMastery4ESO,mesuresIndirectes4t:window.MIMesuraIndirectesMastery4ESO};
 const mastery4Bank=()=>mastery4Banks[TOPICS[state.currentTopic]?.id];
 function activeMastery4(){return mastery4Bank()?mastery4Sessions.get(TOPICS[state.currentTopic].id):null;}
 function updateMastery4Bar(session){
