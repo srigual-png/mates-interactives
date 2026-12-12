@@ -4,6 +4,7 @@
 <script src="../assets/js/dificultat-mi.js"></script>
 <script src="../assets/js/practica-domini-mi.js"></script>
 <script src="../assets/js/espacial-figures-domini-4eso.js"></script>
+<script src="../assets/js/espacial-vectors-domini-4eso.js"></script>
 <link rel="stylesheet" href="../assets/css/practica-domini-3eso.css">
 <link rel="stylesheet" href="../assets/css/dificultat-mi.css">
 <script src="../assets/js/validacio-respostes.js"></script>
@@ -1863,7 +1864,7 @@ function resetVariationSession(){Object.values(variationMemory).forEach(m=>m.see
 /* ── TEMES ─────────────────────────────────────────────────── */
 const TOPICS=[
   {id:'figures4t',adaptivePractice:true,course:'4t',scope:'AB',exam4t:true,icon:'📐',name:'Bloc 1 · Figures i raonament geomètric',short:'Propietats · angles · paral·leles · polígons · circumferències · cossos 3D · justificació',theoryKey:'figures4t',gen:genFigures4Variat},
-  {id:'vectors4t',course:'4t',scope:'AB',exam4t:true,icon:'➡️',name:'Bloc 2 · Vectors: concepte i representació',short:'Origen i extrem · direcció · sentit · mòdul · oposat · equipol·lència · desplaçaments',theoryKey:'vectors4t',gen:genVectors4Variat},
+  {id:'vectors4t',adaptivePractice:true,course:'4t',scope:'AB',exam4t:true,icon:'➡️',name:'Bloc 2 · Vectors: concepte i representació',short:'Origen i extrem · direcció · sentit · mòdul · oposat · equipol·lència · desplaçaments',theoryKey:'vectors4t',gen:genVectors4Variat},
   {id:'components4t',course:'4t',scope:'AB',exam4t:true,icon:'🧮',name:'Bloc 3 · Components i mòdul d’un vector',short:'Components · vector entre punts · reconstrucció · mòdul amb Pitàgores',theoryKey:'components4t',gen:genComponents4Variat},
   {id:'operacionsVectors4t',course:'4t',scope:'AB',exam4t:true,icon:'➕',name:'Bloc 4 · Operacions amb vectors',short:'Suma · resta · oposat · producte per un escalar · regla del paral·lelogram',theoryKey:'operacionsVectors4t',gen:genOperationsVectors4Variat},
   {id:'coordenadesVectors4t',course:'4t',scope:'AB',exam4t:true,icon:'📍',name:'Bloc 5 · Coordenades i problemes geomètrics amb vectors',short:'Distància · punt mitjà · alineació · paral·lelisme · simetria central · paral·lelograms',theoryKey:'coordenadesVectors4t',gen:genCoordinatesVectors4Variat},
@@ -2105,7 +2106,7 @@ function showTab(id,btn){
 function selectLevel(l){state.level=l;document.getElementById('btnLvl1').classList.toggle('active',l===1);document.getElementById('btnLvl2').classList.toggle('active',l===2)}
 function selectMode(m){state.mode=m;document.getElementById('btnModeA').classList.toggle('active',m==='multi');document.getElementById('btnModeB').classList.toggle('active',m==='open')}
 const mastery4Sessions=new Map();
-const mastery4Banks={figures4t:window.MIEspacialFiguresMastery4ESO};
+const mastery4Banks={figures4t:window.MIEspacialFiguresMastery4ESO,vectors4t:window.MIEspacialVectorsMastery4ESO};
 const mastery4Bank=()=>isManagedPracticeTopic(TOPICS[state.currentTopic])?mastery4Banks[TOPICS[state.currentTopic]?.id]:null;
 function activeMastery4(){return mastery4Bank()?mastery4Sessions.get(TOPICS[state.currentTopic].id):null;}
 function updateMastery4Bar(session){
