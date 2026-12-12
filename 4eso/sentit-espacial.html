@@ -2,6 +2,9 @@
 <html lang="ca">
 <head>
 <script src="../assets/js/dificultat-mi.js"></script>
+<script src="../assets/js/practica-domini-mi.js"></script>
+<script src="../assets/js/espacial-figures-domini-4eso.js"></script>
+<link rel="stylesheet" href="../assets/css/practica-domini-3eso.css">
 <link rel="stylesheet" href="../assets/css/dificultat-mi.css">
 <script src="../assets/js/validacio-respostes.js"></script>
 <meta charset="UTF-8">
@@ -1859,7 +1862,7 @@ function resetVariationSession(){Object.values(variationMemory).forEach(m=>m.see
 
 /* ── TEMES ─────────────────────────────────────────────────── */
 const TOPICS=[
-  {id:'figures4t',course:'4t',scope:'AB',exam4t:true,icon:'📐',name:'Bloc 1 · Figures i raonament geomètric',short:'Propietats · angles · paral·leles · polígons · circumferències · cossos 3D · justificació',theoryKey:'figures4t',gen:genFigures4Variat},
+  {id:'figures4t',adaptivePractice:true,course:'4t',scope:'AB',exam4t:true,icon:'📐',name:'Bloc 1 · Figures i raonament geomètric',short:'Propietats · angles · paral·leles · polígons · circumferències · cossos 3D · justificació',theoryKey:'figures4t',gen:genFigures4Variat},
   {id:'vectors4t',course:'4t',scope:'AB',exam4t:true,icon:'➡️',name:'Bloc 2 · Vectors: concepte i representació',short:'Origen i extrem · direcció · sentit · mòdul · oposat · equipol·lència · desplaçaments',theoryKey:'vectors4t',gen:genVectors4Variat},
   {id:'components4t',course:'4t',scope:'AB',exam4t:true,icon:'🧮',name:'Bloc 3 · Components i mòdul d’un vector',short:'Components · vector entre punts · reconstrucció · mòdul amb Pitàgores',theoryKey:'components4t',gen:genComponents4Variat},
   {id:'operacionsVectors4t',course:'4t',scope:'AB',exam4t:true,icon:'➕',name:'Bloc 4 · Operacions amb vectors',short:'Suma · resta · oposat · producte per un escalar · regla del paral·lelogram',theoryKey:'operacionsVectors4t',gen:genOperationsVectors4Variat},
@@ -2071,6 +2074,7 @@ function selectTopic(i){
 
   state.currentTopic=i;
   const t=TOPICS[i],th=TEORIA[t.theoryKey];
+  document.getElementById('screenIntro').classList.toggle('mi-domini',!!t.adaptivePractice&&isManagedPracticeTopic(t));
   setNavContext(t.name,true,true);
   const extTag=topicTag(t);
   let theory='<div class="theory-box"><h3>'+th.title+' '+extTag+'</h3><div>'+th.text+'</div>'+th.formulas.map(x=>'<div class="formula">'+x+'</div>').join('')+(th.history?'<div class="history-box">'+th.history+'</div>':'')+'</div>';
@@ -2100,7 +2104,39 @@ function showTab(id,btn){
 }
 function selectLevel(l){state.level=l;document.getElementById('btnLvl1').classList.toggle('active',l===1);document.getElementById('btnLvl2').classList.toggle('active',l===2)}
 function selectMode(m){state.mode=m;document.getElementById('btnModeA').classList.toggle('active',m==='multi');document.getElementById('btnModeB').classList.toggle('active',m==='open')}
-function startPractice(){window.MIAnalytics?.start();state.exCount=0;state.correctStreak=0;resetVariationSession();showExercise()}
+const mastery4Sessions=new Map();
+const mastery4Banks={figures4t:window.MIEspacialFiguresMastery4ESO};
+const mastery4Bank=()=>isManagedPracticeTopic(TOPICS[state.currentTopic])?mastery4Banks[TOPICS[state.currentTopic]?.id]:null;
+function activeMastery4(){return mastery4Bank()?mastery4Sessions.get(TOPICS[state.currentTopic].id):null;}
+function updateMastery4Bar(session){
+  const screen=document.getElementById('screenExercise'),fill=document.getElementById('streakFill'),bar=fill.parentElement;
+  screen.classList.toggle('mi-domini',!!session);
+  if(!session){for(const k of ['role','aria-label','aria-valuemin','aria-valuemax','aria-valuenow'])bar.removeAttribute(k);return;}
+  const {solved,total}=session.summary();
+  fill.style.width=(100*solved/total)+'%';
+  bar.setAttribute('role','progressbar');bar.setAttribute('aria-label','Progrés del tema');
+  bar.setAttribute('aria-valuemin','0');bar.setAttribute('aria-valuemax',total);bar.setAttribute('aria-valuenow',solved);
+}
+function showMastery4Summary(session){
+  const {mastered,tasks,solved,total,errors}=session.summary();
+  document.getElementById('screenExercise').classList.add('mi-domini-resum');
+  updateMastery4Bar(session);setNavContext(TOPICS[state.currentTopic].name,true,true);showScreen('screenExercise');
+  for(const id of ['btnNext','btnChangeTopic'])document.getElementById(id).style.display='none';
+  document.getElementById('feedbackArea').innerHTML='<div class="congrats"><h2 tabindex="-1">Has completat el tema</h2><p>'+
+    mastered+' de '+tasks+' tasques superades</p><p>'+solved+' de '+total+' encerts · '+errors+(errors===1?' error':' errors')+
+    '</p><button class="btn-secondary" onclick="startPractice(true)">Torna a practicar</button>'+
+    '<button class="btn-secondary" onclick="showHome()">Torna al menú</button></div>';
+  document.querySelector('#feedbackArea h2').focus();
+}
+function startPractice(restart=false){
+  const topic=TOPICS[state.currentTopic],bank=mastery4Bank();
+  if(bank){
+    if(restart||!mastery4Sessions.has(topic.id))mastery4Sessions.set(topic.id,restart?bank.restart():bank.create());
+    const session=activeMastery4();
+    if(session.summary().finished){showMastery4Summary(session);return;}
+  }
+  window.MIAnalytics?.start();state.exCount=0;state.correctStreak=0;resetVariationSession();showExercise();
+}
 
 /* ── PRÀCTICA ──────────────────────────────────────────────── */
 function getExerciseForMode(){
@@ -2112,7 +2148,10 @@ function getExerciseForMode(){
   return ex;
 }
 function showExercise(){
-  state.answered=false;window.MIAnalytics?.shown();currentEx=getExerciseForMode();state.exCount++;
+  const mastery=activeMastery4();
+  if(mastery?.summary().finished){showMastery4Summary(mastery);return;}
+  document.getElementById('screenExercise').classList.remove('mi-domini-resum');
+  state.answered=false;window.MIAnalytics?.shown();currentEx=mastery?mastery.exercise():getExerciseForMode();state.exCount++;
   const goal=state.level===1?10:20;
   document.getElementById('streakFill').style.width=Math.min(100,state.correctStreak/goal*100)+'%';
   document.getElementById('streakLabel').textContent=state.correctStreak+'/'+goal;
@@ -2129,7 +2168,8 @@ function showExercise(){
     document.getElementById('openWrap').style.display='none';
     document.getElementById('optionsGrid').innerHTML=currentEx.options.map((o,i)=>'<button class="opt-btn" onclick="selectAnswer('+i+',this)">'+o+'</button>').join('');
   }
-  document.getElementById('feedbackArea').innerHTML='';document.getElementById('btnNext').style.display='none';document.getElementById('btnChangeTopic').style.display='none';
+  document.getElementById('feedbackArea').innerHTML='';document.getElementById('btnNext').style.display='none';document.getElementById('btnNext').textContent='Següent exercici →';document.getElementById('btnChangeTopic').style.display='none';
+  updateMastery4Bar(mastery);
   setNavContext(TOPICS[state.currentTopic].name,true,true);showScreen('screenExercise');
 }
 function insertMath(inputId,text){
@@ -2145,7 +2185,7 @@ function selectAnswer(idx,btn){
 }
 function checkOpen(){
   if(state.answered)return;const inp=document.getElementById('openInput'),val=inp.value.trim();if(!val)return;
-  const ok=openOk(currentEx.correct,currentEx.alts,val,currentEx);inp.disabled=true;inp.className='open-input '+(ok?'ok':'ko');processAnswer(ok,val);
+  const ok=typeof currentEx.coverageOpenCheck==='function'?currentEx.coverageOpenCheck(val):openOk(currentEx.correct,currentEx.alts,val,currentEx);inp.disabled=true;inp.className='open-input '+(ok?'ok':'ko');processAnswer(ok,val);
 }
 function errorFocus(ex){
   const map={
@@ -2167,20 +2207,27 @@ function errorFocus(ex){
 
 function processAnswer(ok,studentAnswer){
   window.MIAnalytics?.answer(ok);state.answered=true;const goal=state.level===1?10:20;
+  const mastery=activeMastery4();if(mastery)mastery.answer(ok);
   if(ok){
     state.correctStreak++;
     document.getElementById('feedbackArea').innerHTML='<div class="feedback-box ok"><h4>✅ Correcte!</h4>Molt bé. La resposta és correcta.</div>';
-    if(state.correctStreak>=goal)markTopicDone();
+    if(mastery?mastery.summary().finished:state.correctStreak>=goal)markTopicDone();
   }else{
     state.correctStreak=Math.max(0,state.correctStreak-1);registerError(currentEx,studentAnswer,'practice');
     document.getElementById('feedbackArea').innerHTML='<div class="feedback-box ko"><h4>❌ No és correcte</h4><div><b>La teva resposta:</b> '+String(studentAnswer??'—')+'</div><div><b>Resposta correcta:</b> '+currentEx.correct+'</div><div style="margin-top:8px"><b>🔎 Què convé revisar:</b> '+errorFocus(currentEx)+'</div><div style="margin-top:8px;font-weight:700">📘 Resolució pas a pas</div><div class="solution-box show" id="solBox">'+currentEx.solution.map((x,i)=>'<div class="step"><b>Pas '+(i+1)+':</b> <span class="highlight">'+x+'</span></div>').join('')+'</div></div>';
   }
   document.getElementById('streakFill').style.width=Math.min(100,state.correctStreak/goal*100)+'%';document.getElementById('streakLabel').textContent=state.correctStreak+'/'+goal;
+  updateMastery4Bar(mastery);
+  if(!ok&&mastery&&currentEx.familyAnchor){
+    const href=THEORY_PAGES[TOPICS[state.currentTopic].id];
+    if(href)document.querySelector('#feedbackArea .feedback-box').insertAdjacentHTML('beforeend','<a class="mi-review-theory-link btn-theory" href="'+href+'#'+currentEx.familyAnchor+'">📘 Repassar el procediment</a>');
+  }
+  if(mastery?.summary().finished)document.getElementById('btnNext').textContent='Veure el resum';
   document.getElementById('btnNext').style.display='block';setTimeout(()=>{const b=document.getElementById('btnNext');if(b&&b.style.display!=='none')b.focus();},40);if(state.exCount>=3)document.getElementById('btnChangeTopic').style.display='block';
 }
 function toggleSolution(btn){const box=document.getElementById('solBox');box.classList.toggle('show');btn.textContent=box.classList.contains('show')?'Amaga explicació':'📘 Veure explicació'}
 function markTopicDone(){window.MIAnalytics?.complete();const id=TOPICS[state.currentTopic].id;if(!state.done.includes(id))state.done.push(id);saveState();}
-function nextExercise(){const goal=state.level===1?10:20;if(state.correctStreak>=goal&&state.done.includes(TOPICS[state.currentTopic].id)){showCongrats()}else showExercise()}
+function nextExercise(){if(activeMastery4()){if(state.answered)showExercise();return;}const goal=state.level===1?10:20;if(state.correctStreak>=goal&&state.done.includes(TOPICS[state.currentTopic].id)){showCongrats()}else showExercise()}
 function showCongrats(){
   const ni=nextTopicIndex(state.currentTopic),next=ni>=0?TOPICS[ni]:null,current=TOPICS[state.currentTopic];const nextTxt=next?(next.bRequired?'Següent Matemàtiques B: ':next.isExtension?'Ampliació opcional: ':'Següent: '):'';document.getElementById('feedbackArea').innerHTML='<div class="congrats"><div class="trophy">🏆</div><h2>Bloc superat!</h2><p>Has completat <b>'+current.name+'</b>.</p><button class="btn-primary" onclick="showHome()">Tornar al Sentit Espacial</button>'+(next?'<button class="btn-secondary" onclick="selectTopic('+ni+')">'+nextTxt+next.name+' →</button>':'')+'</div>';
   document.getElementById('btnNext').style.display='none';document.getElementById('btnChangeTopic').style.display='none';
@@ -2376,7 +2423,7 @@ function applyDeepLink(){
 
 /* ── INICI ─────────────────────────────────────────────────── */
 miTaskDifficulty.bindBanks({algebraOpen:typeof ALG_OPEN_PATTERNS!=='undefined'?ALG_OPEN_PATTERNS:null,numericProblems:typeof AMP_CATS!=='undefined'?AMP_CATS:null,measureProblems:typeof MEASURE_PROBLEM_PATTERNS!=='undefined'?MEASURE_PROBLEM_PATTERNS:null,spatialOpen:typeof SP_OPEN_PATTERNS!=='undefined'?SP_OPEN_PATTERNS:null,stochasticOpen:typeof ST_OPEN_PATTERNS!=='undefined'?ST_OPEN_PATTERNS:null});
-miTaskDifficulty.bindDisplay({showName:'showExercise',current:()=>typeof curEx!=='undefined'?curEx:currentEx,state:()=>typeof ST!=='undefined'?ST:state});
+miTaskDifficulty.bindDisplay({showName:'showExercise',useAssignedDifficulty:q=>Boolean(q.coverageCase),current:()=>typeof curEx!=='undefined'?curEx:currentEx,state:()=>typeof ST!=='undefined'?ST:state});
 loadState();
 if(!applyDeepLink())showHome();
 </script>
