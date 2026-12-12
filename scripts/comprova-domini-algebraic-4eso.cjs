@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const {chromium}=require(process.env.MI_PLAYWRIGHT||'playwright');
 const origin='https://srigual-png.github.io/mates-interactives/';
 const root=path.join(__dirname,'..'), pagePath='4eso/sentit-algebraic.html', topic=process.env.MI_TOPIC||'patrons4t';
-const [total,low,midEnd=total]={patrons4t:[12,6]}[topic];
+const [total,low,midEnd=total]={patrons4t:[12,6],equacions2g4t:[6,3]}[topic];
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.MI_BROWSER_EXECUTABLE,args:['--no-sandbox']});
  try{
@@ -84,7 +84,7 @@ const [total,low,midEnd=total]={patrons4t:[12,6]}[topic];
    }
    assert.ok(!credits.has(q.t+'/'+q.c));credits.add(q.t+'/'+q.c);
    await submit(q,true);await next();
-   if(i===5)await start();
+   if(i===Math.min(5,total-2))await start();
   }
   assert.equal(await pr.getAttribute('aria-valuenow'),String(total));
   assert.match(await page.locator('#feedbackArea').innerText(),/Has completat el tema/);
