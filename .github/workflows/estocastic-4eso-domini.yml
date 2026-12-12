@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        tema: [dadesVariables4t, taulesRepresentacions4t, comparacioDistribucions4t, estudisMostreig4t, nuvolsRelacio4t, regressioPrediccions4t]
+        tema: [dadesVariables4t, taulesRepresentacions4t, comparacioDistribucions4t, estudisMostreig4t, nuvolsRelacio4t, regressioPrediccions4t, espaiMostralRecompte4t]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
