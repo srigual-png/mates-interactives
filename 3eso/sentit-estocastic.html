@@ -9,6 +9,7 @@
 <script src="../assets/js/estocastic-grafics3r-domini-3eso.js"></script>
 <script src="../assets/js/estocastic-centralitzacio3r-domini-3eso.js"></script>
 <script src="../assets/js/estocastic-quartils3r-domini-3eso.js"></script>
+<script src="../assets/js/estocastic-dispersio3r-domini-3eso.js"></script>
 <link rel="stylesheet" href="../assets/css/practica-domini-3eso.css">
 <link rel="stylesheet" href="../assets/css/dificultat-mi.css">
 <script src="../assets/js/validacio-respostes.js"></script>
@@ -2165,7 +2166,7 @@ const TOPICS=[
   {id:'grafics3r',course:'3r',exam3r:true,adaptivePractice:true,icon:'📊',name:'3 · Representacions gràfiques',short:'Histogrames · polígons de freqüències · diagrames de caixa · elecció i lectura crítica',theoryKey:'grafics3r',gen:genGrafics3rVariat},
   {id:'centralitzacio3r',course:'3r',exam3r:true,adaptivePractice:true,icon:'🎯',name:'4 · Mesures de centralització',short:'Mitjana · mediana · moda · taules de freqüències · dades agrupades · interpretació',theoryKey:'centralitzacio3r',gen:genCentralitzacio3rVariat},
   {id:'quartils3r',course:'3r',exam3r:true,adaptivePractice:true,icon:'📦',name:'5 · Quartils i diagrama de caixa',short:'Q₁ · Q₂ · Q₃ · rang interquartílic · resum de cinc nombres · comparació visual',theoryKey:'quartils3r',gen:genQuartils3rVariat},
-  {id:'dispersio3r',course:'3r',exam3r:true,icon:'📏',name:'6 · Dispersió i comparació',short:'Rang · variància · desviació típica · coeficient de variació · homogeneïtat · comparació de distribucions',theoryKey:'dispersio3r',gen:genDispersio3rVariat},
+  {id:'dispersio3r',course:'3r',exam3r:true,adaptivePractice:true,icon:'📏',name:'6 · Dispersió i comparació',short:'Rang · variància · desviació típica · coeficient de variació · homogeneïtat · comparació de distribucions',theoryKey:'dispersio3r',gen:genDispersio3rVariat},
   {id:'investigacio3r',course:'3r',exam3r:true,icon:'🔎',name:'7 · Investigació i lectura crítica',short:'Mostreig · biaixos · enquestes · ètica de dades · gràfics enganyosos · conclusions justificades',theoryKey:'investigacio3r',gen:genInvestigacio3rVariat},
   {id:'probabilitat3r',course:'3r',exam3r:true,icon:'🎲',name:'8 · Probabilitat i experiments compostos',short:'Laplace · experimental · esdeveniments · contrari · arbres · reposició · probabilitat composta',theoryKey:'probabilitat3r',gen:genProbabilitatBloc8Variat},
   {id:'ampA3r',course:'amp3r',exam3r:false,icon:'📦',name:'A · Comparació avançada i valors atípics',short:'Centre · dispersió · RIQ · criteri 1,5·RIQ · transformacions · decisions justificades',theoryKey:'ampA3r',gen:genAmpA3rVariat},
@@ -2354,7 +2355,7 @@ function showTab(id,btn){
 function selectLevel(l){state.level=l;document.getElementById('btnLvl1').classList.toggle('active',l===1);document.getElementById('btnLvl2').classList.toggle('active',l===2)}
 function selectMode(m){state.mode=m;document.getElementById('btnModeA').classList.toggle('active',m==='multi');document.getElementById('btnModeB').classList.toggle('active',m==='open')}
 const mastery3Sessions=new Map();
-const mastery3Banks={dades3r:window.MIEstocasticMasteryDades3r3ESO,taules3r:window.MIEstocasticMasteryTaules3r3ESO,grafics3r:window.MIEstocasticMasteryGrafics3r3ESO,centralitzacio3r:window.MIEstocasticMasteryCentralitzacio3r3ESO,quartils3r:window.MIEstocasticMasteryQuartils3r3ESO};
+const mastery3Banks={dades3r:window.MIEstocasticMasteryDades3r3ESO,taules3r:window.MIEstocasticMasteryTaules3r3ESO,grafics3r:window.MIEstocasticMasteryGrafics3r3ESO,centralitzacio3r:window.MIEstocasticMasteryCentralitzacio3r3ESO,quartils3r:window.MIEstocasticMasteryQuartils3r3ESO,dispersio3r:window.MIEstocasticMasteryDispersio3r3ESO};
 const mastery3Bank=()=>mastery3Banks[TOPICS[state.currentTopic]?.id];
 function activeMastery3(){return mastery3Bank()?mastery3Sessions.get(TOPICS[state.currentTopic].id):null;}
 function updateMastery3Bar(session){
