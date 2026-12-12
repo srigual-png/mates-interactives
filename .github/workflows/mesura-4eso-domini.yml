@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        tema: [angles4t, radians4t, pitagores4t, semblancaRaons4t, trigRaons4t, resolTriangles4t, mesuresIndirectes4t]
+        tema: [angles4t, radians4t, pitagores4t, semblancaRaons4t, trigRaons4t, resolTriangles4t, mesuresIndirectes4t, precisioError4t]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
