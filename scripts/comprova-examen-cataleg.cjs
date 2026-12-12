@@ -2,7 +2,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const {pathToFileURL}=require('node:url');
-const {chromium}=require('playwright');
+const {playwright,launchOptions}=require('./genera-examens-cerca.cjs');
 
 const root=path.resolve(__dirname,'..');
 const output=path.join(root,'tmp','examen-cataleg-preview');
@@ -10,13 +10,15 @@ fs.mkdirSync(output,{recursive:true});
 const file=relative=>pathToFileURL(path.join(root,relative)).href;
 
 (async()=>{
-  const browser=await chromium.launch({headless:true});
+  const browser=await playwright().chromium.launch(launchOptions());
   try{
     const page=await browser.newPage({viewport:{width:1280,height:900}}),errors=[];
     page.on('pageerror',error=>errors.push(error.message));
     await page.goto(file('examens.html'));
-    assert.equal(await page.locator('.exam-offer').count(),116,'catàleg complet: 90 individuals i 26 paquets');
-    await page.screenshot({path:path.join(output,'cataleg-escriptori.png'),fullPage:true});
+    const allOffers=await page.evaluate(()=>[...window.MI_EXAM_CATALOG.individuals,...window.MI_EXAM_CATALOG.packages]);
+    assert.equal(allOffers.filter(o=>['1eso','2eso'].includes(o.course)).length,116,'catàleg anterior: 90 individuals i 26 paquets');
+    assert.equal(await page.locator('.exam-offer').count(),allOffers.length,'totes les ofertes visibles');
+    await page.screenshot({path:path.join(output,'cataleg-escriptori.png')});
 
     await page.locator('#examCourse').selectOption('1eso');
     await page.locator('#examSense').selectOption('numeric');
@@ -129,8 +131,43 @@ const file=relative=>pathToFileURL(path.join(root,relative)).href;
     await page.setViewportSize({width:390,height:844});
     await page.goto(file('examens.html'));
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'catàleg sense desbordament a mòbil');
-    await page.screenshot({path:path.join(output,'cataleg-mobil.png'),fullPage:true});
+    await page.screenshot({path:path.join(output,'cataleg-mobil.png')});
+    for(const width of [390,1280]){
+      await page.setViewportSize({width,height:844});
+      await page.goto(file('3eso/index.html'));
+      const launch=page.locator('#courseExamLink');
+      assert(await launch.isVisible(),'accés visible a 3r');
+      assert(await launch.evaluate(a=>{
+        const b=a.getBoundingClientRect();return b.left>=0&&b.right<=innerWidth+1&&b.width>40;
+      }),'accés de 3r dins del visor');
+      await launch.click();
+      assert.equal(await page.locator('#examCourse').inputValue(),'3eso');
+      assert.equal(await page.getByText('Combinat ·', {exact:false}).count(),26);
+      await page.goto(file('4eso/index.html'));
+      await page.locator('#optionB').click();
+      assert((await launch.getAttribute('href')).includes('opcio=B'));
+      await launch.click();
+      assert.equal(await page.locator('#examCourse').inputValue(),'4eso');
+      assert.equal(await page.locator('#examOption').inputValue(),'B');
+      const pack=page.locator('.exam-offer').filter({has:page.getByRole('heading',{name:'Trigonometria i mesures indirectes',exact:true})});
+      await pack.first().getByRole('link',{name:'Començar examen →'}).click();
+      await page.locator('#miTopicExam.active').waitFor();
+      const session=await page.evaluate(()=>{const s=miTopicExam.getSession();return [s.level,s.topics.length,s.questions.length,MATH_OPTION];});
+      assert.deepEqual(session,[0,3,12,'B']);
+      const first=await page.evaluate(()=>{const q=miTopicExam.getSession().questions[0];return q.options.indexOf(q.correct);});
+      const answer=page.locator('input[name="topicQ0"][value="'+first+'"]');
+      await answer.check();
+      await page.getByRole('button',{name:'Lliurar l’examen',exact:true}).click();
+      assert.deepEqual(await page.evaluate(()=>{const r=miTopicExam.getSession().result;return [r.correct,r.empty];}),[1,11]);
+      await page.getByRole('button',{name:'← Tornar a la pràctica'}).click();
+      await page.waitForURL(/opcio=B/);
+      assert.equal(new URL(page.url()).searchParams.get('opcio'),'B');
+    }
+    for(const [course,sense,topic] of [['3eso','numeric','racionals3r'],['4eso','numeric','intervals4t']]){
+      await page.goto(file(course+'/sentit-'+sense+'.html')+'?topic='+topic+'&examen=tema');
+      assert.deepEqual(await page.evaluate(()=>{const s=miTopicExam.getSession();return [s.topic.id,s.questions.length,!!s.catalogOffer];}),[topic,12,false],'enllaç antic del cercador preservat');
+    }
     assert.deepEqual(errors,[],'sense errors JavaScript');
-    console.log('OK: catàleg 90 individuals + 26 paquets, filtres, 10 exàmens de Mesura, 7 d’Espacial i 12 d’Algebraic amb 12 enunciats únics i nivells verificats, examen individual 1r/2n, paquet combinat, 390 px i cap error JS.');
+    console.log('OK: catàleg de 1r a 4t, regressions de 1r/2n, accés a 3r/4t a mòbil i escriptori, lliurament de combinat B, retorn a pràctica i enllaços antics.');
   }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});
