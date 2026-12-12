@@ -4,11 +4,12 @@ const fs=require('node:fs');
 const {chromium}=require(process.env.MI_PLAYWRIGHT||'playwright');
 const origin='https://srigual-png.github.io/mates-interactives/';
 const root=path.join(__dirname,'..'), pagePath='4eso/sentit-mesura.html', topic=process.env.MI_TOPIC||'angles4t';
-const [total,low,midEnd=total]={angles4t:[18,9],radians4t:[12,6],pitagores4t:[12,6],semblancaRaons4t:[12,6]}[topic];
+const [total,low,midEnd=total]={angles4t:[18,9],radians4t:[12,6],pitagores4t:[12,6],semblancaRaons4t:[12,6],trigRaons4t:[12,6]}[topic];
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.MI_BROWSER_EXECUTABLE,args:['--no-sandbox']});
  try{
- for(const option of ['A','B'])for(const [level,mode] of [[1,'multi'],[1,'open'],[2,'multi'],[2,'open']]){
+ const optionsForTopic=['trigRaons4t','resolTriangles4t','mesuresIndirectes4t'].includes(topic)?['B']:['A','B'];
+ for(const option of optionsForTopic)for(const [level,mode] of [[1,'multi'],[1,'open'],[2,'multi'],[2,'open']]){
   const context=await browser.newContext({viewport:{width:level===1?390:1300,height:840}});
   const page=await context.newPage(),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
@@ -41,6 +42,12 @@ const [total,low,midEnd=total]={angles4t:[18,9],radians4t:[12,6],pitagores4t:[12
    await page.locator('#feedbackArea .'+(ok?'ok':'ko')).waitFor({state:'visible',timeout:2500});
   };
   const credits=new Set();
+  if(optionsForTopic.length===1){
+   await page.goto(origin+pagePath+'?opcio=A');
+   assert.equal(await page.evaluate(id=>miExamCoreTopics().some(t=>t.id===id),topic),false);
+   const name=await page.evaluate(id=>TOPICS.find(t=>t.id===id).name,topic);
+   assert.equal(await page.getByText(name,{exact:true}).isVisible(),false);
+  }
   await start();
   assert.equal(await pr.getAttribute('aria-valuemax'),String(total));
   const tested=await page.evaluate(()=>{
