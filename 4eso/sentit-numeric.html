@@ -7,6 +7,7 @@
 <script src="../assets/js/numeric-reals-domini-4eso.js"></script>
 <script src="../assets/js/numeric-irracionals-domini-4eso.js"></script>
 <script src="../assets/js/numeric-errors-domini-4eso.js"></script>
+<script src="../assets/js/numeric-operacions-domini-4eso.js"></script>
 <link rel="stylesheet" href="../assets/css/practica-domini-3eso.css">
 <link rel="stylesheet" href="../assets/css/dificultat-mi.css">
 <script src="../assets/js/validacio-respostes.js"></script>
@@ -2007,7 +2008,7 @@ const TOPICS=[
   {id:'irracionals4t',course:'4t',exam4t:true,adaptivePractice:true,icon:'📍',name:'Bloc 2 · Irracionals i recta real',short:'Arrels no exactes · acotació · aproximació · comparació · π · recta real',theoryKey:'irracionals4t',gen:genIrracionals4Variat},
   {id:'intervals4t',course:'4t',exam4t:true,adaptivePractice:true,icon:'↔️',name:'Bloc 3 · Intervals i representació',short:'Desigualtats · intervals oberts i tancats · semirectes · pertinença · recta real',theoryKey:'intervals4t',gen:genIntervals4Variat},
   {id:'errors4t',course:'4t',exam4t:true,adaptivePractice:true,icon:'🎯',name:'Bloc 4 · Aproximacions, precisió i errors',short:'Truncament i arrodoniment · excés i defecte · error absolut · error relatiu',theoryKey:'errors4t',gen:genErrors4Variat},
-  {id:'operacions4t',course:'4t',exam4t:true,icon:'⚙️',name:'Bloc 5 · Operacions i problemes amb nombres reals',short:'Exacte i aproximat · propietats · estimació · arrodoniment final · validació',theoryKey:'operacions4t',gen:genOperacions4Variat},
+  {id:'operacions4t',course:'4t',exam4t:true,adaptivePractice:true,icon:'⚙️',name:'Bloc 5 · Operacions i problemes amb nombres reals',short:'Exacte i aproximat · propietats · estimació · arrodoniment final · validació',theoryKey:'operacions4t',gen:genOperacions4Variat},
   {id:'comptatge4t',course:'4t',exam4t:true,icon:'🌳',name:'Bloc 6 · Comptatge i diagrames d’arbre',short:'Principi multiplicatiu · suma de casos · arbres · repetició · restriccions',theoryKey:'comptatge4t',gen:genComptatge4Variat},
   {id:'pascal4t',course:'4t',exam4t:true,icon:'🔺',name:'Bloc 7 · Combinatòria i triangle de Pascal',short:'Construcció · patrons · simetria · seleccions sense ordre · aplicacions',theoryKey:'pascal4t',gen:genPascal4Variat},
   {id:'financera4t',course:'4t',exam4t:true,icon:'💶',name:'Bloc 8 · Percentatges, interessos i educació financera',short:'Variacions successives · interès simple · taxes · comissions · decisions',theoryKey:'financera4t',gen:genFinancera4Variat},
@@ -2216,7 +2217,7 @@ function selectLevel(l){state.level=l;document.getElementById('btnLvl1').classLi
 function selectMode(m){state.mode=m;document.getElementById('btnModeA').classList.toggle('active',m==='multi');document.getElementById('btnModeB').classList.toggle('active',m==='open')}
 // Una entrada per inici de pràctica; els exercicis següents no generen esdeveniments.
 const mastery4Sessions=new Map();
-const mastery4Banks={intervals4t:window.MINumericIntervalsMastery4ESO,reals4t:window.MINumericRealsMastery4ESO,irracionals4t:window.MINumericIrracionalsMastery4ESO,errors4t:window.MINumericErrorsMastery4ESO};
+const mastery4Banks={intervals4t:window.MINumericIntervalsMastery4ESO,reals4t:window.MINumericRealsMastery4ESO,irracionals4t:window.MINumericIrracionalsMastery4ESO,errors4t:window.MINumericErrorsMastery4ESO,operacions4t:window.MINumericOperacionsMastery4ESO};
 const mastery4Bank=()=>mastery4Banks[TOPICS[state.currentTopic]?.id];
 function activeMastery4(){return mastery4Bank()?mastery4Sessions.get(TOPICS[state.currentTopic].id):null;}
 function updateMastery4Bar(session){

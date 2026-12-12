@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const {chromium}=require(process.env.MI_PLAYWRIGHT||'playwright');
 const origin='https://srigual-png.github.io/mates-interactives/';
 const root=path.join(__dirname,'..'), pagePath='4eso/sentit-numeric.html', topic=process.env.MI_TOPIC||'intervals4t';
-const [total,low]={intervals4t:[18,9],reals4t:[15,6],irracionals4t:[18,9],errors4t:[15,6]}[topic];
+const [total,low]={intervals4t:[18,9],reals4t:[15,6],irracionals4t:[18,9],errors4t:[15,6],operacions4t:[15,6]}[topic];
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.MI_BROWSER_EXECUTABLE,args:['--no-sandbox']});
  try{
