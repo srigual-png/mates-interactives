@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const {chromium}=require(process.env.MI_PLAYWRIGHT||'playwright');
 const origin='https://srigual-png.github.io/mates-interactives/';
 const root=path.join(__dirname,'..'), pagePath='4eso/sentit-mesura.html', topic=process.env.MI_TOPIC||'angles4t';
-const [total,low,midEnd=total]={angles4t:[18,9],radians4t:[12,6],pitagores4t:[12,6],semblancaRaons4t:[12,6],trigRaons4t:[12,6],resolTriangles4t:[12,6]}[topic];
+const [total,low,midEnd=total]={angles4t:[18,9],radians4t:[12,6],pitagores4t:[12,6],semblancaRaons4t:[12,6],trigRaons4t:[12,6],resolTriangles4t:[12,6],mesuresIndirectes4t:[12,3,9]}[topic];
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.MI_BROWSER_EXECUTABLE,args:['--no-sandbox']});
  try{
@@ -72,7 +72,13 @@ const [total,low,midEnd=total]={angles4t:[18,9],radians4t:[12,6],pitagores4t:[12
     const href=await page.locator('#feedbackArea .mi-review-theory-link').getAttribute('href');
     assert.ok(href.endsWith('#'+q.h));const ref=await context.newPage();await ref.goto(new URL(href,origin+pagePath).href);
     assert.equal(await ref.locator('#'+q.h).count(),1);await ref.close();
-    await next();assert.notEqual((await question()).t,q.t);q=await question();
+    const peers=await page.evaluate(l=>mastery4Bank().tasks.filter(t=>t.level===l).map(t=>[t.id,t.cases.map(c=>c.id)]),q.l);
+    const anotherFamily=peers.some(([id,cases])=>id!==q.t&&cases.some(c=>!credits.has(id+'/'+c)));
+    await next();const following=await question();
+    assert.equal(following.l,q.l);
+    if(anotherFamily)assert.notEqual(following.t,q.t);
+    else assert.equal(following.t,q.t);
+    q=following;
    }
    assert.ok(!credits.has(q.t+'/'+q.c));credits.add(q.t+'/'+q.c);
    await submit(q,true);await next();
