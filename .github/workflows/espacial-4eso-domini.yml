@@ -1,0 +1,35 @@
+name: Pràctica progressiva de 4t ESO · Espacial
+on:
+  pull_request:
+    paths:
+      - '4eso/sentit-espacial.html'
+      - 'assets/js/espacial-*-domini-4eso.js'
+      - 'assets/css/practica-domini-3eso.css'
+      - 'assets/js/practica-domini-mi.js'
+      - 'assets/js/dificultat-*.js'
+      - 'scripts/comprova-domini-espacial-4eso.cjs'
+      - '.github/workflows/espacial-4eso-domini.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  domini:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        tema: [figures4t]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Instal·la el navegador de prova
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts playwright@1.56.1
+          npx playwright install chromium --only-shell
+      - name: Comprova el tema
+        env:
+          MI_TOPIC: ${{ matrix.tema }}
+        run: node scripts/comprova-domini-espacial-4eso.cjs
