@@ -8,6 +8,7 @@
 <script src="../assets/js/espacial-components-domini-4eso.js"></script>
 <script src="../assets/js/espacial-operacionsvectors-domini-4eso.js"></script>
 <script src="../assets/js/espacial-coordenadesvectors-domini-4eso.js"></script>
+<script src="../assets/js/espacial-homotecies-domini-4eso.js"></script>
 <link rel="stylesheet" href="../assets/css/practica-domini-3eso.css">
 <link rel="stylesheet" href="../assets/css/dificultat-mi.css">
 <script src="../assets/js/validacio-respostes.js"></script>
@@ -1871,7 +1872,7 @@ const TOPICS=[
   {id:'components4t',adaptivePractice:true,course:'4t',scope:'AB',exam4t:true,icon:'🧮',name:'Bloc 3 · Components i mòdul d’un vector',short:'Components · vector entre punts · reconstrucció · mòdul amb Pitàgores',theoryKey:'components4t',gen:genComponents4Variat},
   {id:'operacionsVectors4t',adaptivePractice:true,course:'4t',scope:'AB',exam4t:true,icon:'➕',name:'Bloc 4 · Operacions amb vectors',short:'Suma · resta · oposat · producte per un escalar · regla del paral·lelogram',theoryKey:'operacionsVectors4t',gen:genOperationsVectors4Variat},
   {id:'coordenadesVectors4t',adaptivePractice:true,course:'4t',scope:'AB',exam4t:true,icon:'📍',name:'Bloc 5 · Coordenades i problemes geomètrics amb vectors',short:'Distància · punt mitjà · alineació · paral·lelisme · simetria central · paral·lelograms',theoryKey:'coordenadesVectors4t',gen:genCoordinatesVectors4Variat},
-  {id:'homotecies4t',course:'4t',scope:'AB',exam4t:true,icon:'🔎',name:'Bloc 6 · Homotècies',short:'Centre · raó · ampliació · reducció · coordenades · longituds · àrees',theoryKey:'homotecies4t',gen:genHomothety4Variat},
+  {id:'homotecies4t',adaptivePractice:true,course:'4t',scope:'AB',exam4t:true,icon:'🔎',name:'Bloc 6 · Homotècies',short:'Centre · raó · ampliació · reducció · coordenades · longituds · àrees',theoryKey:'homotecies4t',gen:genHomothety4Variat},
   {id:'geometriaFuncions4t',course:'4t',scope:'AB',exam4t:true,icon:'📈',name:'Bloc 7 · Geometria de les funcions',short:'Rectes · paràboles · hipèrboles · forma · simetria · translacions gràfiques',theoryKey:'geometriaFuncions4t',gen:genGeometryFunctions4Variat},
   {id:'regions4t',course:'4t',scope:'AB',exam4t:true,icon:'🎯',name:'Bloc 8 · Zeros, interseccions i regions del pla',short:'Talls · zeros · interseccions · inequacions · fronteres · regions solució',theoryKey:'regions4t',gen:genRegions4Variat},
   {id:'rectesAmpA',course:'4t',scope:'B',bRequired:true,exam4t:true,isExtension:true,icon:'📏',name:'Ampliació A · Equacions de la recta',short:'Forma reduïda · punt-pendent · general · vectorial · rectes verticals i horitzontals · dos punts',theoryKey:'rectesAmpA',gen:genRectesAmpAVariat},
@@ -2109,7 +2110,7 @@ function showTab(id,btn){
 function selectLevel(l){state.level=l;document.getElementById('btnLvl1').classList.toggle('active',l===1);document.getElementById('btnLvl2').classList.toggle('active',l===2)}
 function selectMode(m){state.mode=m;document.getElementById('btnModeA').classList.toggle('active',m==='multi');document.getElementById('btnModeB').classList.toggle('active',m==='open')}
 const mastery4Sessions=new Map();
-const mastery4Banks={figures4t:window.MIEspacialFiguresMastery4ESO,vectors4t:window.MIEspacialVectorsMastery4ESO,components4t:window.MIEspacialComponentsMastery4ESO,operacionsVectors4t:window.MIEspacialOperacionsvectorsMastery4ESO,coordenadesVectors4t:window.MIEspacialCoordenadesvectorsMastery4ESO};
+const mastery4Banks={figures4t:window.MIEspacialFiguresMastery4ESO,vectors4t:window.MIEspacialVectorsMastery4ESO,components4t:window.MIEspacialComponentsMastery4ESO,operacionsVectors4t:window.MIEspacialOperacionsvectorsMastery4ESO,coordenadesVectors4t:window.MIEspacialCoordenadesvectorsMastery4ESO,homotecies4t:window.MIEspacialHomoteciesMastery4ESO};
 const mastery4Bank=()=>isManagedPracticeTopic(TOPICS[state.currentTopic])?mastery4Banks[TOPICS[state.currentTopic]?.id]:null;
 function activeMastery4(){return mastery4Bank()?mastery4Sessions.get(TOPICS[state.currentTopic].id):null;}
 function updateMastery4Bar(session){
