@@ -302,9 +302,9 @@
   if(params.get('examen')==='tema'){
     const id=params.get(advanced?'topic':'tema')||params.get('tema');
     const requestedLevel=params.get('nivell');
-    // Espacial de 2n i tots els sentits de 3r/4t mantenen els enllaços previs del cercador.
-    if(!window.MI_EXAM_CATALOG||((spatialSecondYear||thirdYear||fourthYear)&&requestedLevel===null))start(id);
-    else if(requestedLevel&&(/^[123]$/.test(requestedLevel)||(requestedLevel==='0'&&(thirdYear||fourthYear))))startIndividual(id,Number(requestedLevel));
+    // Conserva el comportament dels enllaços previs sense nivell explícit.
+    if(!window.MI_EXAM_CATALOG||((spatialSecondYear||stochasticSecondYear||thirdYear||fourthYear)&&requestedLevel===null))start(id);
+    else if(requestedLevel&&(/^[123]$/.test(requestedLevel)||(requestedLevel==='0'&&advanced)))startIndividual(id,Number(requestedLevel));
     else showTopicOffers(id);
   }
   if(params.get('examen')==='paquet'&&window.MI_EXAM_CATALOG)startPackage(params.get('paquet')||'');

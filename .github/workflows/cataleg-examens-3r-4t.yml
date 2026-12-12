@@ -1,8 +1,10 @@
-name: Catàleg d’exàmens de 3r i 4t
+name: Catàlegs d’exàmens de 2n, 3r i 4t
 on:
   pull_request:
     paths:
       - 'examens.html'
+      - '2eso/index.html'
+      - '2eso/sentit-*.html'
       - '3eso/index.html'
       - '4eso/index.html'
       - '3eso/sentit-*.html'
@@ -29,10 +31,11 @@ jobs:
           npx playwright install chromium --only-shell
       - name: Comprova la sintaxi i totes les ofertes del catàleg
         run: |
+          node --check assets/js/examen-cataleg-2.js
           node --check assets/js/examen-cataleg-34.js
           node --check assets/js/examen-cataleg-ui.js
           node --check assets/js/examen-tema.js
-          node scripts/comprova-inline-js-html.cjs --allow-empty examens.html {3,4}eso/index.html {3,4}eso/sentit-*.html
+          node scripts/comprova-inline-js-html.cjs --allow-empty examens.html {2,3,4}eso/index.html {2,3,4}eso/sentit-*.html
           node scripts/valida-enllacos-cataleg-examens.cjs
       - name: Comprova el recorregut a mòbil i a escriptori
         run: node scripts/comprova-examen-cataleg.cjs
