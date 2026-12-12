@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        tema: [intervals4t, reals4t, irracionals4t, errors4t, operacions4t, comptatge4t]
+        tema: [intervals4t, reals4t, irracionals4t, errors4t, operacions4t, comptatge4t, pascal4t]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
