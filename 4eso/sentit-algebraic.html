@@ -10,6 +10,7 @@
 <script src="../assets/js/algebraic-funcionsrep-domini-4eso.js"></script>
 <script src="../assets/js/algebraic-linealsquad-domini-4eso.js"></script>
 <script src="../assets/js/algebraic-inversaexp-domini-4eso.js"></script>
+<script src="../assets/js/algebraic-analisifunc-domini-4eso.js"></script>
 <link rel="stylesheet" href="../assets/css/practica-domini-3eso.css">
 <link rel="stylesheet" href="../assets/css/dificultat-mi.css">
 <script src="../assets/js/validacio-respostes.js"></script>
@@ -2143,7 +2144,7 @@ const TOPICS=[
   {id:'funcionsRep4t',adaptivePractice:true,course:'4t',exam4t:true,icon:'📊',name:'Bloc 5 · Funcions i diferents representacions',short:'Situació · taula · gràfic · expressió · imatge · preimatge · domini · recorregut',theoryKey:'funcionsRep4t',gen:genFuncionsRep4Variat},
   {id:'linealsQuad4t',adaptivePractice:true,course:'4t',exam4t:true,icon:'📈',name:'Bloc 6 · Funcions lineals, afins i quadràtiques',short:'Pendent · ordenada · rectes · paràboles · zeros · vèrtex · màxims i mínims',theoryKey:'linealsQuad4t',gen:genLinealsQuad4Variat},
   {id:'inversaExp4t',adaptivePractice:true,course:'4t',exam4t:true,icon:'🔄',name:'Bloc 7 · Proporcionalitat inversa i funció exponencial',short:'Producte constant · hipèrbola · factor multiplicatiu · creixement i decreixement exponencial',theoryKey:'inversaExp4t',gen:genInversaExp4Variat},
-  {id:'analisiFunc4t',course:'4t',exam4t:true,icon:'🔎',name:'Bloc 8 · Anàlisi i modelització de funcions',short:'Creixement · extrems · domini · recorregut · continuïtat · comparació · predicció',theoryKey:'analisiFunc4t',gen:genAnalisiFunc4Variat},
+  {id:'analisiFunc4t',adaptivePractice:true,course:'4t',exam4t:true,icon:'🔎',name:'Bloc 8 · Anàlisi i modelització de funcions',short:'Creixement · extrems · domini · recorregut · continuïtat · comparació · predicció',theoryKey:'analisiFunc4t',gen:genAnalisiFunc4Variat},
   {id:'polinomisAmpA',course:'4t',exam4t:false,isExtension:true,icon:'P',name:'Ampliació A · Polinomis, factorització i arrels',short:'Polinomis · grau · valor numèric · factor comú · identitats · arrels · teorema del factor',theoryKey:'polinomisAmpA',gen:genPolinomisAmpAVariat},
   {id:'equacionsAdvAmpB',course:'4t',exam4t:false,isExtension:true,icon:'★',name:'Ampliació B · Equacions avançades',short:'Racionals · restriccions · irracionals · comprovació · exponencials senzilles',theoryKey:'equacionsAdvAmpB',gen:genEquacionsAdvAmpBVariat},
   {id:'parametresAmpC',course:'4t',exam4t:false,isExtension:true,icon:'ƒ',name:'Ampliació C · Paràmetres i funcions a trossos',short:'Paràmetres · ajust des de punts · forma de vèrtex · trams · fronteres · continuïtat bàsica',theoryKey:'parametresAmpC',gen:genParametresAmpCVariat},
@@ -2352,7 +2353,7 @@ function showTab(id,btn){
 function selectLevel(l){state.level=l;document.getElementById('btnLvl1').classList.toggle('active',l===1);document.getElementById('btnLvl2').classList.toggle('active',l===2)}
 function selectMode(m){state.mode=m;document.getElementById('btnModeA').classList.toggle('active',m==='multi');document.getElementById('btnModeB').classList.toggle('active',m==='open')}
 const mastery4Sessions=new Map();
-const mastery4Banks={patrons4t:window.MIAlgebraicPatronsMastery4ESO,equacions2g4t:window.MIAlgebraicEquacions2gMastery4ESO,sistemes4t:window.MIAlgebraicSistemesMastery4ESO,inequacions4t:window.MIAlgebraicInequacionsMastery4ESO,funcionsRep4t:window.MIAlgebraicFuncionsrepMastery4ESO,linealsQuad4t:window.MIAlgebraicLinealsquadMastery4ESO,inversaExp4t:window.MIAlgebraicInversaexpMastery4ESO};
+const mastery4Banks={patrons4t:window.MIAlgebraicPatronsMastery4ESO,equacions2g4t:window.MIAlgebraicEquacions2gMastery4ESO,sistemes4t:window.MIAlgebraicSistemesMastery4ESO,inequacions4t:window.MIAlgebraicInequacionsMastery4ESO,funcionsRep4t:window.MIAlgebraicFuncionsrepMastery4ESO,linealsQuad4t:window.MIAlgebraicLinealsquadMastery4ESO,inversaExp4t:window.MIAlgebraicInversaexpMastery4ESO,analisiFunc4t:window.MIAlgebraicAnalisifuncMastery4ESO};
 const mastery4Bank=()=>isManagedPracticeTopic(TOPICS[state.currentTopic])?mastery4Banks[TOPICS[state.currentTopic]?.id]:null;
 function activeMastery4(){return mastery4Bank()?mastery4Sessions.get(TOPICS[state.currentTopic].id):null;}
 function updateMastery4Bar(session){
