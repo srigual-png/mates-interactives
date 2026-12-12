@@ -5,6 +5,7 @@
 <script src="../assets/js/practica-domini-mi.js"></script>
 <script src="../assets/js/estocastic-eines-domini-3eso.js"></script>
 <script src="../assets/js/estocastic-dades3r-domini-3eso.js"></script>
+<script src="../assets/js/estocastic-taules3r-domini-3eso.js"></script>
 <link rel="stylesheet" href="../assets/css/practica-domini-3eso.css">
 <link rel="stylesheet" href="../assets/css/dificultat-mi.css">
 <script src="../assets/js/validacio-respostes.js"></script>
@@ -2157,7 +2158,7 @@ function resetVariationSession(){Object.values(variationMemory).forEach(m=>m.see
 /* ── TEMES ─────────────────────────────────────────────────── */
 const TOPICS=[
   {id:'dades3r',course:'3r',exam3r:true,adaptivePractice:true,icon:'👥',name:'1 · Variables, població i mostra',short:'Població · mostra · individu · qualitativa · discreta · contínua · representativitat · biaix',theoryKey:'dades3r',gen:genDades3rVariat},
-  {id:'taules3r',course:'3r',exam3r:true,icon:'📋',name:'2 · Taules de freqüències i dades agrupades',short:'Absolutes · relatives · acumulades · intervals · amplitud · marca de classe · interpretació',theoryKey:'taules3r',gen:genTaules3rVariat},
+  {id:'taules3r',course:'3r',exam3r:true,adaptivePractice:true,icon:'📋',name:'2 · Taules de freqüències i dades agrupades',short:'Absolutes · relatives · acumulades · intervals · amplitud · marca de classe · interpretació',theoryKey:'taules3r',gen:genTaules3rVariat},
   {id:'grafics3r',course:'3r',exam3r:true,icon:'📊',name:'3 · Representacions gràfiques',short:'Histogrames · polígons de freqüències · diagrames de caixa · elecció i lectura crítica',theoryKey:'grafics3r',gen:genGrafics3rVariat},
   {id:'centralitzacio3r',course:'3r',exam3r:true,icon:'🎯',name:'4 · Mesures de centralització',short:'Mitjana · mediana · moda · taules de freqüències · dades agrupades · interpretació',theoryKey:'centralitzacio3r',gen:genCentralitzacio3rVariat},
   {id:'quartils3r',course:'3r',exam3r:true,icon:'📦',name:'5 · Quartils i diagrama de caixa',short:'Q₁ · Q₂ · Q₃ · rang interquartílic · resum de cinc nombres · comparació visual',theoryKey:'quartils3r',gen:genQuartils3rVariat},
@@ -2350,7 +2351,7 @@ function showTab(id,btn){
 function selectLevel(l){state.level=l;document.getElementById('btnLvl1').classList.toggle('active',l===1);document.getElementById('btnLvl2').classList.toggle('active',l===2)}
 function selectMode(m){state.mode=m;document.getElementById('btnModeA').classList.toggle('active',m==='multi');document.getElementById('btnModeB').classList.toggle('active',m==='open')}
 const mastery3Sessions=new Map();
-const mastery3Banks={dades3r:window.MIEstocasticMasteryDades3r3ESO};
+const mastery3Banks={dades3r:window.MIEstocasticMasteryDades3r3ESO,taules3r:window.MIEstocasticMasteryTaules3r3ESO};
 const mastery3Bank=()=>mastery3Banks[TOPICS[state.currentTopic]?.id];
 function activeMastery3(){return mastery3Bank()?mastery3Sessions.get(TOPICS[state.currentTopic].id):null;}
 function updateMastery3Bar(session){
