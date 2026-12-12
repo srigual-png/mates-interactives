@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const {chromium}=require(process.env.MI_PLAYWRIGHT||'playwright');
 const origin='https://srigual-png.github.io/mates-interactives/';
 const root=path.join(__dirname,'..'), pagePath='4eso/sentit-estocastic.html', topic=process.env.MI_TOPIC||'dadesVariables4t';
-const [total,low,midEnd=total]={dadesVariables4t:[9,6],taulesRepresentacions4t:[6,3],comparacioDistribucions4t:[6,3],estudisMostreig4t:[6,3],nuvolsRelacio4t:[6,3],regressioPrediccions4t:[6,3],espaiMostralRecompte4t:[6,3],experimentsCompostos4t:[6,3],contingenciaBatx4t:[6,3]}[topic];
+const [total,low,midEnd=total]={dadesVariables4t:[9,6],taulesRepresentacions4t:[6,3],comparacioDistribucions4t:[6,3],estudisMostreig4t:[6,3],nuvolsRelacio4t:[6,3],regressioPrediccions4t:[6,3],espaiMostralRecompte4t:[6,3],experimentsCompostos4t:[6,3],contingenciaBatx4t:[6,3],correlacioBatx4t:[6,3]}[topic];
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.MI_BROWSER_EXECUTABLE,args:['--no-sandbox']});
  try{
