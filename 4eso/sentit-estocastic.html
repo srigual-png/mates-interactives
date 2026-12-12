@@ -4,6 +4,7 @@
 <script src="../assets/js/dificultat-mi.js"></script>
 <script src="../assets/js/practica-domini-mi.js"></script>
 <script src="../assets/js/estocastic-dadesvariables-domini-4eso.js"></script>
+<script src="../assets/js/estocastic-taulesrep-domini-4eso.js"></script>
 <link rel="stylesheet" href="../assets/css/practica-domini-3eso.css">
 <style>
 #screenExercise.mi-domini #questionText table{border-collapse:collapse;margin:0 auto .8rem;font-size:.95rem}
@@ -874,7 +875,7 @@ function genBayesBatx4(forceType){
 /* ── ESTRUCTURA DE BLOCS ────────────────────────────────── */
 const TOPICS=[
  {id:'dadesVariables4t',adaptivePractice:true,name:'1. Dades i variables estadístiques',icon:'🧩',short:'Població, mostra, individu, tipus de variable i parelles de dades (x,y).',theoryKey:'dadesVariables4t',theoryPage:'teoria/estocastic/dades-variables.html',gen:genDadesVariables4,scope:'AB',exam4t:true},
- {id:'taulesRepresentacions4t',name:'2. Taules i representacions de dues variables',icon:'📊',short:'Taules de doble entrada, freqüències, percentatges, gràfics adequats i lectura crítica.',theoryKey:'taulesRepresentacions4t',theoryPage:'teoria/estocastic/taules-representacions.html',gen:genTaulesRepresentacions4,scope:'AB',exam4t:true},
+ {id:'taulesRepresentacions4t',adaptivePractice:true,name:'2. Taules i representacions de dues variables',icon:'📊',short:'Taules de doble entrada, freqüències, percentatges, gràfics adequats i lectura crítica.',theoryKey:'taulesRepresentacions4t',theoryPage:'teoria/estocastic/taules-representacions.html',gen:genTaulesRepresentacions4,scope:'AB',exam4t:true},
  {id:'comparacioDistribucions4t',name:'3. Comparació de distribucions',icon:'⚖️',short:'Mitjana, mediana, rang, rang interquartílic i homogeneïtat dels grups.',theoryKey:'comparacioDistribucions4t',theoryPage:'teoria/estocastic/comparacio-distribucions.html',gen:genComparacioDistribucions4,scope:'AB',exam4t:true},
  {id:'estudisMostreig4t',name:'4. Estudis estadístics i mostreig',icon:'🔎',short:'Representativitat, biaixos, tipus de mostreig, estudis observacionals i lectura crítica.',theoryKey:'estudisMostreig4t',theoryPage:'teoria/estocastic/estudis-mostreig.html',gen:genEstudisMostreig4,scope:'AB',exam4t:true},
  {id:'nuvolsRelacio4t',name:'5. Núvols de punts i relació entre variables',icon:'🔵',short:'Direcció i intensitat de l’associació, forma del patró i valors atípics.',theoryKey:'nuvolsRelacio4t',theoryPage:'teoria/estocastic/nuvols-relacio.html',gen:genNuvolsRelacio4,scope:'AB',exam4t:true},
@@ -1041,7 +1042,7 @@ function setLevel(n){state.level=n;syncSelectors()}
 function setMode(m){state.mode=m;syncSelectors()}
 function syncSelectors(){document.getElementById('level1').classList.toggle('active',state.level===1);document.getElementById('level2').classList.toggle('active',state.level===2);document.getElementById('modeMulti').classList.toggle('active',state.mode==='multi');document.getElementById('modeOpen').classList.toggle('active',state.mode==='open')}
 const mastery4Sessions=new Map();
-const mastery4Banks={dadesVariables4t:window.MIEstocasticDadesvariablesMastery4ESO};
+const mastery4Banks={dadesVariables4t:window.MIEstocasticDadesvariablesMastery4ESO,taulesRepresentacions4t:window.MIEstocasticTaulesrepMastery4ESO};
 const mastery4Bank=()=>mastery4Banks[TOPICS[state.currentTopic]?.id];
 function activeMastery4(){return mastery4Bank()?mastery4Sessions.get(TOPICS[state.currentTopic].id):null;}
 function updateMastery4Bar(session){
