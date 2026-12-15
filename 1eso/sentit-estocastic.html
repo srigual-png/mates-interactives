@@ -16,6 +16,9 @@
 <script src="../assets/js/estocastic-probabilitat-domini-1eso.js"></script>
 <link rel="stylesheet" href="../assets/css/dificultat-mi.css">
 <script src="../assets/js/validacio-respostes.js"></script>
+<link rel="stylesheet" href="../assets/css/repas-fraccions-1eso.css">
+<script src="../assets/js/test-rapid-estocastic-1eso.js"></script>
+<script src="../assets/js/repas-fraccions-1eso.js?v=5"></script>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>Exercicis d’estadística i probabilitat 1r ESO | Mates Interactives</title>
@@ -404,6 +407,27 @@ El bloc principal correspon a <strong>1r d'ESO</strong>. Les freqüències acumu
 
 </div>
 </div>
+<template id="mi-quick-test-template">
+<section id="test-rapid" aria-labelledby="mi-rq-title">
+  <h2 class="mi-rq-sr" id="mi-rq-title">Test ràpid</h2>
+  <button class="mi-rq-btn mi-rq-launch" id="mi-rq-start" type="button" aria-controls="mi-rq-panel">
+    <span aria-hidden="true">⚡</span> Test ràpid <small>5 preguntes</small><span aria-hidden="true">→</span>
+  </button>
+  <div id="mi-rq-panel" hidden>
+    <progress id="mi-rq-progress" max="5" value="0" aria-label="Progrés del test ràpid"></progress>
+    <h3 id="mi-rq-question" tabindex="-1"></h3>
+    <div id="mi-rq-options" role="group" aria-labelledby="mi-rq-question"></div>
+    <div id="mi-rq-feedback" role="status" aria-live="polite"></div>
+    <button id="mi-rq-next" type="button" class="mi-rq-btn" hidden></button>
+  </div>
+  <div id="mi-rq-done" hidden>
+    <h3 id="mi-rq-result" tabindex="-1"></h3>
+    <p id="mi-rq-tail"></p>
+    <ul id="mi-rq-review"></ul>
+    <button id="mi-rq-again" class="mi-rq-btn" type="button">Torna a provar</button>
+  </div>
+</section>
+</template>
 <div class="screen" id="screenIntro">
 <div id="introContent"></div>
 <div class="level-select">
@@ -2649,6 +2673,7 @@ function selectTopic(i){
   var html='<div class="theory-box"><h3>📖 '+t.theory.title+'</h3><p>'+t.theory.text+'</p>';
   t.theory.formulas.forEach(f=>{html+='<div class="formula">'+f+'</div>';});
   html+='</div>';
+  if(t.course==='1r'&&window.MIQuickTest?.supports(t.id))html+='<div id="mi-quick-test-slot"></div>';
   if(MI_THEORY_PAGES[t.id]){
     html+=miTheoryLinkHtml(t.id,'Teoria completa del bloc');
   }
@@ -2669,6 +2694,7 @@ function selectTopic(i){
     html+='<button class="btn-secondary" style="border-color:var(--error);color:var(--error);margin-top:10px" onclick="clearTopicErrors(\''+t.id+'\')">🗑️ Esborra errors d’aquest tema</button></div>';
   }
   document.getElementById('introContent').innerHTML=html;
+  window.MIQuickTest?.mount(document.getElementById('mi-quick-test-slot'),t.id,'estocastic');
   document.getElementById('btnLvl1').classList.add('active');
   document.getElementById('btnLvl2').classList.remove('active');
   document.getElementById('btnModeA').classList.add('active');
@@ -3177,6 +3203,10 @@ miTaskDifficulty.bindDisplay({showName:'showExercise',useAssignedDifficulty:q=>!
   const idx=TOPICS.findIndex(t=>t.id===params.get('tema'));
   if(idx>=0){
     selectTopic(idx);
+    if(TOPICS[idx].course==='1r'&&window.MIQuickTest?.supports(TOPICS[idx].id)&&location.hash==='#test-rapid'){
+      requestAnimationFrame(()=>document.getElementById('test-rapid')?.scrollIntoView());
+      return;
+    }
     selectLevel(Number(params.get('nivell'))===2?2:1);
     startPractice();
   }else showHome();
