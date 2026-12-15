@@ -17,6 +17,9 @@
 #screenExercise.mi-estocastic-mastery #miTaskContext,
 #screenExercise.mi-estocastic-summary :is(#exNum,#exQuestion,#guideSteps,#optionsGrid,#openWrap){display:none}
 </style>
+<link rel="stylesheet" href="../assets/css/repas-fraccions-1eso.css">
+<script src="../assets/js/test-rapid-estocastic-2eso.js"></script>
+<script src="../assets/js/repas-fraccions-1eso.js?v=6"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sentit Estocàstic | Matemàtiques 2n d'ESO</title>
@@ -367,6 +370,27 @@ button:focus-visible,a:focus-visible,[onclick]:focus-visible{outline:3px solid c
 
 
 <!-- INTRO / TEORIA -->
+<template id="mi-quick-test-template">
+<section id="test-rapid" aria-labelledby="mi-rq-title">
+  <h2 class="mi-rq-sr" id="mi-rq-title">Test ràpid</h2>
+  <button class="mi-rq-btn mi-rq-launch" id="mi-rq-start" type="button" aria-controls="mi-rq-panel">
+    <span aria-hidden="true">⚡</span> Test ràpid <small>5 preguntes</small><span aria-hidden="true">→</span>
+  </button>
+  <div id="mi-rq-panel" hidden>
+    <progress id="mi-rq-progress" max="5" value="0" aria-label="Progrés del test ràpid"></progress>
+    <h3 id="mi-rq-question" tabindex="-1"></h3>
+    <div id="mi-rq-options" role="group" aria-labelledby="mi-rq-question"></div>
+    <div id="mi-rq-feedback" role="status" aria-live="polite"></div>
+    <button id="mi-rq-next" type="button" class="mi-rq-btn" hidden></button>
+  </div>
+  <div id="mi-rq-done" hidden>
+    <h3 id="mi-rq-result" tabindex="-1"></h3>
+    <p id="mi-rq-tail"></p>
+    <ul id="mi-rq-review"></ul>
+    <button id="mi-rq-again" class="mi-rq-btn" type="button">Torna a provar</button>
+  </div>
+</section>
+</template>
 <div class="screen" id="screenIntro">
   <div class="theory-tabs">
     <button class="tab-btn active" onclick="showTab('tabTheory',this)">📖 Teoria</button>
@@ -374,6 +398,7 @@ button:focus-visible,a:focus-visible,[onclick]:focus-visible{outline:3px solid c
   </div>
   <div id="tabTheory"></div>
   <div id="tabExample" style="display:none"></div>
+  <div id="mi-quick-test-slot"></div>
   <div id="externalTheoryLink"></div>
   <div class="level-select" style="margin-top:16px">
     <button class="level-btn active" id="btnLvl1" onclick="selectLevel(1)">🧩 Amb pistes<br><small>Guiat</small></button>
@@ -1726,6 +1751,9 @@ function selectTopic(i){
   document.getElementById('tabTheory').innerHTML=theory;
   document.getElementById('tabExample').innerHTML='<div class="example-box"><h3>'+th.exampleTitle+'</h3>'+th.exampleSteps.map((x,i)=>'<div class="ex-step"><b>Pas '+(i+1)+':</b> '+x+'</div>').join('')+'</div>';
   const theoryUrl=THEORY_PAGES[t.id];
+  const quickSlot=document.getElementById('mi-quick-test-slot');
+  quickSlot.replaceChildren();
+  if(t.course==='2n'&&theoryUrl)window.MIQuickTest?.mount(quickSlot,t.id,'estocastic','2eso',theoryUrl);
   document.getElementById('externalTheoryLink').innerHTML=theoryUrl ? '<a class="theory-page-link" href="'+theoryUrl+'">📚 Teoria completa del bloc</a>' : '';
   document.getElementById('tabTheory').style.display='block';document.getElementById('tabExample').style.display='none';
   document.querySelectorAll('.tab-btn').forEach((b,j)=>b.classList.toggle('active',j===0));
@@ -2024,6 +2052,11 @@ function applyDeepLink(){
   const level=Number(params.get('level'));
   state.level=level===2?2:1;
   state.mode='multi';
+  if(TOPICS[idx].course==='2n'&&window.MIQuickTest?.supports(topicId)&&location.hash==='#test-rapid'&&params.get('practice')!=='1'){
+    selectTopic(idx);
+    requestAnimationFrame(()=>document.getElementById('test-rapid')?.scrollIntoView());
+    return true;
+  }
   if(params.get('practice')==='1'){
     setNavContext(TOPICS[idx].name,true,true);
     startPractice();
