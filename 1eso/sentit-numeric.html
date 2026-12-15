@@ -16,6 +16,10 @@
 <script src="../assets/js/numeric-decimals-domini-1eso.js"></script>
 <script src="../assets/js/fraccions-1eso.js"></script>
 <link rel="stylesheet" href="../assets/css/repas-fraccions-1eso.css">
+<link rel="stylesheet" href="../assets/css/entrada-tema-mi.css">
+<script src="../assets/js/entrada-tema-mi.js"></script>
+<script src="../assets/js/entrada-tema-exemples-1eso.js"></script>
+
 <script src="../assets/js/test-rapid-numeric-1eso.js"></script>
 <script src="../assets/js/repas-fraccions-1eso.js?v=3"></script>
 <script src="../assets/js/numeric-fraccions-domini-1eso.js"></script>
@@ -493,33 +497,22 @@ Els exercicis estan organitzats per nivells i ofereixen <strong>correcció immed
   </div>
 </section>
 </template>
-<div class="screen" id="sIntro"><div id="introC"></div>
-<div id="miIntroPractice">
-<details id="miIntroPracticeOptions" open><summary>Opcions de pràctica</summary>
-<div class="lvs"><button class="lvb active" id="bL1" onclick="selLv(1)">&#129513; Amb pistes<br><small>Guiat &middot; 10 encerts</small></button><button class="lvb" id="bL2" onclick="selLv(2)">&#9999;&#65039; Sense pistes<br><small>Sol/a &middot; 20 encerts</small></button></div><div class="mode-select"><button class="mode-btn active" id="bModeMulti" onclick="selMode('multi')">🔘 Opció múltiple</button><button class="mode-btn" id="bModeOpen" onclick="selMode('open')">✍️ Resposta oberta</button></div>
-</details>
-<button id="miIntroPracticeStart" class="bp" type="button" onclick="startP()">Comença a practicar &rarr;</button>
+<div class="screen" id="sIntro" data-mi-topic-entry>
+  <button id="miIntroPracticeStart" class="bp mi-entry-start" type="button" onclick="startP()">Practica →</button>
+  <details class="mi-entry-options"><summary>Opcions de pràctica</summary>
+    <div class="lvs"><button class="lvb active" id="bL1" onclick="selLv(1)">&#129513; Amb pistes<br><small>Guiat &middot; 10 encerts</small></button><button class="lvb" id="bL2" onclick="selLv(2)">&#9999;&#65039; Sense pistes<br><small>Sol/a &middot; 20 encerts</small></button></div><div class="mode-select"><button class="mode-btn active" id="bModeMulti" onclick="selMode('multi')">🔘 Opció múltiple</button><button class="mode-btn" id="bModeOpen" onclick="selMode('open')">✍️ Resposta oberta</button></div>
+  </details>
+  <div data-mi-entry-quick></div>
+  <details class="mi-entry-help"><summary>Necessites ajuda?</summary>
+    
+    <div data-mi-entry-example></div>
+    <div class="mi-entry-theory-links"></div>
+    <div data-mi-entry-fallback hidden></div>
+  </details>
+  <button type="button" id="miTopicExamLaunch" class="theory-page-link mi-topic-exam-launch" onclick="miTopicExam.showOffers(this.dataset.topic)" hidden>📝 Examen del tema</button>
+  <div id="introC" data-mi-entry-legacy data-mi-entry-theory></div>
 </div>
-<button type="button" id="miTopicExamLaunch" class="theory-page-link mi-topic-exam-launch" onclick="miTopicExam.showOffers(this.dataset.topic)" hidden>📝 Examen del tema</button></div>
 <style>
-  #sIntro:not([data-fractions-intro]) :is(#miIntroPractice,#miIntroPracticeOptions) {display:contents}
-  #sIntro:not([data-fractions-intro]) #miIntroPracticeOptions > summary {display:none}
-  #sIntro[data-fractions-intro] #miIntroPracticeStart {min-height:44px;background:var(--pd)}
-  #sIntro[data-fractions-intro] #miIntroPracticeStart:hover {background:#2857b0}
-  #sIntro[data-fractions-intro] #miIntroPracticeOptions {margin:3px 0 2px}
-  #sIntro[data-fractions-intro] #miIntroPracticeOptions > summary {min-height:44px;align-content:center;color:#284f9b;font-size:.88rem}
-  #sIntro[data-fractions-intro] #miIntroPracticeOptions .lvs {margin-top:0}
-  #sIntro[data-fractions-intro] #test-rapid {box-shadow:none;border-radius:12px}
-  #sIntro[data-fractions-intro] #test-rapid .mi-rq-launch {min-height:44px;background:#fff;color:#2459b5;border:0}
-  #sIntro[data-fractions-intro] #test-rapid .mi-rq-launch:hover {background:#edf4ff}
-  #sIntro[data-fractions-intro] #test-rapid .mi-rq-launch small {background:#e8f0ff}
-  #sIntro[data-fractions-intro] #test-rapid .mi-rq-launch:focus-visible {outline-offset:-4px}
-  #miFractionsHelp {margin:16px 0 0;padding:0 12px;border:1px solid var(--border);border-radius:12px;background:var(--card)}
-  #miFractionsHelp > summary {min-height:44px;align-content:center}
-  #miFractionsHelp .mi-fractions-example {padding:0 4px 14px;line-height:1.55}
-  #miFractionsHelp .mi-fractions-example :is(h3,ol) {margin:4px 0 8px}
-  #miFractionsHelp .mi-fractions-example ol {padding-inline-start:1.5rem}
-  #miFractionsHelp > summary,#miIntroPracticeOptions > summary {font-weight:600;cursor:pointer}
   #sEx.mi-numeric-mastery :is(#slb,#miTaskContext,#jerarquiaCompletion),
   #sEx.mi-numeric-summary :is(#exN,#exQ,#gst,#og,#openWrap) {display:none!important}
   #sEx.mi-numeric-mastery .sbw {height:8px}
@@ -3334,44 +3327,11 @@ function selTopic(i){
   var t=TOPICS[i];
   document.getElementById('navBack').style.display='block';
   document.getElementById('navTitle').textContent=t.name;
-  const intro=document.getElementById('sIntro');
-  const content=document.getElementById('introC');
-  const practice=document.getElementById('miIntroPractice');
-  const options=document.getElementById('miIntroPracticeOptions');
-  const startButton=document.getElementById('miIntroPracticeStart');
-  const fractionsPilot=t.id==='fraccions';
-  intro.toggleAttribute('data-fractions-intro',fractionsPilot);
-  options.open=!fractionsPilot;
-  if(fractionsPilot){
-    content.before(practice);
-    options.before(startButton);
-    startButton.textContent='Practica →';
-  }else{
-    content.after(practice);
-    options.after(startButton);
-    startButton.textContent='Comença a practicar →';
-  }
-  var html='';
-  if(!fractionsPilot){
-    html='<div class="thbox"><h3>&#128218; '+t.theory.title+'</h3><p>'+t.theory.text+'</p>';
-    t.theory.formulas.forEach(function(f){html+='<div class="fm">'+f+'</div>';});
-    html+='</div>';
-  }
+  var html='<div class="thbox"><h3>&#128218; '+t.theory.title+'</h3><p>'+t.theory.text+'</p>';
+  t.theory.formulas.forEach(function(f){html+='<div class="fm">'+f+'</div>';});
+  html+='</div>';
   if(window.MIQuickTest?.supports(t.id))html+='<div id="mi-quick-test-slot"></div>';
-  if(fractionsPilot){
-    html+=`<details id="miFractionsHelp">
-      <summary>Necessites ajuda?</summary>
-      <div class="mi-fractions-example">
-        <h3>Exemple resolt: 1/2 + 1/3</h3>
-        <ol>
-          <li>Busca un denominador comú: el mcm de 2 i 3 és 6.</li>
-          <li>Escriu les fraccions equivalents: 1/2 = 3/6 i 1/3 = 2/6.</li>
-          <li>Suma els numeradors i mantén el denominador: 3/6 + 2/6 = <strong>5/6</strong>.</li>
-        </ol>
-        ${miTheoryLinkHtml(t.id,'Teoria completa del bloc')}
-      </div>
-    </details>`;
-  }else if(MI_THEORY_PAGES[t.id]){
+  if(MI_THEORY_PAGES[t.id]){
     html+=miTheoryLinkHtml(t.id,'Teoria completa del bloc');
   }
   var errs=(state.errors[t.id]||[]);
@@ -3394,6 +3354,7 @@ function selTopic(i){
     html+='<button class="bs" style="margin-top:8px;padding:8px" onclick="clearTopicErrors('+i+')">&#128465; Esborra errors d\'aquest tema</button>';
     html+='</div>';
   }
+  window.MITopicEntry?.clearQuick('sIntro');
   document.getElementById('introC').innerHTML=html;
   window.MIQuickTest?.mount(document.getElementById('mi-quick-test-slot'),t.id);
   var examLaunch=document.getElementById('miTopicExamLaunch');
@@ -3408,7 +3369,7 @@ function selTopic(i){
   document.getElementById('bL2').classList.remove('active');
   document.getElementById('bModeMulti').classList.toggle('active',state.mode==='multi');
   document.getElementById('bModeOpen').classList.toggle('active',state.mode==='open');
-  showScreen('sIntro');
+  window.MITopicEntry?.reset('sIntro',t.id,'numeric');showScreen('sIntro');
 }
 
 function clearTopicErrors(i){
