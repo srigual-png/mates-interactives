@@ -71,11 +71,11 @@
   }
   const supports=topic=>!!topicConfig(topic);
   const questionKey=q=>q.question+'|'+[...q.choices].sort().join('|');
-  function mount(slot,topic,sense=''){
+  function mount(slot,topic,sense='',course='1eso',reviewPath){
     const template=document.getElementById('mi-quick-test-template')||document.getElementById('mi-fractions-quick-template');
     const config=topicConfig(topic);
     if(!slot||!template||!config)return;
-    const theory=config.theoryPath??window.MI_THEORY_PAGES?.[topic]??'teoria/numeric/'+config.theory;
+    const theory=reviewPath??config.theoryPath??window.MI_THEORY_PAGES?.[topic]??'teoria/numeric/'+config.theory;
     const ask=template.content.firstElementChild.cloneNode(true);
     const get=id=>ask.querySelector('#mi-rq-'+id);
     get('title').textContent='Test ràpid · '+config.label;
@@ -112,7 +112,7 @@
     }
     function track(action){
       // Només es compten inicis i finals, mai les respostes ni la puntuació.
-      window.MIAnalytics?.track('mi/repas-rapid/'+action+'/1eso/'+(sense?sense+'/':'')+topic);
+      window.MIAnalytics?.track('mi/repas-rapid/'+action+'/'+course+'/'+(sense?sense+'/':'')+topic);
     }
     function start(){
       questions=config.skills.map((skill,i)=>{
