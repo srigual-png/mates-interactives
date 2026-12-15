@@ -18,6 +18,9 @@
 </style>
 <link rel="stylesheet" href="../assets/css/dificultat-mi.css">
 <script src="../assets/js/validacio-respostes.js"></script>
+<link rel="stylesheet" href="../assets/css/repas-fraccions-1eso.css">
+<script src="../assets/js/test-rapid-mesura-4eso.js"></script>
+<script src="../assets/js/repas-fraccions-1eso.js?v=6"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sentit de la Mesura · Matemàtiques 4t d'ESO | Mates Interactives</title>
@@ -195,6 +198,27 @@ button:focus-visible,a:focus-visible,[onclick]:focus-visible{outline:3px solid c
 <div class="topics-grid" id="topicsGrid"></div>
 </section>
 
+<template id="mi-quick-test-template">
+<section id="test-rapid" aria-labelledby="mi-rq-title">
+  <h2 class="mi-rq-sr" id="mi-rq-title">Test ràpid</h2>
+  <button class="mi-rq-btn mi-rq-launch" id="mi-rq-start" type="button" aria-controls="mi-rq-panel">
+    <span aria-hidden="true">⚡</span> Test ràpid <small>5 preguntes</small><span aria-hidden="true">→</span>
+  </button>
+  <div id="mi-rq-panel" hidden>
+    <progress id="mi-rq-progress" max="5" value="0" aria-label="Progrés del test ràpid"></progress>
+    <h3 id="mi-rq-question" tabindex="-1"></h3>
+    <div id="mi-rq-options" role="group" aria-labelledby="mi-rq-question"></div>
+    <div id="mi-rq-feedback" role="status" aria-live="polite"></div>
+    <button id="mi-rq-next" type="button" class="mi-rq-btn" hidden></button>
+  </div>
+  <div id="mi-rq-done" hidden>
+    <h3 id="mi-rq-result" tabindex="-1"></h3>
+    <p id="mi-rq-tail"></p>
+    <ul id="mi-rq-review"></ul>
+    <button id="mi-rq-again" class="mi-rq-btn" type="button">Torna a provar</button>
+  </div>
+</section>
+</template>
 <section class="screen" id="screenIntro">
   <div class="theory-tabs">
     <button class="tab-btn active" id="tabTheoryBtn" onclick="showTab('theory')">📖 Teoria</button>
@@ -202,6 +226,7 @@ button:focus-visible,a:focus-visible,[onclick]:focus-visible{outline:3px solid c
   </div>
   <div id="theoryContent"></div>
   <div id="exampleContent" style="display:none"></div>
+  <div id="mi-quick-test-slot"></div>
   <div class="topic-actions" id="topicActions"></div>
   <div class="level-select">
     <button class="level-btn active" id="level1" onclick="setLevel(1)">🟢 Guiat · 10 encerts</button>
@@ -1089,7 +1114,15 @@ function toggleTopic(i){if(i<=0||!TOPICS[i]||!isManagedPracticeTopic(TOPICS[i]))
 
 
 /* ── INTRO DE CADA BLOC ─────────────────────────────────── */
-function selectTopic(i){state.currentTopic=i;const t=TOPICS[i],th=TEORIA[t.theoryKey];document.getElementById('screenIntro').classList.toggle('mi-domini',!!t.adaptivePractice);setNavContext(t.name,true,true);let theory=`<div class="theory-box"><h3>${th.title} ${topicChip(t)}</h3><div>${th.text}</div>${th.formulas.map(x=>`<div class="formula">${x}</div>`).join('')}<div class="history-box">${th.history}</div></div>`;const recent=state.errors.filter(e=>e.topicId===t.id).slice(-4).reverse();if(recent.length){theory+='<div class="saved-errors-mini"><h4>❌ Errors recents d’aquest bloc</h4>'+recent.map((e,idx)=>miRecentErrorHtml(e,idx)).join('')+'<button class="btn-secondary" style="border-color:var(--error);color:var(--error)" onclick="showErrors()">Repassa tots els errors →</button></div>'}document.getElementById('theoryContent').innerHTML=theory;document.getElementById('exampleContent').innerHTML=`<div class="example-box"><h3>${th.exampleTitle}</h3>${th.exampleSteps.map((x,i)=>`<div class="ex-step"><b>${i+1}.</b> ${x}</div>`).join('')}</div>`;document.getElementById('topicActions').innerHTML=`<a class="btn-theory" href="${t.theoryPage}">📚 Teoria completa del bloc</a>`;showTab('theory');syncSelectors();const examLaunch=document.getElementById('miTopicExamLaunch');examLaunch.hidden=!isExamTopic(t);examLaunch.dataset.topic=t.id;showScreen('screenIntro')}
+function hasQuickTest(t){
+  return !!t&&t.exam4t===true&&(t.scope!=='B'||MATH_OPTION==='B')&&window.MIQuickTest?.supports(t.id);
+}
+function selectTopic(i){state.currentTopic=i;const t=TOPICS[i],th=TEORIA[t.theoryKey];document.getElementById('screenIntro').classList.toggle('mi-domini',!!t.adaptivePractice);setNavContext(t.name,true,true);let theory=`<div class="theory-box"><h3>${th.title} ${topicChip(t)}</h3><div>${th.text}</div>${th.formulas.map(x=>`<div class="formula">${x}</div>`).join('')}<div class="history-box">${th.history}</div></div>`;const recent=state.errors.filter(e=>e.topicId===t.id).slice(-4).reverse();if(recent.length){theory+='<div class="saved-errors-mini"><h4>❌ Errors recents d’aquest bloc</h4>'+recent.map((e,idx)=>miRecentErrorHtml(e,idx)).join('')+'<button class="btn-secondary" style="border-color:var(--error);color:var(--error)" onclick="showErrors()">Repassa tots els errors →</button></div>'}document.getElementById('theoryContent').innerHTML=theory;document.getElementById('exampleContent').innerHTML=`<div class="example-box"><h3>${th.exampleTitle}</h3>${th.exampleSteps.map((x,i)=>`<div class="ex-step"><b>${i+1}.</b> ${x}</div>`).join('')}</div>`;document.getElementById('topicActions').innerHTML=`<a class="btn-theory" href="${t.theoryPage}">📚 Teoria completa del bloc</a>`;
+  const theoryUrl=t.theoryPage;
+  const quickSlot=document.getElementById('mi-quick-test-slot');
+  quickSlot.replaceChildren();
+  if(hasQuickTest(t))window.MIQuickTest.mount(quickSlot,t.id,'mesura','4eso',theoryUrl);
+  showTab('theory');syncSelectors();const examLaunch=document.getElementById('miTopicExamLaunch');examLaunch.hidden=!isExamTopic(t);examLaunch.dataset.topic=t.id;showScreen('screenIntro')}
 function showTab(which){document.getElementById('theoryContent').style.display=which==='theory'?'block':'none';document.getElementById('exampleContent').style.display=which==='example'?'block':'none';document.getElementById('tabTheoryBtn').classList.toggle('active',which==='theory');document.getElementById('tabExampleBtn').classList.toggle('active',which==='example')}
 function setLevel(n){state.level=n;syncSelectors()}
 function setMode(m){state.mode=m;syncSelectors()}
@@ -1245,7 +1278,12 @@ function openFromTheoryLink(){
     state.currentTopic=i;
     const nivell=Number(q.get('level')||q.get('nivell'));if(nivell===1||nivell===2)state.level=nivell;
     const mode=q.get('mode');if(mode==='multi'||mode==='open')state.mode=mode;
-    if((q.get('practice')||q.get('practica'))==='1')startPractice();else selectTopic(i);
+    if((q.get('practice')||q.get('practica'))==='1')startPractice();
+    else{
+      selectTopic(i);
+      if(location.hash==='#test-rapid'&&hasQuickTest(TOPICS[i]))
+        requestAnimationFrame(()=>document.getElementById('test-rapid')?.scrollIntoView());
+    }
   }catch(e){}
 }
 openFromTheoryLink();
