@@ -25,7 +25,6 @@ const [total,low]={patrons:[21,9],expressions:[21,12],identitats:[21,9],factorit
   const question=()=>page.evaluate(()=>currentEx&&({l:currentEx.coverageLevel,t:currentEx.coverageTask,c:currentEx.coverageCase,o:currentEx.options,a:currentEx.correct,h:currentEx.familyAnchor}));
   const start=async()=>{
    await page.goto(origin+pagePath+'?topic='+topic+'&difficulty=3');
-   {const opts=page.locator('.screen.active .mi-entry-options:not([open]) > summary');if(await opts.count())await opts.click();}
    assert.equal(await page.locator('#miPracticeDifficulty').isVisible(),false);
    await page.locator('#btnLvl'+level).click();
    await page.locator(mode==='open'?'#btnModeB':'#btnModeA').click();

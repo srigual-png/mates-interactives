@@ -108,7 +108,6 @@ async function browserTests(){
       const select=async()=>{if(await preview.count())await preview.click();else await card.click();};
       const start=async()=>{
         await select();await page.locator('#bL'+level).click();
-        {const opts=page.locator('.screen.active .mi-entry-options:not([open]) > summary');if(await opts.count())await opts.click();}
         await page.locator(mode==='open'?'#bModeOpen':'#bModeMulti').click();
         await page.locator('#sIntro button[onclick="startP()"]').click();
         assert.equal(await page.locator('#slb').isVisible(),false);

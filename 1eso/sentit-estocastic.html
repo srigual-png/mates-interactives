@@ -17,10 +17,14 @@
 <link rel="stylesheet" href="../assets/css/dificultat-mi.css">
 <script src="../assets/js/validacio-respostes.js"></script>
 <link rel="stylesheet" href="../assets/css/repas-fraccions-1eso.css">
-<link rel="stylesheet" href="../assets/css/entrada-tema-mi.css">
-<script src="../assets/js/entrada-tema-mi.js"></script>
-<script src="../assets/js/entrada-tema-exemples-1eso.js"></script>
-
+<style id="mi-topic-intro-no-inline-theory">
+  /* Només a l’entrada del tema: la teoria completa i els errors desats es mantenen. */
+  #sIntro #introC > .thbox,
+  #screenIntro :is(#introContent,#tabTheory,#theoryContent) > .theory-box,
+  #screenIntro > :is(.theory-tabs,#tabExample,#exampleContent) {
+    display:none!important;
+  }
+</style>
 <script src="../assets/js/test-rapid-estocastic-1eso.js"></script>
 <script src="../assets/js/repas-fraccions-1eso.js?v=5"></script>
 <meta charset="utf-8"/>
@@ -432,10 +436,9 @@ El bloc principal correspon a <strong>1r d'ESO</strong>. Les freqüències acumu
   </div>
 </section>
 </template>
-<div class="screen" id="screenIntro" data-mi-topic-entry>
-  <button class="btn-primary mi-entry-start" onclick="startPractice()">Practica →</button>
-  <details class="mi-entry-options"><summary>Opcions de pràctica</summary>
-    <div class="level-select">
+<div class="screen" id="screenIntro">
+<div id="introContent"></div>
+<div class="level-select">
 <button class="level-btn active" id="btnLvl1" onclick="selectLevel(1)">🧩 Amb pistes<br/><small>Guiat · 10 encerts</small></button>
 <button class="level-btn" id="btnLvl2" onclick="selectLevel(2)">✏️ Sense pistes<br/><small>Sol/a · 20 encerts</small></button>
 </div>
@@ -443,16 +446,8 @@ El bloc principal correspon a <strong>1r d'ESO</strong>. Les freqüències acumu
 <button class="mode-btn active" id="btnModeA" onclick="selectMode('multi')">🔘 Opció múltiple</button>
 <button class="mode-btn" id="btnModeB" onclick="selectMode('open')">✍️ Resposta oberta</button>
 </div>
-  </details>
-  <div data-mi-entry-quick></div>
-  <details class="mi-entry-help"><summary>Necessites ajuda?</summary>
-    
-    <div data-mi-entry-example></div>
-    <div class="mi-entry-theory-links"></div>
-    <div data-mi-entry-fallback hidden></div>
-  </details>
-  <button type="button" id="miTopicExamLaunch" class="theory-page-link mi-topic-exam-launch" onclick="miTopicExam.showOffers(this.dataset.topic)" hidden>📝 Examen del tema</button>
-  <div id="introContent" data-mi-entry-legacy data-mi-entry-theory></div>
+<button class="btn-primary" onclick="startPractice()">Comença a practicar →</button>
+<button type="button" id="miTopicExamLaunch" class="theory-page-link mi-topic-exam-launch" onclick="miTopicExam.showOffers(this.dataset.topic)" hidden>📝 Examen del tema</button>
 </div>
 <style>
   #screenIntro.mi-stochastic-mastery .mi-difficulty-control,
@@ -2706,7 +2701,6 @@ function selectTopic(i){
     });
     html+='<button class="btn-secondary" style="border-color:var(--error);color:var(--error);margin-top:10px" onclick="clearTopicErrors(\''+t.id+'\')">🗑️ Esborra errors d’aquest tema</button></div>';
   }
-  window.MITopicEntry?.clearQuick('screenIntro');
   document.getElementById('introContent').innerHTML=html;
   window.MIQuickTest?.mount(document.getElementById('mi-quick-test-slot'),t.id,'estocastic');
   document.getElementById('btnLvl1').classList.add('active');
@@ -2716,7 +2710,7 @@ function selectTopic(i){
   var examLaunch=document.getElementById('miTopicExamLaunch');
   examLaunch.hidden=!(t.course==='1r'&&t.exam1r===true);
   examLaunch.dataset.topic=t.id;
-  window.MITopicEntry?.reset('screenIntro',t.id,'estocastic');showScreen('screenIntro');
+  showScreen('screenIntro');
 }
 
 function selectLevel(l){
