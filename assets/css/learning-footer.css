@@ -60,5 +60,12 @@ body:has(.mi-learning-footer) > :is(
   flex-grow: 0;
 }
 body:has(:is(#sIntro, #screenIntro).active) > .mi-learning-footer {
-  margin-block-start: 12px;
+  max-width: min(calc(100% - 32px), 680px);
+  margin: 12px auto 0;
+  border-top: 1px solid var(--border, #dce3ed);
+  background: transparent;
+  color: #4b5563;
+}
+body:has(:is(#sIntro, #screenIntro).active) > .mi-learning-footer a {
+  color: #28518e;
 }
