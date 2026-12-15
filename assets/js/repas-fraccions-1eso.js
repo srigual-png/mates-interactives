@@ -66,8 +66,8 @@
   };
   function topicConfig(topic){
     if(Object.hasOwn(topics,topic)&&window[topics[topic].bank])return topics[topic];
-    const bank=window.MIQuickNumericQuestions;
-    return bank&&Object.hasOwn(bank,topic)?bank[topic]:null;
+    const bank=[window.MIQuickNumericQuestions,window.MIQuickMeasureQuestions].find(data=>data&&Object.hasOwn(data,topic));
+    return bank?.[topic]??null;
   }
   const supports=topic=>!!topicConfig(topic);
   const questionKey=q=>q.question+'|'+[...q.choices].sort().join('|');
