@@ -14,6 +14,9 @@
     }
     return item.page+'?'+params;
   }
+  function actions(url,name,label='Començar examen →'){
+    return '<div class="exam-offer__actions"><a href="'+escape(url)+'">'+label+'</a><a href="'+escape(url+'&pdf=1')+'" aria-label="Generar PDF · '+escape(name)+'">Generar PDF</a></div>';
+  }
   function render(){
     const q=search.value.trim().toLocaleLowerCase('ca'),c=course.value,s=sense.value,n=level.value,op=c==='4eso'?option.value:'';
     const inScope=o=>o.course!=='4eso'||op!=='A'||o.scope!=='B';
@@ -22,10 +25,10 @@
     const label=item=>escape(courseNames[item.course])+' · '+escape(senseNames[item.sense])+(item.scope==='B'?' · Matemàtiques B':'');
     const individuals=catalog.individuals.filter(o=>inFilters(o)&&contains(o.name+' '+o.id));
     const packages=catalog.packages.filter(p=>inFilters(p)&&contains((p.name||'')+' '+p.code+' '+p.topics.map(t=>t.name).join(' ')));
-    const cards=individuals.map(o=>'<article class="exam-offer"><span class="exam-offer__badge">Individual · '+levelLabel(o.level)+'</span><h2>'+escape(o.name)+'</h2><p>'+label(o)+'</p><a href="'+escape(linkFor(o,false))+'">Començar examen →</a></article>');
-    cards.push(...packages.map(p=>'<article class="exam-offer"><span class="exam-offer__badge">Combinat · '+escape(p.code)+' · '+levelLabel(p.level)+'</span><h2>'+(p.name?escape(p.name):p.topics.map(t=>escape(t.name)).join(' + '))+'</h2><p>'+label(p)+(p.declaredFamilies?' · '+p.declaredFamilies+' famílies':'')+'</p>'+(p.name?'<p>'+p.topics.map(t=>escape(t.name)).join(' · ')+'</p>':'')+'<a href="'+escape(linkFor(p,true))+'">Començar examen →</a></article>'));
+    const cards=individuals.map(o=>'<article class="exam-offer"><span class="exam-offer__badge">Individual · '+levelLabel(o.level)+'</span><h2>'+escape(o.name)+'</h2><p>'+label(o)+'</p>'+actions(linkFor(o,false),o.name)+'</article>');
+    cards.push(...packages.map(p=>'<article class="exam-offer"><span class="exam-offer__badge">Combinat · '+escape(p.code)+' · '+levelLabel(p.level)+'</span><h2>'+(p.name?escape(p.name):p.topics.map(t=>escape(t.name)).join(' + '))+'</h2><p>'+label(p)+(p.declaredFamilies?' · '+p.declaredFamilies+' famílies':'')+'</p>'+(p.name?'<p>'+p.topics.map(t=>escape(t.name)).join(' · ')+'</p>':'')+actions(linkFor(p,true),p.name||p.code)+'</article>'));
     const modes=(catalog.modes||[]).filter(o=>(!c||o.course===c)&&(!s||o.sense===s)&&!n&&contains(o.name+' '+senseNames[o.sense]));
-    cards.push(...modes.map(m=>'<article class="exam-mode-offer"><span class="exam-offer__badge">Mode mixt · 20 preguntes</span><h2>'+escape(m.name)+'</h2><p>'+label(m)+' · Tria els blocs abans de començar.</p><a href="'+escape(m.page+'?examen='+m.exam)+'">Configurar examen →</a></article>'));
+    cards.push(...modes.map(m=>'<article class="exam-mode-offer"><span class="exam-offer__badge">Mode mixt · 20 preguntes</span><h2>'+escape(m.name)+'</h2><p>'+label(m)+' · Tria els blocs abans de començar.</p>'+actions(m.page+'?examen='+m.exam,m.name,'Configurar examen →')+'</article>'));
     results.innerHTML=cards.length?cards.join(''):'<p class="exam-catalog__empty">No hi ha cap oferta que coincideixi amb aquests filtres.</p>';
     const available=[...new Set([...catalog.individuals,...catalog.packages,...(catalog.modes||[])].filter(o=>(!c||o.course===c)&&inScope(o)).map(o=>o.sense))];
     const prior=sense.value;sense.innerHTML='<option value="">Tots els sentits</option>'+available.map(id=>'<option value="'+id+'">'+escape(senseNames[id])+'</option>').join('');if(available.includes(prior))sense.value=prior;

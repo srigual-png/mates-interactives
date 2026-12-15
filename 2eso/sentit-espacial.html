@@ -2171,7 +2171,12 @@ function startExam(){
     const ex=t.gen(),sig=t.id+'|'+signatureOf(ex);
     if(!used.has(sig)){used.add(sig);state.examQs.push({...ex,topicName:t.name})}
   }
-  state.examQs=shuffle(state.examQs);setNavContext('Mode Examen · 2n ESO',true,true);renderExamQ();window.MIAnalytics?.examStart();showScreen('screenExam');
+  state.examQs=shuffle(state.examQs);
+  if(miSpatialPdfRequested()){
+    window.miTopicExam.renderPdf(state.examQs,'Mode d’examen · Sentit espacial','Prova mixta');
+    return;
+  }
+  setNavContext('Mode Examen · 2n ESO',true,true);renderExamQ();window.MIAnalytics?.examStart();showScreen('screenExam');
 }
 function renderExamQ(){
   const q=state.examQs[state.examIdx];if(!q){finishExam();return}
@@ -2349,7 +2354,8 @@ function miToggleExamTopic(id,on){if(on){if(miExamSelectedTopics.indexOf(id)<0)m
 function miExamSelectAll(){miExamSelectedTopics=miExamCoreTopics().map(function(t){return t.id;});miSaveExamSelection();miRenderExamConfig();}
 function miExamSelectDone(){var valid=miExamCoreTopics().map(function(t){return t.id;}),done=miExamDoneIds();miExamSelectedTopics=done.filter(function(id){return valid.indexOf(id)>=0;});miSaveExamSelection();miRenderExamConfig();}
 function miExamClearAll(){miExamSelectedTopics=[];miSaveExamSelection();miRenderExamConfig();}
-function miUpdateExamSummary(){var n=miExamSelectedTopics.length,s=document.getElementById('miExamSummary'),b=document.getElementById('miExamStartBtn');if(s)s.textContent=n+' bloc'+(n===1?'':'s')+' seleccionat'+(n===1?'':'s')+' · 20 preguntes';if(b){b.disabled=n===0;b.textContent=n?'Començar examen →':'Selecciona almenys un bloc';}}
+function miSpatialPdfRequested(){const p=new URLSearchParams(location.search);return p.get("pdf")==="1"&&p.get("examen")==="selector";}
+function miUpdateExamSummary(){var n=miExamSelectedTopics.length,s=document.getElementById('miExamSummary'),b=document.getElementById('miExamStartBtn');if(s)s.textContent=n+' bloc'+(n===1?'':'s')+' seleccionat'+(n===1?'':'s')+' · 20 preguntes';if(b){b.disabled=n===0;b.textContent=n?(miSpatialPdfRequested()?'Preparar el PDF →':'Començar examen →'):'Selecciona almenys un bloc';}}
 var miRunConfiguredExam=startExam;
 startExam=function(){miOpenExamConfig();};
 function miStartConfiguredExam(){if(!miExamSelectedTopics.length)return;miSaveExamSelection();miCloseExamConfig();miRunConfiguredExam();}

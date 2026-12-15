@@ -27,6 +27,18 @@
   const primary = numeric ? 'bp' : 'btn-primary';
   const secondary = numeric ? 'bs' : 'btn-secondary';
   let session;
+  const pdfScript=new URL('examen-pdf.js',document.currentScript.src).href;
+  const pdfRequested=new URLSearchParams(location.search).get('pdf')==='1';
+  function renderPdf(questions,title,detail=''){
+    const payload={questions,title,detail,course,courseLabel,formatOption:(q,o)=>q.fractionsAnswer&&typeof formatMcdOption==='function'?formatMcdOption(q,o):o};
+    const show=()=>{try{window.MIExamPdf.render(payload);}catch(error){unavailable(error.message);}};
+    if(window.MIExamPdf){show();return;}
+    body.innerHTML='<h2 tabindex="-1">Preparant el PDF…</h2>';
+    showScreen(screen.id);
+    const script=document.createElement('script');script.src=pdfScript;
+    script.onload=show;script.onerror=()=>unavailable('No s’ha pogut preparar la vista d’impressió. Torna-ho a provar.');
+    document.head.appendChild(script);
+  }
   const plain = value => { const el = document.createElement('div'); el.innerHTML = String(value); return el.textContent.trim(); };
   const escape = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function level(t,q){return miTaskDifficulty.getDifficulty(t,q);}
@@ -225,6 +237,12 @@
   function presentOffer(sessionData) {
     try {
       session={...sessionData,answers:Array(12).fill(null),finished:false,catalogOffer:true};
+      if(pdfRequested){
+        const tags=['Nivells mixtos','N1 · Bàsic','N2 · Intermedi','N3 · Avançat'];
+        const option=typeof MATH_OPTION!=='undefined'&&fourthYear?'Matemàtiques '+MATH_OPTION:'';
+        renderPdf(session.questions,session.title,[session.isPackage?session.offer.code:'',tags[session.level],option].filter(Boolean).join(' · '));
+        return;
+      }
       window.MIAnalytics?.topicExam('started',session.topic.id);
       document.getElementById('navTitle').textContent=session.title;
       const sidebar=document.getElementById('sidebar');if(sidebar)sidebar.style.display='none';
@@ -297,7 +315,7 @@
     }
   });
   // The publication checker uses the same eligible topics and builder as start().
-  window.miTopicExam = {start, startIndividual, startPackage, showOffers:id=>window.MI_EXAM_CATALOG?showTopicOffers(id):start(id), build, buildPackage, getDifficulty:level, getPlan:topicPlan, getTopics:()=>topics.slice(), getSession:()=>session};
+  window.miTopicExam = {start, startIndividual, startPackage, showOffers:id=>window.MI_EXAM_CATALOG?showTopicOffers(id):start(id), build, buildPackage, getDifficulty:level, getPlan:topicPlan, getTopics:()=>topics.slice(), getSession:()=>session, renderPdf};
   const params=new URLSearchParams(location.search);
   if(params.get('examen')==='tema'){
     const id=params.get(advanced?'topic':'tema')||params.get('tema');
