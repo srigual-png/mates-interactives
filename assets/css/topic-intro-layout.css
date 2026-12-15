@@ -31,7 +31,4 @@
     font-size: 1rem;
   }
   :is(#sIntro, #screenIntro) #mi-rq-start { border-radius: 0; }
-  body:has(:is(#sIntro, #screenIntro).active) > .mi-learning-footer {
-    max-width: min(calc(100% - 32px), 860px);
-  }
 }
