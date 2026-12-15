@@ -64,11 +64,19 @@
     fraccions:{label:'Fraccions',bank:'MIFraccions',theory:'fraccions-1r-eso.html',skills:fractions,generate:generateFraction},
     decimals:{label:'Decimals',bank:'MIDecimals',theory:'nombres-decimals-1r-eso.html',skills:decimals,generate:generateDecimal},
   };
-  const supports=topic=>Object.prototype.hasOwnProperty.call(topics,topic)&&!!window[topics[topic].bank];
+  function topicConfig(topic){
+    if(Object.hasOwn(topics,topic)&&window[topics[topic].bank])return topics[topic];
+    const bank=window.MIQuickNumericQuestions;
+    return bank&&Object.hasOwn(bank,topic)?bank[topic]:null;
+  }
+  const supports=topic=>!!topicConfig(topic);
+  const questionKey=q=>q.question+'|'+[...q.choices].sort().join('|');
   function mount(slot,topic){
     const template=document.getElementById('mi-quick-test-template')||document.getElementById('mi-fractions-quick-template');
-    if(!slot||!template||!supports(topic))return;
-    const config=topics[topic],ask=template.content.firstElementChild.cloneNode(true);
+    const config=topicConfig(topic);
+    if(!slot||!template||!config)return;
+    const theory=window.MI_THEORY_PAGES?.[topic]??'teoria/numeric/'+config.theory;
+    const ask=template.content.firstElementChild.cloneNode(true);
     const get=id=>ask.querySelector('#mi-rq-'+id);
     get('title').textContent='Test ràpid · '+config.label;
     slot.replaceChildren(ask);
@@ -78,6 +86,7 @@
       const q=questions[current];
       marked=false;get('question').innerHTML=q.question;
       get('feedback').replaceChildren();get('next').hidden=true;
+      get('options').style.gridTemplateColumns=q.choices.some(value=>value.length>12)?'repeat(2,minmax(0,1fr))':'';
       get('options').replaceChildren(...q.choices.map(value=>{
         const b=document.createElement('button');b.type='button';b.textContent=value;b.dataset.value=value;
         if(['<','=','>'].includes(value))b.setAttribute('aria-label',{'<':'Menor que','=':'Igual que','>':'Més gran que'}[value]);
@@ -108,10 +117,10 @@
     function start(){
       questions=config.skills.map((skill,i)=>{
         let q=config.generate(skill,i,lastVariants);
-        for(let attempt=0;q.question===previousQuestions[i]&&attempt<10;attempt++)q=config.generate(skill,i,lastVariants);
+        for(let attempt=0;questionKey(q)===previousQuestions[i]&&attempt<10;attempt++)q=config.generate(skill,i,lastVariants);
         return q;
       });
-      previousQuestions=questions.map(q=>q.question);
+      previousQuestions=questions.map(questionKey);
       results=[];current=0;
       get('start').hidden=true;get('done').hidden=true;get('progress').value=0;
       get('panel').hidden=false;render();track('started');
@@ -124,7 +133,7 @@
       questions.forEach((q,i)=>{
         if(results[i])return;
         const li=document.createElement('li'), a=document.createElement('a');
-        a.href='teoria/numeric/'+config.theory+'#'+q.anchor;a.textContent=q.name;
+        a.href=theory+'#'+q.anchor;a.textContent=q.name;
         li.append(a);get('review').append(li);
       });focus(get('result'));track('completed');
     }
