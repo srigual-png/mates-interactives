@@ -14,9 +14,14 @@
 <link rel="stylesheet" href="../assets/css/dificultat-mi.css">
 <script src="../assets/js/validacio-respostes.js"></script>
 <link rel="stylesheet" href="../assets/css/repas-fraccions-1eso.css">
-<link rel="stylesheet" href="../assets/css/entrada-tema-mi.css">
-<script src="../assets/js/entrada-tema-mi.js"></script>
-
+<style id="mi-topic-intro-no-inline-theory">
+  /* Només a l’entrada del tema: la teoria completa i els errors desats es mantenen. */
+  #sIntro #introC > .thbox,
+  #screenIntro :is(#introContent,#tabTheory,#theoryContent) > .theory-box,
+  #screenIntro > :is(.theory-tabs,#tabExample,#exampleContent) {
+    display:none!important;
+  }
+</style>
 <script src="../assets/js/test-rapid-algebraic-1eso.js"></script>
 <script src="../assets/js/repas-fraccions-1eso.js?v=5"></script>
 <meta charset="utf-8"/>
@@ -445,10 +450,16 @@ button:focus-visible,a:focus-visible,[onclick]:focus-visible{
   </div>
 </section>
 </template>
-<div class="screen" id="screenIntro" data-mi-topic-entry>
-  <button class="btn-primary mi-entry-start" onclick="startPractice()">Practica →</button>
-  <details class="mi-entry-options"><summary>Opcions de pràctica</summary>
-    <div class="level-select" style="margin-top:16px;">
+<div class="screen" id="screenIntro">
+<div class="theory-tabs">
+<button class="tab-btn active" onclick="showTab('tabTheory')">📖 Teoria</button>
+<button class="tab-btn" onclick="showTab('tabExample')">✏️ Exemple resolt</button>
+</div>
+<div id="tabTheory"></div>
+<div id="tabExample" style="display:none"></div>
+<div id="mi-quick-test-slot"></div>
+<div id="mi-quick-theory-link"></div>
+<div class="level-select" style="margin-top:16px;">
 <button class="level-btn active" id="btnLvl1" onclick="selectLevel(1)">🧩 Amb pistes<br/><small>Guiat</small></button>
 <button class="level-btn" id="btnLvl2" onclick="selectLevel(2)">✏️ Sense pistes<br/><small>Sol/a</small></button>
 </div>
@@ -456,19 +467,8 @@ button:focus-visible,a:focus-visible,[onclick]:focus-visible{
 <button class="mode-btn active" id="btnModeA" onclick="selectMode('multi')">🔘 Opció múltiple</button>
 <button class="mode-btn" id="btnModeB" onclick="selectMode('open')">✍️ Resposta oberta</button>
 </div>
-  </details>
-  <div id="mi-quick-test-slot"></div>
-  <details class="mi-entry-help"><summary>Necessites ajuda?</summary>
-    <div class="theory-tabs" hidden>
-<button class="tab-btn active" onclick="showTab('tabTheory')">📖 Teoria</button>
-<button class="tab-btn" onclick="showTab('tabExample')">✏️ Exemple resolt</button>
-</div>
-    <div id="tabExample" data-mi-entry-example></div>
-    <div class="mi-entry-theory-links"><div id="mi-quick-theory-link"></div></div>
-    <div id="tabTheory" data-mi-entry-theory></div>
-  </details>
-  <button type="button" id="miTopicExamLaunch" class="theory-page-link mi-topic-exam-launch" onclick="miTopicExam.showOffers(this.dataset.topic)" hidden>📝 Examen del tema</button>
-  
+<button class="btn-primary" onclick="startPractice()">Comença a practicar →</button>
+<button type="button" id="miTopicExamLaunch" class="theory-page-link mi-topic-exam-launch" onclick="miTopicExam.showOffers(this.dataset.topic)" hidden>📝 Examen del tema</button>
 </div>
 <style>
   #screenIntro.mi-algebra-mastery .mi-difficulty-control,
@@ -2316,7 +2316,7 @@ function selectTopic(i){
   const examLaunch=document.getElementById('miTopicExamLaunch');
   examLaunch.hidden=!(t.course==='1r' && t.exam1r===true);
   examLaunch.dataset.topic=t.id;
-  window.MITopicEntry?.reset('screenIntro',t.id,'algebraic');showScreen('screenIntro');
+  showScreen('screenIntro');
 }
 
 function selectLevel(l){state.level=l;document.getElementById('btnLvl1').classList.toggle('active',l===1);document.getElementById('btnLvl2').classList.toggle('active',l===2);}

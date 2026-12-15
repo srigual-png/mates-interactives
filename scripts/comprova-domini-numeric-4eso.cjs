@@ -26,7 +26,6 @@ const [total,low,midEnd=total]={intervals4t:[18,9],reals4t:[15,6],irracionals4t:
   const start=async()=>{
    await page.goto(origin+pagePath+'?topic='+topic+'&difficulty=3&opcio='+option);
    assert.equal(await page.evaluate(()=>MATH_OPTION),option);
-   {const opts=page.locator('.screen.active .mi-entry-options:not([open]) > summary');if(await opts.count())await opts.click();}
    assert.equal(await page.locator('#miPracticeDifficulty').isVisible(),false);
    await page.locator('#btnLvl'+level).click();
    await page.locator(mode==='open'?'#btnModeB':'#btnModeA').click();

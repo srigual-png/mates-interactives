@@ -19,9 +19,14 @@
 <link rel="stylesheet" href="../assets/css/dificultat-mi.css">
 <script src="../assets/js/validacio-respostes.js"></script>
 <link rel="stylesheet" href="../assets/css/repas-fraccions-1eso.css">
-<link rel="stylesheet" href="../assets/css/entrada-tema-mi.css">
-<script src="../assets/js/entrada-tema-mi.js"></script>
-
+<style id="mi-topic-intro-no-inline-theory">
+  /* Només a l’entrada del tema: la teoria completa i els errors desats es mantenen. */
+  #sIntro #introC > .thbox,
+  #screenIntro :is(#introContent,#tabTheory,#theoryContent) > .theory-box,
+  #screenIntro > :is(.theory-tabs,#tabExample,#exampleContent) {
+    display:none!important;
+  }
+</style>
 <script src="../assets/js/test-rapid-mesura-4eso.js"></script>
 <script src="../assets/js/repas-fraccions-1eso.js?v=6"></script>
 <meta charset="UTF-8">
@@ -222,10 +227,16 @@ button:focus-visible,a:focus-visible,[onclick]:focus-visible{outline:3px solid c
   </div>
 </section>
 </template>
-<section class="screen" id="screenIntro" data-mi-topic-entry>
-  <button class="btn-primary mi-entry-start" style="width:100%" onclick="startPractice()">Practica →</button>
-  <details class="mi-entry-options"><summary>Opcions de pràctica</summary>
-    <div class="level-select">
+<section class="screen" id="screenIntro">
+  <div class="theory-tabs">
+    <button class="tab-btn active" id="tabTheoryBtn" onclick="showTab('theory')">📖 Teoria</button>
+    <button class="tab-btn" id="tabExampleBtn" onclick="showTab('example')">✏️ Exemple</button>
+  </div>
+  <div id="theoryContent"></div>
+  <div id="exampleContent" style="display:none"></div>
+  <div id="mi-quick-test-slot"></div>
+  <div class="topic-actions" id="topicActions"></div>
+  <div class="level-select">
     <button class="level-btn active" id="level1" onclick="setLevel(1)">🟢 Guiat · 10 encerts</button>
     <button class="level-btn" id="level2" onclick="setLevel(2)">🟠 Autònom · 20 encerts</button>
   </div>
@@ -234,19 +245,8 @@ button:focus-visible,a:focus-visible,[onclick]:focus-visible{outline:3px solid c
     <button class="mode-btn" id="modeOpen" onclick="setMode('open')">Resposta oberta</button>
   </div>
   <div class="practice-note">La resposta oberta accepta notacions equivalents quan és matemàticament possible.</div>
-  </details>
-  <div id="mi-quick-test-slot"></div>
-  <details class="mi-entry-help"><summary>Necessites ajuda?</summary>
-    <div class="theory-tabs" hidden>
-    <button class="tab-btn active" id="tabTheoryBtn" onclick="showTab('theory')">📖 Teoria</button>
-    <button class="tab-btn" id="tabExampleBtn" onclick="showTab('example')">✏️ Exemple</button>
-  </div>
-    <div id="exampleContent" data-mi-entry-example></div>
-    <div class="mi-entry-theory-links"><div class="topic-actions" id="topicActions"></div></div>
-    <div id="theoryContent" data-mi-entry-theory></div>
-  </details>
-  <button type="button" id="miTopicExamLaunch" class="btn-theory mi-topic-exam-launch" onclick="miTopicExam.start(this.dataset.topic)" hidden>📝 Examen del tema</button>
-  
+  <button class="btn-primary" style="width:100%" onclick="startPractice()">Començar a practicar →</button>
+<button type="button" id="miTopicExamLaunch" class="btn-theory mi-topic-exam-launch" onclick="miTopicExam.start(this.dataset.topic)" hidden>📝 Examen del tema</button>
 </section>
 
 <section class="screen" id="screenExercise">
@@ -1130,7 +1130,7 @@ function selectTopic(i){state.currentTopic=i;const t=TOPICS[i],th=TEORIA[t.theor
   const quickSlot=document.getElementById('mi-quick-test-slot');
   quickSlot.replaceChildren();
   if(hasQuickTest(t))window.MIQuickTest.mount(quickSlot,t.id,'mesura','4eso',theoryUrl);
-  showTab('theory');syncSelectors();const examLaunch=document.getElementById('miTopicExamLaunch');examLaunch.hidden=!isExamTopic(t);examLaunch.dataset.topic=t.id;window.MITopicEntry?.reset('screenIntro',t.id,'mesura');showScreen('screenIntro')}
+  showTab('theory');syncSelectors();const examLaunch=document.getElementById('miTopicExamLaunch');examLaunch.hidden=!isExamTopic(t);examLaunch.dataset.topic=t.id;showScreen('screenIntro')}
 function showTab(which){document.getElementById('theoryContent').style.display=which==='theory'?'block':'none';document.getElementById('exampleContent').style.display=which==='example'?'block':'none';document.getElementById('tabTheoryBtn').classList.toggle('active',which==='theory');document.getElementById('tabExampleBtn').classList.toggle('active',which==='example')}
 function setLevel(n){state.level=n;syncSelectors()}
 function setMode(m){state.mode=m;syncSelectors()}

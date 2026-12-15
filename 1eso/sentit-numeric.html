@@ -16,10 +16,14 @@
 <script src="../assets/js/numeric-decimals-domini-1eso.js"></script>
 <script src="../assets/js/fraccions-1eso.js"></script>
 <link rel="stylesheet" href="../assets/css/repas-fraccions-1eso.css">
-<link rel="stylesheet" href="../assets/css/entrada-tema-mi.css">
-<script src="../assets/js/entrada-tema-mi.js"></script>
-<script src="../assets/js/entrada-tema-exemples-1eso.js"></script>
-
+<style id="mi-topic-intro-no-inline-theory">
+  /* Només a l’entrada del tema: la teoria completa i els errors desats es mantenen. */
+  #sIntro #introC > .thbox,
+  #screenIntro :is(#introContent,#tabTheory,#theoryContent) > .theory-box,
+  #screenIntro > :is(.theory-tabs,#tabExample,#exampleContent) {
+    display:none!important;
+  }
+</style>
 <script src="../assets/js/test-rapid-numeric-1eso.js"></script>
 <script src="../assets/js/repas-fraccions-1eso.js?v=3"></script>
 <script src="../assets/js/numeric-fraccions-domini-1eso.js"></script>
@@ -497,21 +501,8 @@ Els exercicis estan organitzats per nivells i ofereixen <strong>correcció immed
   </div>
 </section>
 </template>
-<div class="screen" id="sIntro" data-mi-topic-entry>
-  <button id="miIntroPracticeStart" class="bp mi-entry-start" type="button" onclick="startP()">Practica →</button>
-  <details class="mi-entry-options"><summary>Opcions de pràctica</summary>
-    <div class="lvs"><button class="lvb active" id="bL1" onclick="selLv(1)">&#129513; Amb pistes<br><small>Guiat &middot; 10 encerts</small></button><button class="lvb" id="bL2" onclick="selLv(2)">&#9999;&#65039; Sense pistes<br><small>Sol/a &middot; 20 encerts</small></button></div><div class="mode-select"><button class="mode-btn active" id="bModeMulti" onclick="selMode('multi')">🔘 Opció múltiple</button><button class="mode-btn" id="bModeOpen" onclick="selMode('open')">✍️ Resposta oberta</button></div>
-  </details>
-  <div data-mi-entry-quick></div>
-  <details class="mi-entry-help"><summary>Necessites ajuda?</summary>
-    
-    <div data-mi-entry-example></div>
-    <div class="mi-entry-theory-links"></div>
-    <div data-mi-entry-fallback hidden></div>
-  </details>
-  <button type="button" id="miTopicExamLaunch" class="theory-page-link mi-topic-exam-launch" onclick="miTopicExam.showOffers(this.dataset.topic)" hidden>📝 Examen del tema</button>
-  <div id="introC" data-mi-entry-legacy data-mi-entry-theory></div>
-</div>
+<div class="screen" id="sIntro"><div id="introC"></div><div class="lvs"><button class="lvb active" id="bL1" onclick="selLv(1)">&#129513; Amb pistes<br><small>Guiat &middot; 10 encerts</small></button><button class="lvb" id="bL2" onclick="selLv(2)">&#9999;&#65039; Sense pistes<br><small>Sol/a &middot; 20 encerts</small></button></div><div class="mode-select"><button class="mode-btn active" id="bModeMulti" onclick="selMode('multi')">🔘 Opció múltiple</button><button class="mode-btn" id="bModeOpen" onclick="selMode('open')">✍️ Resposta oberta</button></div><button class="bp" onclick="startP()">Comença a practicar &rarr;</button>
+<button type="button" id="miTopicExamLaunch" class="theory-page-link mi-topic-exam-launch" onclick="miTopicExam.showOffers(this.dataset.topic)" hidden>📝 Examen del tema</button></div>
 <style>
   #sEx.mi-numeric-mastery :is(#slb,#miTaskContext,#jerarquiaCompletion),
   #sEx.mi-numeric-summary :is(#exN,#exQ,#gst,#og,#openWrap) {display:none!important}
@@ -3354,7 +3345,6 @@ function selTopic(i){
     html+='<button class="bs" style="margin-top:8px;padding:8px" onclick="clearTopicErrors('+i+')">&#128465; Esborra errors d\'aquest tema</button>';
     html+='</div>';
   }
-  window.MITopicEntry?.clearQuick('sIntro');
   document.getElementById('introC').innerHTML=html;
   window.MIQuickTest?.mount(document.getElementById('mi-quick-test-slot'),t.id);
   var examLaunch=document.getElementById('miTopicExamLaunch');
@@ -3369,7 +3359,7 @@ function selTopic(i){
   document.getElementById('bL2').classList.remove('active');
   document.getElementById('bModeMulti').classList.toggle('active',state.mode==='multi');
   document.getElementById('bModeOpen').classList.toggle('active',state.mode==='open');
-  window.MITopicEntry?.reset('sIntro',t.id,'numeric');showScreen('sIntro');
+  showScreen('sIntro');
 }
 
 function clearTopicErrors(i){

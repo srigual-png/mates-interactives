@@ -84,7 +84,6 @@ async function browserTests(){
     });
     const start=async()=>{
       await page.evaluate(()=>selectTopic(TOPICS.findIndex(t=>t.id==='equacions')));
-      {const opts=page.locator('.screen.active .mi-entry-options:not([open]) > summary');if(await opts.count())await opts.click();}
       await page.locator('#btnLvl'+level).click();
       await page.locator(mode==='open'?'#btnModeB':'#btnModeA').click();
       await page.locator('#startAlgebraicPractice').click();
