@@ -16,7 +16,7 @@
 <script src="../assets/js/numeric-decimals-domini-1eso.js"></script>
 <script src="../assets/js/fraccions-1eso.js"></script>
 <link rel="stylesheet" href="../assets/css/repas-fraccions-1eso.css">
-<script src="../assets/js/repas-fraccions-1eso.js"></script>
+<script src="../assets/js/repas-fraccions-1eso.js?v=2"></script>
 <script src="../assets/js/numeric-fraccions-domini-1eso.js"></script>
 <script src="../assets/js/proporcionalitat-1eso.js"></script>
 <script src="../assets/js/numeric-proporcionalitat-domini-1eso.js"></script>
@@ -471,14 +471,14 @@ Els exercicis estan organitzats per nivells i ofereixen <strong>correcció immed
 </div>
 
 
-<template id="mi-fractions-quick-template">
+<template id="mi-quick-test-template">
 <section id="test-rapid" aria-labelledby="mi-rq-title">
-  <h2 class="mi-rq-sr" id="mi-rq-title">Test ràpid de fraccions</h2>
+  <h2 class="mi-rq-sr" id="mi-rq-title">Test ràpid</h2>
   <button class="mi-rq-btn mi-rq-launch" id="mi-rq-start" type="button" aria-controls="mi-rq-panel">
     <span aria-hidden="true">⚡</span> Test ràpid <small>5 preguntes</small><span aria-hidden="true">→</span>
   </button>
   <div id="mi-rq-panel" hidden>
-    <progress id="mi-rq-progress" max="5" value="0" aria-label="Progrés del repàs"></progress>
+    <progress id="mi-rq-progress" max="5" value="0" aria-label="Progrés del test ràpid"></progress>
     <h3 id="mi-rq-question" tabindex="-1"></h3>
     <div id="mi-rq-options" role="group" aria-labelledby="mi-rq-question"></div>
     <div id="mi-rq-feedback" role="status" aria-live="polite"></div>
@@ -3312,7 +3312,7 @@ function selTopic(i){
   var html='<div class="thbox"><h3>&#128218; '+t.theory.title+'</h3><p>'+t.theory.text+'</p>';
   t.theory.formulas.forEach(function(f){html+='<div class="fm">'+f+'</div>';});
   html+='</div>';
-  if(t.id==='fraccions')html+='<div id="mi-fractions-quick-slot"></div>';
+  if(window.MIQuickTest?.supports(t.id))html+='<div id="mi-quick-test-slot"></div>';
   if(MI_THEORY_PAGES[t.id]){
     html+=miTheoryLinkHtml(t.id,'Teoria completa del bloc');
   }
@@ -3337,7 +3337,7 @@ function selTopic(i){
     html+='</div>';
   }
   document.getElementById('introC').innerHTML=html;
-  if(t.id==='fraccions')window.MIQuickFractions?.mount(document.getElementById('mi-fractions-quick-slot'));
+  window.MIQuickTest?.mount(document.getElementById('mi-quick-test-slot'),t.id);
   var examLaunch=document.getElementById('miTopicExamLaunch');
   examLaunch.hidden=t.course!=='1r'||t.exam1r!==true||typeof t.gen!=='function';
   examLaunch.dataset.topic=t.id;
@@ -4535,7 +4535,7 @@ function initPage(){
       // l'alumne vol treballar aquest tema. Si és de 1r i encara
 
       selTopic(idx);
-      if(topicId==='fraccions'&&location.hash==='#test-rapid'){
+      if(window.MIQuickTest?.supports(topicId)&&location.hash==='#test-rapid'){
         requestAnimationFrame(()=>document.getElementById('test-rapid')?.scrollIntoView());
         return;
       }
