@@ -13,6 +13,9 @@
 <script src="../assets/js/dificultat-mi.js"></script>
 <link rel="stylesheet" href="../assets/css/dificultat-mi.css">
 <script src="../assets/js/validacio-respostes.js"></script>
+<link rel="stylesheet" href="../assets/css/repas-fraccions-1eso.css">
+<script src="../assets/js/test-rapid-algebraic-1eso.js"></script>
+<script src="../assets/js/repas-fraccions-1eso.js?v=5"></script>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>Exercicis d’àlgebra 1r ESO: patrons i equacions | Mates Interactives</title>
@@ -418,6 +421,27 @@ button:focus-visible,a:focus-visible,[onclick]:focus-visible{
 </div>
 </div>
 <!-- INTRO / TEORIA -->
+<template id="mi-quick-test-template">
+<section id="test-rapid" aria-labelledby="mi-rq-title">
+  <h2 class="mi-rq-sr" id="mi-rq-title">Test ràpid</h2>
+  <button class="mi-rq-btn mi-rq-launch" id="mi-rq-start" type="button" aria-controls="mi-rq-panel">
+    <span aria-hidden="true">⚡</span> Test ràpid <small>5 preguntes</small><span aria-hidden="true">→</span>
+  </button>
+  <div id="mi-rq-panel" hidden>
+    <progress id="mi-rq-progress" max="5" value="0" aria-label="Progrés del test ràpid"></progress>
+    <h3 id="mi-rq-question" tabindex="-1"></h3>
+    <div id="mi-rq-options" role="group" aria-labelledby="mi-rq-question"></div>
+    <div id="mi-rq-feedback" role="status" aria-live="polite"></div>
+    <button id="mi-rq-next" type="button" class="mi-rq-btn" hidden></button>
+  </div>
+  <div id="mi-rq-done" hidden>
+    <h3 id="mi-rq-result" tabindex="-1"></h3>
+    <p id="mi-rq-tail"></p>
+    <ul id="mi-rq-review"></ul>
+    <button id="mi-rq-again" class="mi-rq-btn" type="button">Torna a provar</button>
+  </div>
+</section>
+</template>
 <div class="screen" id="screenIntro">
 <div class="theory-tabs">
 <button class="tab-btn active" onclick="showTab('tabTheory')">📖 Teoria</button>
@@ -425,6 +449,8 @@ button:focus-visible,a:focus-visible,[onclick]:focus-visible{
 </div>
 <div id="tabTheory"></div>
 <div id="tabExample" style="display:none"></div>
+<div id="mi-quick-test-slot"></div>
+<div id="mi-quick-theory-link"></div>
 <div class="level-select" style="margin-top:16px;">
 <button class="level-btn active" id="btnLvl1" onclick="selectLevel(1)">🧩 Amb pistes<br/><small>Guiat</small></button>
 <button class="level-btn" id="btnLvl2" onclick="selectLevel(2)">✏️ Sense pistes<br/><small>Sol/a</small></button>
@@ -2238,9 +2264,9 @@ function selectTopic(i){
   th.formulas.forEach(f=>{theoryHtml+='<div class="formula">'+f+'</div>';});
   theoryHtml+='</div>';
 
-  if(MI_THEORY_PAGES[t.id]){
-    theoryHtml+=miTheoryLinkHtml(t.id,'Teoria completa del bloc');
-  }
+  const hasQuickTest=t.course==='1r'&&window.MIQuickTest?.supports(t.id);
+  const fullTheoryLink=miTheoryLinkHtml(t.id,'Teoria completa del bloc');
+  if(!hasQuickTest)theoryHtml+=fullTheoryLink;
 
   // Exemple resolt
   let exHtml='<div class="example-box"><h3>✏️ '+th.exemple.title+'</h3>';
@@ -2268,6 +2294,11 @@ function selectTopic(i){
     theoryHtml+='<button class="btn-secondary" style="border-color:var(--error);color:var(--error);margin-top:10px" onclick="clearTopicErrors(\''+t.id+'\')">🗑️ Esborra errors d’aquest tema</button></div>';
   }
   document.getElementById('tabTheory').innerHTML=theoryHtml;
+  document.getElementById('mi-quick-theory-link').innerHTML=hasQuickTest?fullTheoryLink:'';
+  document.getElementById('mi-quick-test-slot').replaceChildren();
+  if(hasQuickTest){
+    window.MIQuickTest?.mount(document.getElementById('mi-quick-test-slot'),t.id,'algebraic');
+  }
   document.getElementById('tabExample').innerHTML=exHtml;
   document.getElementById('tabTheory').style.display='block';
   document.getElementById('tabExample').style.display='none';
@@ -2768,6 +2799,10 @@ function initPage(){
     if(idx>=0){
 
       selectTopic(idx);
+      if(TOPICS[idx].course==='1r'&&window.MIQuickTest?.supports(TOPICS[idx].id)&&location.hash==='#test-rapid'){
+        requestAnimationFrame(()=>document.getElementById('test-rapid')?.scrollIntoView());
+        return;
+      }
       selectLevel(levelParam===2?2:1);
       startPractice();
       return;
