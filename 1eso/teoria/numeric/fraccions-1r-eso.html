@@ -121,9 +121,15 @@ a{color:inherit}
 @media(max-width:650px){.procedure-grid{grid-template-columns:1fr;padding:0 12px 14px}.procedure-support>summary{padding:16px 45px 16px 15px}.support-intro{margin:0 15px 12px}}
 </style>
 <link rel="stylesheet" href="../../../assets/css/teoria-numeric-1eso.css">
-<link rel="stylesheet" href="../../../assets/css/repas-fraccions-1eso.css">
-<script defer src="../../../assets/js/fraccions-1eso.js"></script>
-<script defer src="../../../assets/js/repas-fraccions-1eso.js"></script>
+<script>
+(()=>{
+  function goToQuickTest(){
+    if(location.hash==='#repas-fraccions')location.replace('../../sentit-numeric.html?tema=fraccions#test-rapid');
+  }
+  goToQuickTest();
+  addEventListener('hashchange',goToQuickTest);
+})();
+</script>
 </head>
 <body class="mi-theory-numeric-1eso">
 <nav aria-label="Navegació principal" class="top-nav">
@@ -137,29 +143,6 @@ a{color:inherit}
 <div class="eyebrow">1r ESO · Sentit numèric</div>
 <h1>½ Fraccions 1r ESO</h1>
 <p>Entén què representa una fracció i aprèn a simplificar, comparar i operar amb fraccions abans de practicar.</p>
-<section id="repas-fraccions" aria-labelledby="mi-rq-title">
-  <div class="mi-rq-inner">
-    <div>
-      <div class="mi-rq-kicker"><span>5 preguntes</span> Uns 5 minuts</div>
-      <h2 id="mi-rq-title">Repàs ràpid de fraccions</h2>
-      <p>Comprova què ja saps i què et convé repassar.</p>
-    </div>
-    <button class="mi-rq-btn" id="mi-rq-start" type="button">Comença el repàs <span aria-hidden="true">→</span></button>
-  </div>
-  <div id="mi-rq-panel" hidden>
-    <progress id="mi-rq-progress" max="5" value="0" aria-label="Progrés del repàs"></progress>
-    <h3 id="mi-rq-question" tabindex="-1"></h3>
-    <div id="mi-rq-options" role="group" aria-labelledby="mi-rq-question"></div>
-    <div id="mi-rq-feedback" role="status" aria-live="polite"></div>
-    <button id="mi-rq-next" type="button" class="mi-rq-btn" hidden></button>
-  </div>
-  <div id="mi-rq-done" hidden>
-    <h3 id="mi-rq-result" tabindex="-1"></h3>
-    <p id="mi-rq-tail"></p>
-    <ul id="mi-rq-review"></ul>
-    <button id="mi-rq-again" class="mi-rq-btn" type="button">Torna a provar</button>
-  </div>
-</section>
 <div class="hero-actions">
 <a class="btn btn-primary" href="../../sentit-numeric.html?tema=fraccions&amp;nivell=1">🟢 Practicar · Guiat</a>
 <a class="btn btn-secondary" href="../../sentit-numeric.html?tema=fraccions&amp;nivell=2">🟠 Practicar · Autònom</a>

@@ -15,6 +15,8 @@
 <script src="../assets/js/decimals-1eso.js"></script>
 <script src="../assets/js/numeric-decimals-domini-1eso.js"></script>
 <script src="../assets/js/fraccions-1eso.js"></script>
+<link rel="stylesheet" href="../assets/css/repas-fraccions-1eso.css">
+<script src="../assets/js/repas-fraccions-1eso.js"></script>
 <script src="../assets/js/numeric-fraccions-domini-1eso.js"></script>
 <script src="../assets/js/proporcionalitat-1eso.js"></script>
 <script src="../assets/js/numeric-proporcionalitat-domini-1eso.js"></script>
@@ -469,6 +471,27 @@ Els exercicis estan organitzats per nivells i ofereixen <strong>correcció immed
 </div>
 
 
+<template id="mi-fractions-quick-template">
+<section id="test-rapid" aria-labelledby="mi-rq-title">
+  <h2 class="mi-rq-sr" id="mi-rq-title">Test ràpid de fraccions</h2>
+  <button class="mi-rq-btn mi-rq-launch" id="mi-rq-start" type="button" aria-controls="mi-rq-panel">
+    <span aria-hidden="true">⚡</span> Test ràpid <small>5 preguntes</small><span aria-hidden="true">→</span>
+  </button>
+  <div id="mi-rq-panel" hidden>
+    <progress id="mi-rq-progress" max="5" value="0" aria-label="Progrés del repàs"></progress>
+    <h3 id="mi-rq-question" tabindex="-1"></h3>
+    <div id="mi-rq-options" role="group" aria-labelledby="mi-rq-question"></div>
+    <div id="mi-rq-feedback" role="status" aria-live="polite"></div>
+    <button id="mi-rq-next" type="button" class="mi-rq-btn" hidden></button>
+  </div>
+  <div id="mi-rq-done" hidden>
+    <h3 id="mi-rq-result" tabindex="-1"></h3>
+    <p id="mi-rq-tail"></p>
+    <ul id="mi-rq-review"></ul>
+    <button id="mi-rq-again" class="mi-rq-btn" type="button">Torna a provar</button>
+  </div>
+</section>
+</template>
 <div class="screen" id="sIntro"><div id="introC"></div><div class="lvs"><button class="lvb active" id="bL1" onclick="selLv(1)">&#129513; Amb pistes<br><small>Guiat &middot; 10 encerts</small></button><button class="lvb" id="bL2" onclick="selLv(2)">&#9999;&#65039; Sense pistes<br><small>Sol/a &middot; 20 encerts</small></button></div><div class="mode-select"><button class="mode-btn active" id="bModeMulti" onclick="selMode('multi')">🔘 Opció múltiple</button><button class="mode-btn" id="bModeOpen" onclick="selMode('open')">✍️ Resposta oberta</button></div><button class="bp" onclick="startP()">Comença a practicar &rarr;</button>
 <button type="button" id="miTopicExamLaunch" class="theory-page-link mi-topic-exam-launch" onclick="miTopicExam.showOffers(this.dataset.topic)" hidden>📝 Examen del tema</button></div>
 <style>
@@ -3289,6 +3312,7 @@ function selTopic(i){
   var html='<div class="thbox"><h3>&#128218; '+t.theory.title+'</h3><p>'+t.theory.text+'</p>';
   t.theory.formulas.forEach(function(f){html+='<div class="fm">'+f+'</div>';});
   html+='</div>';
+  if(t.id==='fraccions')html+='<div id="mi-fractions-quick-slot"></div>';
   if(MI_THEORY_PAGES[t.id]){
     html+=miTheoryLinkHtml(t.id,'Teoria completa del bloc');
   }
@@ -3313,6 +3337,7 @@ function selTopic(i){
     html+='</div>';
   }
   document.getElementById('introC').innerHTML=html;
+  if(t.id==='fraccions')window.MIQuickFractions?.mount(document.getElementById('mi-fractions-quick-slot'));
   var examLaunch=document.getElementById('miTopicExamLaunch');
   examLaunch.hidden=t.course!=='1r'||t.exam1r!==true||typeof t.gen!=='function';
   examLaunch.dataset.topic=t.id;
@@ -4510,6 +4535,10 @@ function initPage(){
       // l'alumne vol treballar aquest tema. Si és de 1r i encara
 
       selTopic(idx);
+      if(topicId==='fraccions'&&location.hash==='#test-rapid'){
+        requestAnimationFrame(()=>document.getElementById('test-rapid')?.scrollIntoView());
+        return;
+      }
       selLv(levelParam===2 ? 2 : 1);
       startP();
       return;

@@ -1,8 +1,11 @@
 (()=>{
   'use strict';
-  const ask=document.querySelector('#repas-fraccions'), bank=window.MIFraccions;
-  if(!ask||!bank)return;
-  const get=id=>document.getElementById('mi-rq-'+id);
+  function mount(slot){
+    const template=document.getElementById('mi-fractions-quick-template'),bank=window.MIFraccions;
+    if(!slot||!template||!bank)return;
+    const ask=template.content.firstElementChild.cloneNode(true);
+    slot.replaceChildren(ask);
+    const get=id=>ask.querySelector('#mi-rq-'+id);
   const skills=[
     ['F18','Identificar una fracció','representacio-visual',[[6,2],[8,3],[7,4],[5,2],[9,4]]],
     ['F20','Trobar fraccions equivalents','equivalents-restriccions',[[2,5,3],[3,7,2],[3,4,3],[2,7,4],[1,6,5]]],
@@ -66,14 +69,12 @@
     questions.forEach((q,i)=>{
       if(results[i])return;
       const li=document.createElement('li'), a=document.createElement('a');
-      a.href='#'+q.anchor;a.textContent=q.name;
-      a.addEventListener('click',()=>{
-        let el=document.getElementById(q.anchor);
-        while(el){if(el.tagName==='DETAILS')el.open=true;el=el.parentElement;}
-      });
+      a.href='teoria/numeric/fraccions-1r-eso.html#'+q.anchor;a.textContent=q.name;
       li.append(a);get('review').append(li);
     });focus(get('result'));track('completed');
   }
   get('next').addEventListener('click',()=>{if(!marked)return;if(++current===questions.length)finish();else render();});
   get('start').addEventListener('click',start);get('again').addEventListener('click',start);
+  }
+  window.MIQuickFractions=Object.freeze({mount});
 })();
