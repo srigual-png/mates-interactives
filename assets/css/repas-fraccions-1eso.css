@@ -1,0 +1,24 @@
+#repas-fraccions{scroll-margin-top:82px;margin:24px 0 16px;text-align:left;background:#fff;border:1px solid #c8d8f6;border-radius:20px;box-shadow:0 10px 26px #29466b13;overflow:hidden}
+.mi-rq-inner{padding:clamp(18px,4vw,27px);background:linear-gradient(120deg,#edf4ff 0%,#fff 72%);display:flex;align-items:center;justify-content:space-between;gap:14px 26px;flex-wrap:wrap}
+.mi-rq-inner h2,#mi-rq-done h3{margin:4px 0;color:#173b78;line-height:1.24;font-size:clamp(1.33rem,4vw,1.7rem);font-weight:780}
+#repas-fraccions p{font-size:.96rem;line-height:1.55;color:#425675;margin:0}
+.mi-rq-kicker{display:flex;align-items:center;gap:8px;color:#234e98;font-size:.81rem;font-weight:720}
+.mi-rq-kicker span{background:#dce9ff;border-radius:20px;padding:3px 10px}
+.mi-rq-btn{display:inline-flex;justify-content:center;align-items:center;gap:8px;padding:11px 16px;border:1px solid #2459b5;border-radius:11px;background:#2459b5;color:white;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;min-height:44px}
+.mi-rq-btn:hover{background:#174593}.mi-rq-btn:focus-visible,#repas-fraccions a:focus-visible{outline:3px solid #2463c5;outline-offset:3px}
+#mi-rq-panel,#mi-rq-done{padding:clamp(16px,4vw,26px);border-top:1px solid #dce5f6}
+#repas-fraccions [hidden]{display:none!important}
+#mi-rq-progress{width:100%;height:8px;border:0;border-radius:10px;overflow:hidden;display:block;margin:0 0 17px;background:#e8eef8;appearance:none}
+#mi-rq-progress::-webkit-progress-bar{background:#e8eef8}#mi-rq-progress::-webkit-progress-value{background:#2c68d2;border-radius:10px}#mi-rq-progress::-moz-progress-bar{background:#2c68d2;border-radius:10px}
+#mi-rq-question{font-weight:750;font-size:clamp(1.08rem,4vw,1.3rem);line-height:1.45;color:#1f3554;margin:0 0 15px}
+#mi-rq-question svg{display:block;margin:11px 0 0;width:min(100%,290px)!important;height:auto}
+#mi-rq-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#mi-rq-options button{min-height:46px;padding:6px;border:1px solid #b7ccef;border-radius:10px;background:#f8fbff;color:#203a63;font:inherit;font-weight:750;cursor:pointer}
+#mi-rq-options button:hover:not(:disabled){background:#e7f0ff;border-color:#487bc2}
+#mi-rq-options button:focus-visible{outline:3px solid #2463c5;outline-offset:2px}
+#mi-rq-options button:disabled{opacity:1;cursor:default}
+#mi-rq-options .is-right{color:#155a39;background:#e4f6ed;border-color:#56a77c}#mi-rq-options .is-wrong{color:#8f2638;background:#ffedf0;border-color:#d98998}
+#mi-rq-feedback:not(:empty){margin:14px 0 10px;padding:10px 12px;border-radius:10px;background:#edf4ff}
+#mi-rq-feedback strong{display:block;color:#173b78}#mi-rq-feedback ul,#mi-rq-review{padding-left:20px}
+#mi-rq-feedback li,#mi-rq-review li{margin:4px 0;color:#354b65}#mi-rq-review a{color:#1e54a7;text-underline-offset:3px}
+#mi-rq-done .mi-rq-btn{margin-top:13px}@media(max-width:550px){.mi-rq-inner{gap:12px}.mi-rq-inner .mi-rq-btn{width:100%}#mi-rq-options{grid-template-columns:repeat(2,minmax(0,1fr))}}
