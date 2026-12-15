@@ -1,0 +1,37 @@
+/* A l’ordinador, les targetes de l’entrada comparteixen amplada i mantenen l’ordre. */
+@media (min-width: 1024px) {
+  :is(#sIntro, #screenIntro) {
+    width: 100%;
+    max-width: 900px;
+    box-sizing: border-box;
+  }
+  :is(#sIntro, #screenIntro) :is(.lvs, .level-select, .mode-select) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  :is(#sIntro, #screenIntro) :is(.lvb, .level-btn, .mode-btn) {
+    min-height: 54px;
+    font-size: .96rem;
+  }
+  :is(#sIntro, #screenIntro) :is(
+    #mi-rq-start,
+    #miTopicExamLaunch,
+    .bp[onclick="startP()"],
+    .btn-primary[onclick="startPractice()"]
+  ),
+  :is(#sIntro, #screenIntro) :is(
+    #introC, #introContent, #tabTheory, #externalTheoryLink, #mi-quick-theory-link, #topicActions
+  ) > a:is(.theory-page-link, .btn-theory) {
+    width: 100% !important;
+    max-width: none !important;
+    box-sizing: border-box;
+    min-height: 54px;
+    border-radius: 12px;
+    font-size: 1rem;
+  }
+  :is(#sIntro, #screenIntro) #mi-rq-start { border-radius: 0; }
+  body:has(:is(#sIntro, #screenIntro).active) > .mi-learning-footer {
+    max-width: min(calc(100% - 32px), 860px);
+  }
+}
