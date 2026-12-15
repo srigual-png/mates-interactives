@@ -170,16 +170,39 @@ body.mi-pdf-preview > :not(.mi-exam-pdf):not(.html2canvas-container){display:non
       finally{save.disabled=false;}
     });
   }
+  // Només canvia la notació visible del PDF; no toca els valors del motor.
+  // El coeficient unitari és implícit (1x → x i −1x → −x).
+  const unitCoefficient=/(?<![\p{L}\p{N}.,/])1([xyz])(?![\p{L}\d])/giu;
+  const notationTemplate=document.createElement('template');
+  function notation(value){
+    const html=String(value??'');
+    if(!/\b1[xyz]/i.test(html))return html;
+    notationTemplate.innerHTML=html;
+    const nodes=document.createTreeWalker(notationTemplate.content,NodeFilter.SHOW_TEXT);
+    let node,changed=false;
+    while((node=nodes.nextNode())){
+      if(node.parentElement?.closest('svg,math,script,style'))continue;
+      const clean=node.data.replace(unitCoefficient,'$1');
+      if(clean!==node.data){node.data=clean;changed=true;}
+    }
+    return changed?notationTemplate.innerHTML:html;
+  }
   function render({title,courseLabel,course,detail='',questions,formatOption}){
     if(!Array.isArray(questions)||!questions.length)throw Error('No hi ha preguntes per imprimir.');
     const optionHtml=(q,o)=>typeof formatOption==='function'?formatOption(q,o):String(o);
     const entries=questions.map((q,i)=>{
-      const options=Array.isArray(q.options)?q.options:[];
-      const index=options.findIndex(o=>String(o)===String(q.correct));
-      const valid=index!==-1&&options.filter(o=>String(o)===String(q.correct)).length===1;
-      const multiple=options.length>=2&&valid;
+      const rawOptions=Array.isArray(q.options)?q.options:[];
+      const correct=notation(optionHtml(q,q.correct)),options=[];
+      const valid=rawOptions.filter(o=>String(o)===String(q.correct)).length===1;
+      for(const value of rawOptions){
+        const html=notation(optionHtml(q,value));
+        // Dues opcions que només difereixen pel coeficient 1 es veurien iguals.
+        if(!options.includes(html))options.push(html);
+      }
+      const index=options.indexOf(correct);
+      const multiple=options.length>=2&&valid&&index!==-1;
       const label=String(i+1)+(q.topicName?' · '+escape(q.topicName):'');
-      return {q,options,index,multiple,label};
+      return {q,options,correct,index,multiple,label};
     });
     const main=document.createElement('main');main.className='mi-exam-pdf';main.tabIndex=-1;
     main.innerHTML=`
@@ -188,11 +211,11 @@ body.mi-pdf-preview > :not(.mi-exam-pdf):not(.html2canvas-container){display:non
       <p class="pdf-status" role="status" aria-live="polite"></p><header class="pdf-header"><p class="pdf-brand">Mates Interactives · ${escape(courseLabel)}</p><h1>${escape(title)}</h1>
       <p class="pdf-meta">${questions.length} exercicis${detail?' · '+escape(detail):''}</p><p class="pdf-name">Nom: ________________________________________ &nbsp; Data: ______________</p></header>
       <section class="pdf-exercises" aria-label="Exercicis"><h2>Exercicis</h2>
-      ${entries.map(({q,options,multiple,label})=>`<article class="pdf-question"><h3>${label}</h3><div class="pdf-stem q-text">${q.question}</div>
-      ${multiple?`<ol type="A" class="pdf-options">${options.map((o,j)=>`<li><span class="pdf-letter">${String.fromCharCode(65+j)}.</span><span>${optionHtml(q,o)}</span></li>`).join('')}</ol>`:''}<div class="pdf-space" aria-hidden="true"></div></article>`).join('')}</section>
+      ${entries.map(({q,options,multiple,label})=>`<article class="pdf-question"><h3>${label}</h3><div class="pdf-stem q-text">${notation(q.question)}</div>
+      ${multiple?`<ol type="A" class="pdf-options">${options.map((o,j)=>`<li><span class="pdf-letter">${String.fromCharCode(65+j)}.</span><span>${o}</span></li>`).join('')}</ol>`:''}<div class="pdf-space" aria-hidden="true"></div></article>`).join('')}</section>
       <section class="pdf-key" aria-label="Solucionari"><h2>Solucionari</h2>
-      ${entries.map(({q,index,multiple,label})=>`<article class="pdf-answer"><h3>${label}</h3><p><strong>Resposta correcta:</strong> ${multiple?String.fromCharCode(65+index)+'. ':''}${optionHtml(q,q.correct)}</p>
-      ${Array.isArray(q.solution)&&q.solution.length?`<div class="pdf-solution">${q.solution.map(step=>`<p>${step}</p>`).join('')}</div>`:''}</article>`).join('')}</section>`;
+      ${entries.map(({q,correct,index,multiple,label})=>`<article class="pdf-answer"><h3>${label}</h3><p><strong>Resposta correcta:</strong> ${multiple?String.fromCharCode(65+index)+'. ':''}${correct}</p>
+      ${Array.isArray(q.solution)&&q.solution.length?`<div class="pdf-solution">${q.solution.map(step=>`<p>${notation(step)}</p>`).join('')}</div>`:''}</article>`).join('')}</section>`;
     const style=document.createElement('style');style.textContent=css;document.head.append(style);
     document.body.classList.add('mi-pdf-preview');document.body.append(main);
     document.title=title+' — Mates Interactives';root.scrollTo(0,0);main.focus();
