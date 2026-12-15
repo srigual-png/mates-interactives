@@ -50,14 +50,10 @@ body:has(.mi-learning-footer) .mi-avis-btn { bottom: 62px; }
   body:has(.mi-learning-footer) .mi-avis-btn { bottom: 12px; }
 }
 
-/* A l’entrada del tema, el peu segueix el contingut sense estirar el bloc. */
-body:has(.mi-learning-footer) > :is(
-  #sIntro.active,
-  #screenIntro.active,
-  .layout:has(:is(#sIntro, #screenIntro).active),
-  main:has(:is(#sIntro, #screenIntro).active)
-) {
-  flex-grow: 0;
+/* A l’entrada del tema, el peu tanca la pantalla o el contingut,
+   fent servir l’alçada visible quan canvien les barres del navegador mòbil. */
+body:has(> .mi-learning-footer):has(:is(#sIntro, #screenIntro).active) {
+  min-height: 100dvh;
 }
 body:has(:is(#sIntro, #screenIntro).active) > .mi-learning-footer {
   margin-block-start: 12px;
