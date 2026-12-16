@@ -58,20 +58,3 @@ body:has(> .mi-learning-footer):has(:is(#sIntro, #screenIntro).active) {
 body:has(:is(#sIntro, #screenIntro).active) > .mi-learning-footer {
   margin-block-start: 12px;
 }
-
-/* En escriptori, el peu absorbeix l’espai de la finestra, no les targetes.
-   Els enllaços queden a prop de les targetes i no hi ha cap franja per sota. */
-@media (min-width: 768px) and (hover: hover) and (pointer: fine) {
-  body:has(> .mi-learning-footer):has(:is(#sIntro, #screenIntro).active) > :is(
-    #sIntro.active,
-    #screenIntro.active,
-    .layout:has(:is(#sIntro, #screenIntro).active),
-    main:has(:is(#sIntro, #screenIntro).active)
-  ) {
-    flex-grow: 0;
-  }
-  body:has(:is(#sIntro, #screenIntro).active) > .mi-learning-footer {
-    flex-grow: 1;
-    align-content: start;
-  }
-}
