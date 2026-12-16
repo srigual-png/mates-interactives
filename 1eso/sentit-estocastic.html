@@ -381,6 +381,8 @@ button:focus-visible,a:focus-visible,[onclick]:focus-visible{
 })();
 </script>
 <script src="../assets/js/analitica-mi.js"></script>
+<link rel="stylesheet" href="../assets/css/errors-habituals-1eso.css">
+<script src="../assets/js/errors-habituals-1eso.js"></script>
 </head>
 <body>
 <nav class="top-nav">
@@ -2703,6 +2705,7 @@ function selectTopic(i){
     html+='<button class="btn-secondary" style="border-color:var(--error);color:var(--error);margin-top:10px" onclick="clearTopicErrors(\''+t.id+'\')">🗑️ Esborra errors d’aquest tema</button></div>';
   }
   document.getElementById('introContent').innerHTML=html;
+  window.MITopicMistakes1r?.mount(document.getElementById('mi-quick-test-slot'),'estocastic',t.course==='1r'?t.id:null);
   window.MIQuickTest?.mount(document.getElementById('mi-quick-test-slot'),t.id,'estocastic');
   document.getElementById('btnLvl1').classList.add('active');
   document.getElementById('btnLvl2').classList.remove('active');
@@ -3212,6 +3215,7 @@ miTaskDifficulty.bindDisplay({showName:'showExercise',useAssignedDifficulty:q=>!
   const idx=TOPICS.findIndex(t=>t.id===params.get('tema'));
   if(idx>=0){
     selectTopic(idx);
+    if(location.hash==='#errors-habituals'&&window.MITopicMistakes1r?.supports('estocastic',TOPICS[idx].id))return;
     if(TOPICS[idx].course==='1r'&&window.MIQuickTest?.supports(TOPICS[idx].id)&&location.hash==='#test-rapid'){
       requestAnimationFrame(()=>document.getElementById('test-rapid')?.scrollIntoView());
       return;
