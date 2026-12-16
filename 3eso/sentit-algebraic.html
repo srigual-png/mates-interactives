@@ -351,6 +351,8 @@ button:focus-visible,a:focus-visible,[onclick]:focus-visible{outline:3px solid c
 })();
 </script>
 <script src="../assets/js/analitica-mi.js"></script>
+<link rel="stylesheet" href="../assets/css/errors-habituals-1eso.css">
+<script src="../assets/js/errors-habituals-3eso.js"></script>
 </head>
 <body>
 <nav class="top-nav">
@@ -3142,6 +3144,7 @@ function selectTopic(i){
   document.getElementById('externalTheoryLink').innerHTML=hasQuickTest?fullTheoryLink:'';
   const quickSlot=document.getElementById('mi-quick-test-slot');
   quickSlot.replaceChildren();
+  window.MITopicMistakes3r?.mount(quickSlot,'algebraic',t.course==='3r'?t.id:null);
   if(hasQuickTest)window.MIQuickTest.mount(quickSlot,t.id,'algebraic','3eso',theoryUrl);
   document.getElementById('tabExample').innerHTML=exHtml;
   document.getElementById('tabTheory').style.display='block';
