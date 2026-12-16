@@ -184,6 +184,8 @@ button:focus-visible,a:focus-visible,[onclick]:focus-visible{outline:3px solid c
 })();
 </script>
 <script src="../assets/js/analitica-mi.js"></script>
+<link rel="stylesheet" href="../assets/css/errors-habituals-1eso.css">
+<script src="../assets/js/errors-habituals-4eso.js"></script>
 </head>
 <body>
 <nav class="top-nav">
@@ -1086,6 +1088,7 @@ function selectTopic(i){state.currentTopic=i;const t=TOPICS[i],th=TEORIA[t.theor
   const theoryUrl=t.theoryPage;
   const quickSlot=document.getElementById('mi-quick-test-slot');
   quickSlot.replaceChildren();
+  window.MITopicMistakes4t?.mount(quickSlot,'estocastic',hasQuickTest(t)?t.id:null);
   if(hasQuickTest(t))window.MIQuickTest.mount(quickSlot,t.id,'estocastic','4eso',theoryUrl);
   showTab('theory');syncSelectors();const examLaunch=document.getElementById('miTopicExamLaunch');examLaunch.hidden=!isExamTopic(t);examLaunch.dataset.topic=t.id;showScreen('screenIntro')}
 function showTab(which){document.getElementById('theoryContent').style.display=which==='theory'?'block':'none';document.getElementById('exampleContent').style.display=which==='example'?'block':'none';document.getElementById('tabTheoryBtn').classList.toggle('active',which==='theory');document.getElementById('tabExampleBtn').classList.toggle('active',which==='example')}
