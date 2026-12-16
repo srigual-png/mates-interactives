@@ -312,6 +312,8 @@ button:focus-visible,a:focus-visible,[onclick]:focus-visible{outline:3px solid c
 })();
 </script>
 <script src="../assets/js/analitica-mi.js"></script>
+<link rel="stylesheet" href="../assets/css/errors-habituals-1eso.css">
+<script src="../assets/js/errors-habituals-2eso.js"></script>
 </head>
 <body>
 <nav class="top-nav">
@@ -2577,6 +2579,7 @@ function selectTopic(i){
   const theoryUrl=THEORY_PAGES[t.id];
   const quickSlot=document.getElementById('mi-quick-test-slot');
   quickSlot.replaceChildren();
+  window.MITopicMistakes2n?.mount(quickSlot,'mesura',t.course==='2n'?t.id:null);
   if(t.course==='2n'&&theoryUrl)window.MIQuickTest?.mount(quickSlot,t.id,'mesura','2eso',theoryUrl);
   document.getElementById('externalTheoryLink').innerHTML=theoryUrl
     ? '<a class="theory-page-link" href="'+theoryUrl+'">📚 Teoria completa del bloc</a>'
