@@ -24,6 +24,20 @@
     display:none!important;
   }
 </style>
+<style id="mi-natural-mistakes-style">
+  #sIntro .mi-natural-mistakes {
+    margin: 0 0 12px;
+    padding: 14px 16px;
+    border: 1px solid #edcf93;
+    border-radius: 12px;
+    background: #fffbf0;
+    color: #47351e;
+    scroll-margin-top: 76px;
+  }
+  #sIntro .mi-natural-mistakes h2 { margin: 0 0 8px; font-size: 1rem; color: #754515; }
+  #sIntro .mi-natural-mistakes ul { margin: 0; padding-inline-start: 1.2em; font-size: .9rem; line-height: 1.45; }
+  #sIntro .mi-natural-mistakes li + li { margin-top: 5px; }
+</style>
 <script src="../assets/js/test-rapid-numeric-1eso.js"></script>
 <script src="../assets/js/repas-fraccions-1eso.js?v=3"></script>
 <script src="../assets/js/numeric-fraccions-domini-1eso.js"></script>
@@ -501,6 +515,17 @@ Els exercicis estan organitzats per nivells i ofereixen <strong>correcció immed
     <button id="mi-rq-again" class="mi-rq-btn" type="button">Torna a provar</button>
   </div>
 </section>
+</template>
+<template id="mi-natural-mistakes-template">
+  <section id="errors-habituals" class="mi-natural-mistakes" aria-labelledby="mi-natural-mistakes-title">
+    <h2 id="mi-natural-mistakes-title"><span aria-hidden="true">⚠️</span> Errors habituals del bloc</h2>
+    <ul>
+    <li>Comparar les últimes xifres abans de mirar les de l’esquerra.</li>
+    <li>Comptar marques en comptes d’espais en una recta graduada.</li>
+    <li>Incloure el punt mitjà superior en un interval d’arrodoniment amb empats cap amunt.</li>
+    <li>Multiplicar les peces de reserva per cada grup, o oblidar el residu en reconstruir el dividend.</li>
+    </ul>
+  </section>
 </template>
 <div class="screen" id="sIntro"><div id="introC"></div><div class="lvs"><button class="lvb active" id="bL1" onclick="selLv(1)">&#129513; Amb pistes<br><small>Guiat &middot; 10 encerts</small></button><button class="lvb" id="bL2" onclick="selLv(2)">&#9999;&#65039; Sense pistes<br><small>Sol/a &middot; 20 encerts</small></button></div><div class="mode-select"><button class="mode-btn active" id="bModeMulti" onclick="selMode('multi')">🔘 Opció múltiple</button><button class="mode-btn" id="bModeOpen" onclick="selMode('open')">✍️ Resposta oberta</button></div><button class="bp" onclick="startP()">Comença a practicar &rarr;</button>
 <button type="button" id="miTopicExamLaunch" class="theory-page-link mi-topic-exam-launch" onclick="miTopicExam.showOffers(this.dataset.topic)" hidden>📝 Examen del tema</button></div>
@@ -3346,7 +3371,9 @@ function selTopic(i){
     html+='<button class="bs" style="margin-top:8px;padding:8px" onclick="clearTopicErrors('+i+')">&#128465; Esborra errors d\'aquest tema</button>';
     html+='</div>';
   }
-  document.getElementById('introC').innerHTML=html;
+  var intro=document.getElementById('introC');
+  intro.innerHTML=html;
+  if(t.id==='naturals')intro.prepend(document.getElementById('mi-natural-mistakes-template').content.cloneNode(true));
   window.MIQuickTest?.mount(document.getElementById('mi-quick-test-slot'),t.id);
   var examLaunch=document.getElementById('miTopicExamLaunch');
   examLaunch.hidden=t.course!=='1r'||t.exam1r!==true||typeof t.gen!=='function';
@@ -4545,6 +4572,7 @@ function initPage(){
       // l'alumne vol treballar aquest tema. Si és de 1r i encara
 
       selTopic(idx);
+      if(topicId==='naturals'&&location.hash==='#errors-habituals')return;
       if(window.MIQuickTest?.supports(topicId)&&location.hash==='#test-rapid'){
         requestAnimationFrame(()=>document.getElementById('test-rapid')?.scrollIntoView());
         return;
