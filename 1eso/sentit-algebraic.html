@@ -395,6 +395,8 @@ button:focus-visible,a:focus-visible,[onclick]:focus-visible{
 })();
 </script>
 <script src="../assets/js/analitica-mi.js"></script>
+<link rel="stylesheet" href="../assets/css/errors-habituals-1eso.css">
+<script src="../assets/js/errors-habituals-1eso.js"></script>
 </head>
 <body>
 <nav class="top-nav">
@@ -2304,6 +2306,7 @@ function selectTopic(i){
   }
   document.getElementById('tabTheory').innerHTML=theoryHtml;
   document.getElementById('mi-quick-theory-link').innerHTML=hasQuickTest?fullTheoryLink:'';
+  window.MITopicMistakes1r?.mount(document.getElementById('mi-quick-test-slot'),'algebraic',t.course==='1r'?t.id:null);
   document.getElementById('mi-quick-test-slot').replaceChildren();
   if(hasQuickTest){
     window.MIQuickTest?.mount(document.getElementById('mi-quick-test-slot'),t.id,'algebraic');
@@ -2808,6 +2811,7 @@ function initPage(){
     if(idx>=0){
 
       selectTopic(idx);
+      if(location.hash==='#errors-habituals'&&window.MITopicMistakes1r?.supports('algebraic',TOPICS[idx].id))return;
       if(TOPICS[idx].course==='1r'&&window.MIQuickTest?.supports(TOPICS[idx].id)&&location.hash==='#test-rapid'){
         requestAnimationFrame(()=>document.getElementById('test-rapid')?.scrollIntoView());
         return;

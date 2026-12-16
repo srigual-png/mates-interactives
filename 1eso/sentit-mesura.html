@@ -378,6 +378,8 @@ button:focus-visible,a:focus-visible,[onclick]:focus-visible{
 })();
 </script>
 <script src="../assets/js/analitica-mi.js"></script>
+<link rel="stylesheet" href="../assets/css/errors-habituals-1eso.css">
+<script src="../assets/js/errors-habituals-1eso.js"></script>
 </head>
 <body>
 <nav class="top-nav">
@@ -2241,6 +2243,7 @@ function selectTopic(i){
     html+=`<button class="btn-danger" style="padding:8px;margin-top:10px" onclick="clearTopicErrorsById('${t.id}');selectTopic(${i})">🗑 Esborra errors d'aquest tema</button></div>`;
   }
   document.getElementById('introContent').innerHTML=html;
+  window.MITopicMistakes1r?.mount(document.getElementById('mi-quick-test-slot'),'mesura',t.course==='1r'?t.id:null);
   window.MIQuickTest?.mount(document.getElementById('mi-quick-test-slot'),t.id);
   var examLaunch=document.getElementById('miTopicExamLaunch');
   examLaunch.hidden=t.course!=='1r'||t.exam1r!==true||typeof t.gen!=='function';
@@ -3250,6 +3253,7 @@ function initPage(){
     if(idx>=0){
 
       selectTopic(idx);
+      if(location.hash==='#errors-habituals'&&window.MITopicMistakes1r?.supports('mesura',TOPICS[idx].id))return;
       if(TOPICS[idx].course==='1r'&&window.MIQuickTest?.supports(topicId)&&location.hash==='#test-rapid'){
         requestAnimationFrame(()=>document.getElementById('test-rapid')?.scrollIntoView());
         return;
